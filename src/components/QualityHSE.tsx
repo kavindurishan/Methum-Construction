@@ -1,7 +1,8 @@
 import React from "react";
 import { siteConfig } from "@/data/siteData";
+import type { SiteData } from "@/sanity/lib/getSiteData";
 
-export default function QualityHSE() {
+export default function QualityHSE({ data = siteConfig }: { data?: SiteData }) {
   const pillars = [
     {
       badge: "ISO 9001:2015",
@@ -76,7 +77,7 @@ export default function QualityHSE() {
           Trusted in Collaboration with Leading Institutions & Authorities
         </div>
         <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10 text-xs font-semibold text-slate-300">
-          {siteConfig.partners.map((partner, pIdx) => (
+          {data.partners.map((partner, pIdx) => (
             <div
               key={pIdx}
               className="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800/80 hover:text-amber-400 hover:border-slate-700 transition"
