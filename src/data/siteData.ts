@@ -27,6 +27,7 @@ export interface ProjectItem {
   status: "Completed" | "Ongoing";
   scope: string;
   highlights: string[];
+  image?: string;
 }
 
 export const siteConfig = {
@@ -249,7 +250,7 @@ export const siteConfig = {
       icon: "🏗️",
       image: "/machinery/concrete-pump.jpg",
     },
-  ],
+  ] as MachineryItem[],
   projects: [
     // --- 2026 PROJECTS ---
     {
@@ -480,7 +481,7 @@ export const siteConfig = {
         "Drainage & Access Road Integration",
       ],
     },
-  ],
+  ] as ProjectItem[],
   partners: [
     "District Secretariat, Monaragala",
     "Provincial Road Development Authority (PRDA - Uva)",

@@ -1,0 +1,1399 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Lock,
+  LogOut,
+  Plus,
+  Save,
+  Trash2,
+  Edit3,
+  ExternalLink,
+  CheckCircle2,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  FolderKanban,
+  Truck,
+  Building2,
+  HelpCircle,
+  Upload,
+  X,
+} from "lucide-react";
+import type { SiteData } from "@/lib/cmsStore";
+import type { MachineryItem, ProjectItem } from "@/data/siteData";
+
+type TabId = "projects" | "machinery" | "company" | "extras";
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas unavailable"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+export default function AdminClient() {
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [kvConfigured, setKvConfigured] = useState(false);
+
+  // PIN Login state
+  const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  // CMS Data state
+  const [data, setData] = useState<SiteData | null>(null);
+  const [activeTab, setActiveTab] = useState<TabId>("projects");
+  const [saving, setSaving] = useState(false);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
+  const [toast, setToast] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  // Modals
+  const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
+  const [isNewProject, setIsNewProject] = useState(false);
+  const [editingMachinery, setEditingMachinery] = useState<MachineryItem | null>(null);
+  const [isNewMachinery, setIsNewMachinery] = useState(false);
+
+  const showToast = (type: "success" | "error", text: string) => {
+    setToast({ type, text });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const loadData = async () => {
+    const res = await fetch("/api/admin/data", { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      setData(json.data);
+      setKvConfigured(Boolean(json.kvConfigured));
+      setHasUnsaved(false);
+    }
+  };
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/auth", { cache: "no-store" });
+        const json = await res.json();
+        setKvConfigured(Boolean(json.kvConfigured));
+        if (json.authenticated) {
+          setAuthenticated(true);
+          await loadData();
+        }
+      } finally {
+        setCheckingAuth(false);
+      }
+    })();
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setAuthError(json.error || "Invalid PIN");
+        return;
+      }
+      setAuthenticated(true);
+      setPin("");
+      await loadData();
+    } catch {
+      setAuthError("Network error. Please try again.");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setAuthenticated(false);
+    setData(null);
+  };
+
+  const updateData = (updater: (prev: SiteData) => SiteData) => {
+    setData((prev) => {
+      if (!prev) return prev;
+      setHasUnsaved(true);
+      return updater(prev);
+    });
+  };
+
+  const handleSaveAll = async (overrideData?: SiteData) => {
+    const payload = overrideData || data;
+    if (!payload) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/data", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast("error", json.error || "Failed to save changes.");
+        return;
+      }
+      setHasUnsaved(false);
+      showToast(
+        "success",
+        json.storage === "kv"
+          ? "Saved & published live!"
+          : "Saved locally & updated live!"
+      );
+    } catch {
+      showToast("error", "Network error while saving.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#070b14] text-slate-200 flex items-center justify-center">
+        <div className="text-sm text-slate-400 animate-pulse">
+          Loading Admin Panel...
+        </div>
+      </div>
+    );
+  }
+
+  // --- PIN LOGIN SCREEN ---
+  if (!authenticated) {
+    return (
+      <div className="min-h-screen bg-[#070b14] text-slate-100 flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-[#0c1322] border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+          <div className="flex flex-col items-center text-center space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+              <Lock className="w-7 h-7" />
+            </div>
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+                Methum Construction
+              </div>
+              <h1 className="text-2xl font-extrabold text-white mt-1">
+                Admin Panel Login
+              </h1>
+              <p className="text-xs text-slate-400 mt-1">
+                Enter your Admin PIN to manage projects, machinery & site info.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                Security PIN
+              </label>
+              <div className="relative">
+                <input
+                  type={showPin ? "text" : "password"}
+                  inputMode="numeric"
+                  autoFocus
+                  required
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="Enter PIN (e.g. 123456)"
+                  className="w-full bg-[#070b14] border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-3 text-white text-center text-lg tracking-[0.3em] outline-none transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPin((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+                  aria-label="Toggle PIN visibility"
+                >
+                  {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authError && (
+              <div className="flex items-center gap-2 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-sm transition cursor-pointer"
+            >
+              {loggingIn ? "Verifying..." : "Unlock Admin Panel"}
+            </button>
+          </form>
+
+          <div className="text-center pt-2 border-t border-slate-800/80">
+            <Link
+              href="/"
+              className="text-xs text-slate-400 hover:text-amber-400 transition"
+            >
+              ← Back to Website
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- AUTHENTICATED DASHBOARD ---
+  return (
+    <div className="min-h-screen bg-[#070b14] text-slate-100 pb-20">
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-xl shadow-2xl border text-xs font-bold ${
+            toast.type === "success"
+              ? "bg-emerald-950/95 border-emerald-500/50 text-emerald-300"
+              : "bg-rose-950/95 border-rose-500/50 text-rose-300"
+          }`}
+        >
+          {toast.type === "success" ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{toast.text}</span>
+        </div>
+      )}
+
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-[#0b1120]/95 backdrop-blur border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
+              MC
+            </div>
+            <div>
+              <div className="font-extrabold text-white text-sm sm:text-base leading-tight">
+                Methum Construction — Admin
+              </div>
+              <div className="text-[10px] text-slate-400 flex items-center gap-2">
+                <span
+                  className={`inline-block w-2 h-2 rounded-full ${
+                    kvConfigured ? "bg-emerald-400" : "bg-amber-400"
+                  }`}
+                />
+                {kvConfigured
+                  ? "Cloud Storage (Vercel KV)"
+                  : "Local File Storage Mode"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/"
+              target="_blank"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">View Site</span>
+            </Link>
+
+            <button
+              onClick={() => handleSaveAll()}
+              disabled={saving}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+                hasUnsaved
+                  ? "bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20"
+                  : "bg-emerald-600 hover:bg-emerald-500 text-white"
+              }`}
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? "Saving..." : hasUnsaved ? "Save Changes*" : "Saved"}</span>
+            </button>
+
+            <button
+              onClick={handleLogout}
+              className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              title="Lock & Logout"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Lock</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
+          {[
+            {
+              id: "projects" as TabId,
+              label: `Projects (${data?.projects.length ?? 0})`,
+              icon: FolderKanban,
+            },
+            {
+              id: "machinery" as TabId,
+              label: `Machinery & Equipment (${data?.machinery.length ?? 0})`,
+              icon: Truck,
+            },
+            {
+              id: "company" as TabId,
+              label: "Company, Contacts & Leadership",
+              icon: Building2,
+            },
+            {
+              id: "extras" as TabId,
+              label: "Divisions, Partners & FAQs",
+              icon: HelpCircle,
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+                  active
+                    ? "bg-amber-500 text-slate-950"
+                    : "bg-[#0c1322] text-slate-300 hover:bg-slate-800 border border-slate-800"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {!data ? (
+          <div className="py-12 text-center text-slate-400 text-sm">
+            Loading website data...
+          </div>
+        ) : (
+          <>
+            {/* TAB 1: PROJECTS */}
+            {activeTab === "projects" && (
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-extrabold text-white">
+                      Projects Management
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Add new or ongoing projects, update statuses, or edit existing ones.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsNewProject(true);
+                      setEditingProject({
+                        id: `project-${Date.now()}`,
+                        title: "",
+                        category: "Roads & Highways",
+                        client: "",
+                        location: "",
+                        year: new Date().getFullYear().toString(),
+                        status: "Ongoing",
+                        scope: "",
+                        highlights: [],
+                      });
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 self-start cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Project</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {data.projects.map((proj) => (
+                    <div
+                      key={proj.id}
+                      className="bg-[#0c1322] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                            {proj.category}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              proj.status === "Ongoing"
+                                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                                : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                            }`}
+                          >
+                            {proj.status} ({proj.year})
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-white text-sm line-clamp-2">
+                          {proj.title}
+                        </h3>
+                        <div className="text-[11px] text-slate-400 space-y-0.5">
+                          <div>Client: {proj.client}</div>
+                          <div>Location: {proj.location}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
+                        <button
+                          onClick={() => {
+                            setIsNewProject(false);
+                            setEditingProject({ ...proj });
+                          }}
+                          className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (!confirm(`Delete "${proj.title}"?`)) return;
+                            updateData((prev) => ({
+                              ...prev,
+                              projects: prev.projects.filter((p) => p.id !== proj.id),
+                            }));
+                          }}
+                          className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: MACHINERY */}
+            {activeTab === "machinery" && (
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-extrabold text-white">
+                      Machinery & Equipment (Rent / Sale)
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Add equipment for rent or sale with technical specs, rates, and photos.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsNewMachinery(true);
+                      setEditingMachinery({
+                        id: `machine-${Date.now()}`,
+                        name: "",
+                        category: "Excavator",
+                        type: "rent",
+                        specs: {
+                          weightOrCap: "",
+                          engine: "",
+                          modelYear: "",
+                          hoursUsed: "",
+                          operator: "Experienced Operator Included",
+                        },
+                        rateOrPrice: "",
+                        availability: "Available",
+                        badge: "Fleet Ready",
+                        icon: "🚜",
+                        image: "",
+                      });
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 self-start cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Equipment</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {data.machinery.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-[#0c1322] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4"
+                    >
+                      <div className="space-y-2.5">
+                        {item.image && (
+                          <div className="h-32 w-full rounded-xl overflow-hidden bg-slate-900 border border-slate-800">
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase">
+                            {item.type === "both"
+                              ? "Rent & Sale"
+                              : item.type === "sale"
+                              ? "For Sale"
+                              : "For Rent"}
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-400">
+                            {item.availability}
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-white text-sm">
+                          {item.icon} {item.name}
+                        </h3>
+                        <div className="text-[11px] text-slate-400 space-y-0.5">
+                          <div>Category: {item.category}</div>
+                          <div>Rate/Price: {item.rateOrPrice}</div>
+                          <div>Weight/Cap: {item.specs.weightOrCap}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
+                        <button
+                          onClick={() => {
+                            setIsNewMachinery(false);
+                            setEditingMachinery({
+                              ...item,
+                              specs: { ...item.specs },
+                            });
+                          }}
+                          className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (!confirm(`Delete "${item.name}"?`)) return;
+                            updateData((prev) => ({
+                              ...prev,
+                              machinery: prev.machinery.filter((m) => m.id !== item.id),
+                            }));
+                          }}
+                          className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: COMPANY, CONTACTS & LEADERSHIP */}
+            {activeTab === "company" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Company Info */}
+                <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-6 space-y-4">
+                  <h3 className="text-base font-extrabold text-amber-400">
+                    Company & Registration
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <Field
+                      label="Company Name"
+                      value={data.company.name}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          company: { ...p.company, name: v, legalName: v },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Tagline"
+                      value={data.company.tagline}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          company: { ...p.company, tagline: v },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="CIDA Grading"
+                      value={data.company.cidaGrading}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          company: { ...p.company, cidaGrading: v },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="CIDA Reg No"
+                      value={data.company.cidaRegNo}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          company: { ...p.company, cidaRegNo: v },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="BR No"
+                      value={data.company.brNo}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          company: {
+                            ...p.company,
+                            brNo: v,
+                            businessRegistration: `BR No: ${v}`,
+                          },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Established Year"
+                      value={data.company.establishedYear}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          company: { ...p.company, establishedYear: v },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* Contact Info */}
+                <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-6 space-y-4">
+                  <h3 className="text-base font-extrabold text-amber-400">
+                    Contact Details
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <Field
+                      label="Head Office Address"
+                      value={data.contacts.headOffice.address}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          contacts: {
+                            ...p.contacts,
+                            headOffice: { ...p.contacts.headOffice, address: v },
+                          },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Machinery Yard Address"
+                      value={data.contacts.machineryYard.address}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          contacts: {
+                            ...p.contacts,
+                            machineryYard: {
+                              ...p.contacts.machineryYard,
+                              address: v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Hotline 1 (Office)"
+                      value={data.contacts.hotlines[0] || ""}
+                      onChange={(v) =>
+                        updateData((p) => {
+                          const h = [...p.contacts.hotlines];
+                          h[0] = v;
+                          return { ...p, contacts: { ...p.contacts, hotlines: h } };
+                        })
+                      }
+                    />
+                    <Field
+                      label="Hotline 2 (Mobile / Yard)"
+                      value={data.contacts.hotlines[1] || ""}
+                      onChange={(v) =>
+                        updateData((p) => {
+                          const h = [...p.contacts.hotlines];
+                          h[1] = v;
+                          return { ...p, contacts: { ...p.contacts, hotlines: h } };
+                        })
+                      }
+                    />
+                    <Field
+                      label="WhatsApp Number (+94...)"
+                      value={data.contacts.whatsapp}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          contacts: { ...p.contacts, whatsapp: v },
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Email Address"
+                      value={data.contacts.email}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          contacts: { ...p.contacts, email: v, tendersEmail: v },
+                        }))
+                      }
+                    />
+                    <div className="sm:col-span-2">
+                      <Field
+                        label="Working Hours"
+                        value={data.contacts.workingHours}
+                        onChange={(v) =>
+                          updateData((p) => ({
+                            ...p,
+                            contacts: { ...p.contacts, workingHours: v },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Leadership */}
+                <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-6 space-y-4">
+                  <h3 className="text-base font-extrabold text-amber-400">
+                    Leadership & Founder Message
+                  </h3>
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Field
+                        label="Director Name"
+                        value={data.leadership.directorName}
+                        onChange={(v) =>
+                          updateData((p) => ({
+                            ...p,
+                            leadership: { ...p.leadership, directorName: v },
+                          }))
+                        }
+                      />
+                      <Field
+                        label="Director Title"
+                        value={data.leadership.title}
+                        onChange={(v) =>
+                          updateData((p) => ({
+                            ...p,
+                            leadership: { ...p.leadership, title: v },
+                          }))
+                        }
+                      />
+                    </div>
+                    <Field
+                      label="Portrait Image URL"
+                      value={data.leadership.image}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          leadership: { ...p.leadership, image: v },
+                        }))
+                      }
+                    />
+                    <div>
+                      <label className="block text-slate-400 font-semibold mb-1">
+                        Founder Message
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={data.leadership.message}
+                        onChange={(e) =>
+                          updateData((p) => ({
+                            ...p,
+                            leadership: { ...p.leadership, message: e.target.value },
+                          }))
+                        }
+                        className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stats */}
+                <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-6 space-y-4">
+                  <h3 className="text-base font-extrabold text-amber-400">
+                    Hero Key Stats (4 Cards)
+                  </h3>
+                  <div className="space-y-3 text-xs">
+                    {data.stats.map((st, idx) => (
+                      <div key={idx} className="grid grid-cols-2 gap-3">
+                        <Field
+                          label={`Stat ${idx + 1} Value`}
+                          value={st.value}
+                          onChange={(v) =>
+                            updateData((p) => {
+                              const stats = [...p.stats];
+                              stats[idx] = { ...stats[idx], value: v };
+                              return { ...p, stats };
+                            })
+                          }
+                        />
+                        <Field
+                          label={`Stat ${idx + 1} Label`}
+                          value={st.label}
+                          onChange={(v) =>
+                            updateData((p) => {
+                              const stats = [...p.stats];
+                              stats[idx] = { ...stats[idx], label: v };
+                              return { ...p, stats };
+                            })
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: DIVISIONS, PARTNERS & FAQS */}
+            {activeTab === "extras" && (
+              <div className="space-y-6">
+                {/* Partners */}
+                <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-6 space-y-3">
+                  <h3 className="text-base font-extrabold text-amber-400">
+                    Government & Institutional Partners (One per line)
+                  </h3>
+                  <textarea
+                    rows={5}
+                    value={data.partners.join("\n")}
+                    onChange={(e) =>
+                      updateData((p) => ({
+                        ...p,
+                        partners: e.target.value
+                          .split("\n")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      }))
+                    }
+                    className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                {/* FAQs */}
+                <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-extrabold text-amber-400">
+                      Frequently Asked Questions
+                    </h3>
+                    <button
+                      onClick={() =>
+                        updateData((p) => ({
+                          ...p,
+                          faqs: [...p.faqs, { q: "New Question?", a: "Answer..." }],
+                        }))
+                      }
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add FAQ
+                    </button>
+                  </div>
+                  <div className="space-y-4">
+                    {data.faqs.map((faq, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-[#070b14] border border-slate-800 rounded-xl p-4 space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-amber-400 font-bold">
+                            FAQ #{idx + 1}
+                          </span>
+                          <button
+                            onClick={() =>
+                              updateData((p) => ({
+                                ...p,
+                                faqs: p.faqs.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="text-rose-400 hover:text-rose-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <input
+                          value={faq.q}
+                          onChange={(e) =>
+                            updateData((p) => {
+                              const faqs = [...p.faqs];
+                              faqs[idx] = { ...faqs[idx], q: e.target.value };
+                              return { ...p, faqs };
+                            })
+                          }
+                          placeholder="Question"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-amber-500"
+                        />
+                        <textarea
+                          rows={2}
+                          value={faq.a}
+                          onChange={(e) =>
+                            updateData((p) => {
+                              const faqs = [...p.faqs];
+                              faqs[idx] = { ...faqs[idx], a: e.target.value };
+                              return { ...p, faqs };
+                            })
+                          }
+                          placeholder="Answer"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-amber-500"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+
+      {/* PROJECT EDIT MODAL */}
+      {editingProject && (
+        <Modal
+          title={isNewProject ? "Add New Project" : "Edit Project"}
+          onClose={() => setEditingProject(null)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!data) return;
+              const nextProjects = isNewProject
+                ? [editingProject, ...data.projects]
+                : data.projects.map((p) =>
+                    p.id === editingProject.id ? editingProject : p
+                  );
+              const nextData = { ...data, projects: nextProjects };
+              setData(nextData);
+              setHasUnsaved(true);
+              setEditingProject(null);
+              handleSaveAll(nextData);
+            }}
+            className="space-y-3 text-xs"
+          >
+            <Field
+              label="Project Title"
+              required
+              value={editingProject.title}
+              onChange={(v) => setEditingProject({ ...editingProject, title: v })}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Status
+                </label>
+                <select
+                  value={editingProject.status}
+                  onChange={(e) =>
+                    setEditingProject({
+                      ...editingProject,
+                      status: e.target.value as ProjectItem["status"],
+                    })
+                  }
+                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
+                >
+                  <option value="Ongoing">Ongoing</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Category
+                </label>
+                <select
+                  value={editingProject.category}
+                  onChange={(e) =>
+                    setEditingProject({
+                      ...editingProject,
+                      category: e.target.value as ProjectItem["category"],
+                    })
+                  }
+                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
+                >
+                  <option value="Roads & Highways">Roads & Highways</option>
+                  <option value="Commercial Buildings">Commercial Buildings</option>
+                  <option value="Infrastructure">Infrastructure</option>
+                </select>
+              </div>
+              <Field
+                label="Year"
+                required
+                value={editingProject.year}
+                onChange={(v) => setEditingProject({ ...editingProject, year: v })}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field
+                label="Client"
+                required
+                value={editingProject.client}
+                onChange={(v) =>
+                  setEditingProject({ ...editingProject, client: v })
+                }
+              />
+              <Field
+                label="Location"
+                required
+                value={editingProject.location}
+                onChange={(v) =>
+                  setEditingProject({ ...editingProject, location: v })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-400 font-semibold mb-1">
+                Project Scope / Description
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={editingProject.scope}
+                onChange={(e) =>
+                  setEditingProject({ ...editingProject, scope: e.target.value })
+                }
+                className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-400 font-semibold mb-1">
+                Key Highlights (one per line)
+              </label>
+              <textarea
+                rows={3}
+                value={editingProject.highlights.join("\n")}
+                onChange={(e) =>
+                  setEditingProject({
+                    ...editingProject,
+                    highlights: e.target.value
+                      .split("\n")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setEditingProject(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"
+              >
+                {isNewProject ? "Add & Save" : "Update & Save"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* MACHINERY EDIT MODAL */}
+      {editingMachinery && (
+        <Modal
+          title={isNewMachinery ? "Add New Equipment" : "Edit Equipment"}
+          onClose={() => setEditingMachinery(null)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!data) return;
+              const nextMachinery = isNewMachinery
+                ? [editingMachinery, ...data.machinery]
+                : data.machinery.map((m) =>
+                    m.id === editingMachinery.id ? editingMachinery : m
+                  );
+              const nextData = { ...data, machinery: nextMachinery };
+              setData(nextData);
+              setHasUnsaved(true);
+              setEditingMachinery(null);
+              handleSaveAll(nextData);
+            }}
+            className="space-y-3 text-xs"
+          >
+            <Field
+              label="Equipment Name"
+              required
+              value={editingMachinery.name}
+              onChange={(v) =>
+                setEditingMachinery({ ...editingMachinery, name: v })
+              }
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Category
+                </label>
+                <select
+                  value={editingMachinery.category}
+                  onChange={(e) =>
+                    setEditingMachinery({
+                      ...editingMachinery,
+                      category: e.target.value as MachineryItem["category"],
+                    })
+                  }
+                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
+                >
+                  <option value="Excavator">Excavator</option>
+                  <option value="Roller">Roller</option>
+                  <option value="Backhoe">Backhoe</option>
+                  <option value="Truck">Truck</option>
+                  <option value="Specialized">Specialized</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Listing Type
+                </label>
+                <select
+                  value={editingMachinery.type}
+                  onChange={(e) =>
+                    setEditingMachinery({
+                      ...editingMachinery,
+                      type: e.target.value as MachineryItem["type"],
+                    })
+                  }
+                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
+                >
+                  <option value="rent">For Rent</option>
+                  <option value="sale">For Sale</option>
+                  <option value="both">Both (Rent & Sale)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Availability
+                </label>
+                <select
+                  value={editingMachinery.availability}
+                  onChange={(e) =>
+                    setEditingMachinery({
+                      ...editingMachinery,
+                      availability: e.target.value as MachineryItem["availability"],
+                    })
+                  }
+                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
+                >
+                  <option value="Available">Available</option>
+                  <option value="Reserved">Reserved</option>
+                  <option value="In-Fleet">In-Fleet</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field
+                label="Rate or Price"
+                required
+                value={editingMachinery.rateOrPrice}
+                onChange={(v) =>
+                  setEditingMachinery({ ...editingMachinery, rateOrPrice: v })
+                }
+              />
+              <Field
+                label="Badge (e.g. Fleet Ready, FOR SALE)"
+                value={editingMachinery.badge}
+                onChange={(v) =>
+                  setEditingMachinery({ ...editingMachinery, badge: v })
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field
+                label="Weight / Capacity"
+                required
+                value={editingMachinery.specs.weightOrCap}
+                onChange={(v) =>
+                  setEditingMachinery({
+                    ...editingMachinery,
+                    specs: { ...editingMachinery.specs, weightOrCap: v },
+                  })
+                }
+              />
+              <Field
+                label="Engine"
+                required
+                value={editingMachinery.specs.engine}
+                onChange={(v) =>
+                  setEditingMachinery({
+                    ...editingMachinery,
+                    specs: { ...editingMachinery.specs, engine: v },
+                  })
+                }
+              />
+              <Field
+                label="Model Year (Optional)"
+                value={editingMachinery.specs.modelYear || ""}
+                onChange={(v) =>
+                  setEditingMachinery({
+                    ...editingMachinery,
+                    specs: { ...editingMachinery.specs, modelYear: v },
+                  })
+                }
+              />
+              <Field
+                label="Hours Used (Optional)"
+                value={editingMachinery.specs.hoursUsed || ""}
+                onChange={(v) =>
+                  setEditingMachinery({
+                    ...editingMachinery,
+                    specs: { ...editingMachinery.specs, hoursUsed: v },
+                  })
+                }
+              />
+            </div>
+
+            <Field
+              label="Operator Info"
+              required
+              value={editingMachinery.specs.operator}
+              onChange={(v) =>
+                setEditingMachinery({
+                  ...editingMachinery,
+                  specs: { ...editingMachinery.specs, operator: v },
+                })
+              }
+            />
+
+            {/* Image URL or Upload */}
+            <div className="space-y-2">
+              <Field
+                label="Photo URL (or upload below)"
+                value={editingMachinery.image || ""}
+                onChange={(v) =>
+                  setEditingMachinery({ ...editingMachinery, image: v })
+                }
+              />
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-amber-400" />
+                <span>Upload Photo from Device</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const compressed = await compressImageToDataUrl(file);
+                      setEditingMachinery({
+                        ...editingMachinery,
+                        image: compressed,
+                      });
+                    } catch {
+                      showToast("error", "Could not process image file.");
+                    }
+                  }}
+                />
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setEditingMachinery(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"
+              >
+                {isNewMachinery ? "Add & Save" : "Update & Save"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+}) {
+  return (
+    <div>
+      <label className="block text-slate-400 font-semibold mb-1">{label}</label>
+      <input
+        type="text"
+        required={required}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-amber-500"
+      />
+    </div>
+  );
+}
+
+function Modal({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl bg-[#0c1322] border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 my-8">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 className="text-base font-extrabold text-white">{title}</h3>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-white p-1 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}

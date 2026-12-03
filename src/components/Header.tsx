@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/data/siteData";
+import type { SiteData } from "@/lib/cmsStore";
 import {
   Home,
   Info,
@@ -14,7 +15,7 @@ import {
   Phone,
 } from "lucide-react";
 
-export default function Header() {
+export default function Header({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState("Home");
   const [isScrolled, setIsScrolled] = useState(false);
@@ -209,7 +210,7 @@ export default function Header() {
         {/* RIGHT SIDE ACTION BUTTONS */}
         <div className="flex items-center gap-3">
           <a
-            href={`https://wa.me/${siteConfig.contacts.whatsapp.replace(/\D/g, "")}`}
+            href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition shadow-sm hover:shadow-md"

@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
+import type { SiteData } from "@/lib/cmsStore";
 
 interface HeroVideoClip {
   id: string;
@@ -40,7 +41,7 @@ const HERO_PLAYLIST: HeroVideoClip[] = [
   },
 ];
 
-export default function Hero() {
+export default function Hero({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
@@ -125,11 +126,11 @@ export default function Hero() {
           {/* Trust Accreditation Pill */}
           <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-            <span className="whitespace-nowrap">{siteConfig.company.cidaGrading}</span>
+            <span className="whitespace-nowrap">{data.company.cidaGrading}</span>
             <span className="text-amber-500/60">•</span>
-            <span className="whitespace-nowrap">CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
+            <span className="whitespace-nowrap">CIDA Reg No: {data.company.cidaRegNo}</span>
             <span className="text-amber-500/60">•</span>
-            <span className="whitespace-nowrap">{siteConfig.company.businessRegistration}</span>
+            <span className="whitespace-nowrap">{data.company.businessRegistration}</span>
           </div>
 
           {/* Main Headline */}
@@ -165,7 +166,7 @@ export default function Hero() {
 
           {/* High-End Stats Ribbon */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-slate-800/80 backdrop-blur-sm bg-slate-950/40 rounded-2xl p-4 mt-6">
-            {siteConfig.stats.map((stat, idx) => (
+            {data.stats.map((stat, idx) => (
               <div key={idx} className="border-l-2 border-amber-500/40 pl-3">
                 <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-tight">
                   {stat.value}

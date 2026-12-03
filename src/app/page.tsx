@@ -10,24 +10,29 @@ import LeadershipAbout from "@/components/LeadershipAbout";
 import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import { getCmsData } from "@/lib/cmsStore";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const data = await getCmsData();
+
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Header data={data} />
       <main className="flex-grow">
-        <Hero />
-        <LeadershipAbout />
-        <Sectors />
-        <LandmarkProjects />
+        <Hero data={data} />
+        <LeadershipAbout data={data} />
+        <Sectors data={data} />
+        <LandmarkProjects data={data} />
         <LiveExecutionShowcase />
-        <MachineryFleet />
-        <QualityHSE />
-        <QuickEstimator />
-        <ContactSection />
+        <MachineryFleet data={data} />
+        <QualityHSE data={data} />
+        <QuickEstimator data={data} />
+        <ContactSection data={data} />
         <CidaTrustBar />
       </main>
-      <Footer />
+      <Footer data={data} />
     </div>
   );
 }

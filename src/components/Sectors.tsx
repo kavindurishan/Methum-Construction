@@ -1,8 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
+import type { SiteData } from "@/lib/cmsStore";
 
-export default function Sectors() {
+export default function Sectors({ data = siteConfig as SiteData }: { data?: SiteData }) {
   return (
     <section id="sectors" className="scroll-mt-28 relative max-w-7xl mx-auto px-4 md:px-8 py-16 space-y-10 overflow-hidden">
       {/* Pattern 2: Dynamic CAD Blueprint Grid & Engineering Crosshairs */}
@@ -41,7 +42,7 @@ export default function Sectors() {
 
       {/* 3 Core Divisions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {siteConfig.divisions.map((division) => {
+        {data.divisions.map((division) => {
           const isMachinery = division.id === "machinery";
 
           return (

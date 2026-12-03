@@ -3,8 +3,9 @@
 import React from "react";
 import ContactForm from "@/app/contact/ContactForm";
 import { siteConfig } from "@/data/siteData";
+import type { SiteData } from "@/lib/cmsStore";
 
-export default function ContactSection() {
+export default function ContactSection({ data = siteConfig as SiteData }: { data?: SiteData }) {
   return (
     <section id="contact" className="scroll-mt-28 relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10 overflow-hidden">
       {/* Ambient Construction Sparks & Glowing Embers (Rich Jobsite Glow Field) */}
@@ -57,7 +58,7 @@ export default function ContactSection() {
             rel="noreferrer"
             className="text-xs text-slate-400 hover:text-amber-400 hover:underline leading-relaxed block transition"
           >
-            {siteConfig.contacts.headOffice.address}
+            {data.contacts.headOffice.address}
           </a>
           <div className="pt-2 text-[11px] text-amber-400 font-semibold">
             Monday - Saturday: 8:00 AM - 6:00 PM
@@ -76,7 +77,7 @@ export default function ContactSection() {
             rel="noreferrer"
             className="text-xs text-slate-400 hover:text-amber-400 hover:underline leading-relaxed block transition"
           >
-            {siteConfig.contacts.machineryYard.address}
+            {data.contacts.machineryYard.address}
           </a>
           <div className="pt-2 text-[11px] text-emerald-400 font-semibold">
             Machinery Inspections Welcome
@@ -93,19 +94,19 @@ export default function ContactSection() {
             <div>
               <span className="text-slate-400">Head Desk: </span>
               <a
-                href={`tel:${siteConfig.contacts.hotlines[0].replace(/\s+/g, "")}`}
+                href={`tel:${data.contacts.hotlines[0].replace(/\s+/g, "")}`}
                 className="text-amber-400 font-semibold hover:underline"
               >
-                {siteConfig.contacts.hotlines[0]}
+                {data.contacts.hotlines[0]}
               </a>
             </div>
             <div>
               <span className="text-slate-400">Yard Mobile: </span>
               <a
-                href={`tel:${siteConfig.contacts.hotlines[1].replace(/\s+/g, "")}`}
+                href={`tel:${data.contacts.hotlines[1].replace(/\s+/g, "")}`}
                 className="text-amber-400 font-semibold hover:underline"
               >
-                {siteConfig.contacts.hotlines[1]}
+                {data.contacts.hotlines[1]}
               </a>
             </div>
           </div>
@@ -124,10 +125,10 @@ export default function ContactSection() {
             <div>
               <span className="text-slate-400">General: </span>
               <a
-                href={`mailto:${siteConfig.contacts.email}`}
+                href={`mailto:${data.contacts.email}`}
                 className="text-amber-400 font-semibold hover:underline"
               >
-                {siteConfig.contacts.email}
+                {data.contacts.email}
               </a>
             </div>
           </div>
