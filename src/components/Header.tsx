@@ -4,10 +4,18 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/data/siteData";
+import {
+  Home,
+  Info,
+  Briefcase,
+  FolderKanban,
+  Truck,
+  ShieldCheck,
+  Phone,
+} from "lucide-react";
 
 export default function Header() {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
   const [isScrolled, setIsScrolled] = useState(false);
   const isClickingRef = useRef(false);
@@ -15,13 +23,13 @@ export default function Header() {
 
   // Logical, sequential order matching the actual flow of the website
   const navItems = [
-    { name: "Home", href: "/", id: "" },
-    { name: "About", href: "/#about", id: "about" },
-    { name: "Services", href: "/#sectors", id: "sectors" },
-    { name: "Projects", href: "/#projects", id: "projects" },
-    { name: "Machinery", href: "/#machinery", id: "machinery" },
-    { name: "Quality & Safety", href: "/#quality", id: "quality" },
-    { name: "Contact", href: "/#contact", id: "contact" },
+    { name: "Home", shortName: "Home", href: "/", id: "", Icon: Home },
+    { name: "About", shortName: "About", href: "/#about", id: "about", Icon: Info },
+    { name: "Services", shortName: "Services", href: "/#sectors", id: "sectors", Icon: Briefcase },
+    { name: "Projects", shortName: "Projects", href: "/#projects", id: "projects", Icon: FolderKanban },
+    { name: "Machinery", shortName: "Fleet", href: "/#machinery", id: "machinery", Icon: Truck },
+    { name: "Quality & Safety", shortName: "Safety", href: "/#quality", id: "quality", Icon: ShieldCheck },
+    { name: "Contact", shortName: "Contact", href: "/#contact", id: "contact", Icon: Phone },
   ];
 
   // Robust Route & Scroll-Spy Active Tab Detection (BoundingClientRect + Hash + Click Lock)
@@ -115,7 +123,6 @@ export default function Header() {
   // Handle Navigation Click with Instant Tab Activation & Cinematic Transition
   const handleNavClick = (itemName: string) => {
     setActiveTab(itemName);
-    setMobileMenuOpen(false);
 
     // Lock scroll-spy for 1000ms while browser executes smooth scroll to section
     isClickingRef.current = true;
@@ -134,6 +141,7 @@ export default function Header() {
   };
 
   return (
+    <>
     <header className="fixed top-2.5 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto transition-all duration-300">
       {/* Modern Floating Island Capsule Container */}
       <div
@@ -176,8 +184,8 @@ export default function Header() {
           </div>
         </Link>
 
-        {/* LOGICAL, STREAMLINED NAVIGATION (CENTERED PILLS) */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+        {/* LOGICAL, STREAMLINED NAVIGATION (GRADIENT AMBER PILL) */}
+        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
           {navItems.map((item) => {
             const isActive = activeTab === item.name;
 
@@ -186,10 +194,10 @@ export default function Header() {
                 key={item.name}
                 href={item.href}
                 onClick={() => handleNavClick(item.name)}
-                className={`text-[13px] xl:text-[14px] transition-all duration-200 px-3.5 py-1.5 rounded-full font-medium ${
+                className={`text-[13px] xl:text-[14px] transition-all duration-200 px-3.5 py-1.5 rounded-lg ${
                   isActive
-                    ? "font-bold text-slate-950 bg-amber-500/20 border border-amber-500/60 shadow-sm"
-                    : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 border border-transparent"
+                    ? "font-bold text-slate-950 bg-gradient-to-r from-amber-500 to-amber-400 shadow-md shadow-amber-500/25"
+                    : "font-medium text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
                 }`}
               >
                 {item.name}
@@ -204,75 +212,46 @@ export default function Header() {
             href={`https://wa.me/${siteConfig.contacts.whatsapp.replace(/\D/g, "")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold uppercase tracking-wider transition shadow-sm hover:shadow-md"
+            className="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition shadow-sm hover:shadow-md"
           >
             <span>Get a Quote</span>
           </a>
-
-          {/* Mobile hamburger button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-gray-700 hover:text-gray-950 border border-gray-300 rounded-xl bg-gray-50/80 hover:bg-gray-100 transition"
-            aria-label="Toggle menu"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {mobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
-          </button>
         </div>
       </div>
+    </header>
 
-      {/* Modern Floating Mobile Dropdown Capsule */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden mt-2 bg-white/98 backdrop-blur-2xl border border-slate-200 rounded-2xl px-4 py-3.5 space-y-1.5 shadow-2xl transition-all duration-200">
-          {navItems.map((item) => {
+    {/* Mobile Bottom Navigation Bar */}
+    <nav
+      aria-label="Mobile navigation"
+      className="lg:hidden fixed bottom-3 inset-x-3 z-50 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl px-1.5 py-1.5 shadow-2xl shadow-slate-950/20"
+    >
+      <div className="grid grid-cols-6 gap-1">
+        {navItems
+          .filter((item) => item.name !== "Quality & Safety")
+          .map((item) => {
             const isActive = activeTab === item.name;
+            const Icon = item.Icon;
+
             return (
               <Link
                 key={item.name}
                 href={item.href}
                 onClick={() => handleNavClick(item.name)}
-                className={`block px-3 py-2 rounded-xl font-medium text-sm transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-amber-500/15 text-slate-950 font-bold border-l-4 border-amber-500"
-                    : "text-gray-700 hover:text-amber-600 hover:bg-gray-50"
+                    ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold shadow-md shadow-amber-500/25"
+                    : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                 }`}
               >
-                {item.name}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="text-[10px] leading-none truncate max-w-full">
+                  {item.shortName}
+                </span>
               </Link>
             );
           })}
-          <div className="pt-2 border-t border-gray-100">
-            <a
-              href={`https://wa.me/${siteConfig.contacts.whatsapp.replace(/\D/g, "")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full text-center py-2.5 bg-amber-500 text-gray-950 rounded-xl font-bold text-xs block uppercase tracking-wider"
-            >
-              WhatsApp Dispatch
-            </a>
-          </div>
-        </div>
-      )}
-    </header>
+      </div>
+    </nav>
+    </>
   );
 }
