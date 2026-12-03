@@ -36,22 +36,24 @@ export const siteConfig = {
     tagline: "Engineering Excellence & Heavy Plant Solutions",
     establishedYear: "2023",
     experienceYears: "10+",
-    cidaGrading: "CIDA Registered Contractor (Grade C7)",
-    businessRegistration: "Officially Registered Business (BR)",
+    cidaGrading: "CIDA Registered Contractor (Grade C6)",
+    cidaRegNo: "C23850",
+    brNo: "BK/BR/NO/2475",
+    businessRegistration: "BR No: BK/BR/NO/2475",
     certifications: [
-      "CIDA (ICTAD) Registered Contractor - Grade C7",
-      "Officially Registered Business Enterprise",
+      "CIDA (ICTAD) Registered Contractor - Grade C6 (Reg No: C23850)",
+      "Officially Registered Business Enterprise (BR No: BK/BR/NO/2475)",
       "Conforming to RDA & National Engineering Standards",
     ],
   },
   contacts: {
     headOffice: {
       title: "Head Office",
-      address: "222/1, Pansala Road, Badalkumbura, Sri Lanka",
+      address: "222/1, Temple Road, Badalkumbura, Sri Lanka",
     },
     machineryYard: {
       title: "Plant & Machinery Yard",
-      address: "222/1, Pansala Road, Badalkumbura, Sri Lanka",
+      address: "222/1, Temple Road, Badalkumbura, Sri Lanka",
     },
     hotlines: ["055 22 50 610", "0777 26 50 15"],
     whatsapp: "+94777265015",
@@ -61,7 +63,7 @@ export const siteConfig = {
     workingHours: "Monday - Saturday: 7:30 AM - 6:30 PM (24/7 Site Support)",
   },
   stats: [
-    { label: "CIDA Registration", value: "Grade C7" },
+    { label: "CIDA Registration", value: "Grade C6" },
     { label: "Field Experience", value: "10+ Years" },
     { label: "Heavy Equipment", value: "Fleet Ready" },
     { label: "Project Delivery", value: "100% On-Time" },
@@ -249,14 +251,14 @@ export const siteConfig = {
     },
   ],
   projects: [
-    // --- ROAD PROJECTS ---
+    // --- 2026 PROJECTS ---
     {
       id: "pilisarana-road-concreting",
       title: "Drainage Construction & Concrete Road Surface Paving",
       category: "Roads & Highways",
       client: "Provincial Road Development Authority / Local Council",
       location: "Pilisarana Road, Monaragala",
-      year: "2023 - 2024",
+      year: "2026",
       status: "Completed",
       scope:
         "Construction of reinforced roadside storm drainage systems and precision concrete road surface paving to provide all-weather access along the Pilisarana corridor.",
@@ -272,7 +274,7 @@ export const siteConfig = {
       category: "Roads & Highways",
       client: "Provincial Road Development Authority (PRDA) - Uva",
       location: "Karanda - Kendawinna - Medagama Road",
-      year: "2023",
+      year: "2026",
       status: "Completed",
       scope:
         "Execution of second-coat tarring, bitumen emulsion spraying, aggregate chip spreading, and high-density pneumatic roller compaction for long-term road preservation.",
@@ -288,7 +290,7 @@ export const siteConfig = {
       category: "Roads & Highways",
       client: "Provincial Infrastructure Division",
       location: "9th Mile Post, Buddama - Baduluwela Road",
-      year: "2023 - 2024",
+      year: "2026",
       status: "Completed",
       scope:
         "Excavation, grading, supply, spreading, and heavy vibratory compaction of graded aggregate base metal to reconstruct the structural foundation of the roadway.",
@@ -304,7 +306,7 @@ export const siteConfig = {
       category: "Roads & Highways",
       client: "Provincial Road Development Ministry",
       location: "Mariarawa - Ritigahawatta - Buddama Road",
-      year: "2023",
+      year: "2026",
       status: "Completed",
       scope:
         "Civil construction of structural retaining walls for landslide slope stabilization and heavy-duty storm drains to secure vulnerable road embankments against flooding.",
@@ -315,14 +317,14 @@ export const siteConfig = {
       ],
     },
 
-    // --- BUILDING PROJECTS ---
+    // --- BUILDING PROJECTS (2026) ---
     {
       id: "district-secretariat-staircase-cladding",
       title: "External Staircase Construction & Architectural Cladding Works",
       category: "Commercial Buildings",
       client: "District Secretariat, Monaragala",
       location: "District Secretariat Complex, Monaragala",
-      year: "2023 - 2024",
+      year: "2026",
       status: "Completed",
       scope:
         "Structural engineering construction of external reinforced concrete staircase and complete architectural repair and refurbishment of exterior aluminum composite cladding panels.",
@@ -338,7 +340,7 @@ export const siteConfig = {
       category: "Commercial Buildings",
       client: "District Secretariat, Monaragala",
       location: "District Secretariat Quarters, Monaragala",
-      year: "2023",
+      year: "2026",
       status: "Completed",
       scope:
         "Complete structural renovation of official quarters 5A, including masonry reinforcement, roof overhaul, modern plumbing, electrical rewiring, and premium interior/exterior finishes.",
@@ -354,7 +356,7 @@ export const siteConfig = {
       category: "Infrastructure",
       client: "District Secretariat, Monaragala",
       location: "Nila Piyasa Housing Complex, Monaragala",
-      year: "2023 - 2024",
+      year: "2026",
       status: "Completed",
       scope:
         "Comprehensive overhaul of deep underground sewerage pipeline networks, manholes, inspection chambers, and septic soakage infrastructure for the entire housing complex.",
@@ -370,7 +372,7 @@ export const siteConfig = {
       category: "Commercial Buildings",
       client: "Divisional Secretariat / Rural Development",
       location: "Hulandawa Left, Monaragala",
-      year: "2023",
+      year: "2026",
       status: "Completed",
       scope:
         "Structural enhancements, roof leakproofing, flooring, public service counter construction, and complete interior/exterior weatherproofing to enhance community service delivery.",
@@ -386,7 +388,7 @@ export const siteConfig = {
       category: "Commercial Buildings",
       client: "Sacred City Development Project",
       location: "Katharagama Sacred City",
-      year: "2023 - 2024",
+      year: "2026",
       status: "Completed",
       scope:
         "Large-scale architectural restoration and civil refurbishment of multi-hall pilgrim accommodation facilities, structural repairs, sanitation blocks, and interior restoration.",
@@ -394,6 +396,88 @@ export const siteConfig = {
         "High-Capacity Pilgrimage Rest Restoration",
         "Sanitary Facilities & Water Distribution",
         "Cultural Heritage Area Compliance",
+      ],
+    },
+
+    // --- 2025 PROJECTS ---
+    {
+      id: "marawa-thenagallanda-road-metaling",
+      title: "Marawa Thenagallanda Road - New Metaling",
+      category: "Roads & Highways",
+      client: "Provincial Road Development Authority (PRDA) - Uva",
+      location: "Marawa Thenagallanda Road",
+      year: "2025",
+      status: "Completed",
+      scope:
+        "Supply, spreading, grading, and heavy vibratory roller compaction of graded aggregate base metal for new road metalling works along the Marawa Thenagallanda corridor.",
+      highlights: [
+        "New Aggregate Road Metalling",
+        "Subbase Grading & Compaction",
+        "PRDA Engineering Standards",
+      ],
+    },
+    {
+      id: "obbegoda-dambagalla-mariarawa-tarring",
+      title: "Obbegoda Dambagalla Mariarawa Road - Pothole Patching and Tarring",
+      category: "Roads & Highways",
+      client: "Provincial Road Development Authority (PRDA) - Uva",
+      location: "Obbegoda - Dambagalla - Mariarawa Road",
+      year: "2025",
+      status: "Completed",
+      scope:
+        "Comprehensive road surface rehabilitation including deep pothole patching, bitumen priming, and surface tarring to restore smooth vehicular traffic flow.",
+      highlights: [
+        "Structural Pothole Patching",
+        "Bituminous Surface Tarring",
+        "Roadway Preservation & Sealing",
+      ],
+    },
+    {
+      id: "ethimale-wattarama-kotiyagala-metaling",
+      title: "Ethimale Wattarama Kotiyagala Road - New Metaling",
+      category: "Roads & Highways",
+      client: "Provincial Road Development Authority (PRDA) - Uva",
+      location: "Ethimale - Wattarama - Kotiyagala Road",
+      year: "2025",
+      status: "Completed",
+      scope:
+        "New metalling and aggregate base course construction along the Ethimale Wattarama Kotiyagala route, ensuring durable load-bearing capacity and proper camber.",
+      highlights: [
+        "New Metalling & Base Course",
+        "Heavy Roller Compaction",
+        "All-Weather Road Accessibility",
+      ],
+    },
+    {
+      id: "monaragala-pilisarana-tarring",
+      title: "Monaragala Pilisarana Road - Pothole Patching and Tarring",
+      category: "Roads & Highways",
+      client: "Provincial Road Development Authority / Local Council",
+      location: "Pilisarana Road, Monaragala",
+      year: "2025",
+      status: "Completed",
+      scope:
+        "Targeted pothole patching, edge strengthening, and bituminous tarring along Monaragala Pilisarana Road to improve surface durability and commuter safety.",
+      highlights: [
+        "Precision Pothole Patching",
+        "Bitumen Tarring & Chip Sealing",
+        "Rapid Corridor Rehabilitation",
+      ],
+    },
+    {
+      id: "katugahagalge-lake-parking-facilities",
+      title: "Development of Parking Facilities for the Katugahagalge Lake Tourist",
+      category: "Infrastructure",
+      client: "Provincial / Tourism Infrastructure Development",
+      location: "Katugahagalge Lake, Monaragala",
+      year: "2025",
+      status: "Completed",
+      scope:
+        "Site clearing, earthworks, subbase compaction, and civil construction of organized tourist vehicle parking facilities and access improvements at Katugahagalge Lake.",
+      highlights: [
+        "Earthworks & Subbase Compaction",
+        "Tourist Vehicle Parking Bay Construction",
+        "Drainage & Access Road Integration",
       ],
     },
   ],

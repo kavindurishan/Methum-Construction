@@ -115,15 +115,6 @@ export default function ContactPage() {
               <h4 className="font-bold text-white text-sm">Tender Desk & Email</h4>
               <div className="text-xs space-y-1">
                 <div>
-                  <span className="text-slate-400">Tenders: </span>
-                  <a
-                    href={`mailto:${siteConfig.contacts.tendersEmail}`}
-                    className="text-amber-400 font-semibold hover:underline"
-                  >
-                    {siteConfig.contacts.tendersEmail}
-                  </a>
-                </div>
-                <div>
                   <span className="text-slate-400">General: </span>
                   <a
                     href={`mailto:${siteConfig.contacts.email}`}

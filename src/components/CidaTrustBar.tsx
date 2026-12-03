@@ -1,49 +1,24 @@
 import React from "react";
-import { siteConfig } from "@/data/siteData";
 
 export default function CidaTrustBar() {
+  const highlights = [
+    "10+ Year Industry Experience",
+    "Government and Institutional Projects",
+    "Private Road and Infrastructure Works",
+  ];
+
   return (
-    <section className="bg-gradient-to-r from-[#0a0f1d] via-[#111c35] to-[#0a0f1d] border-b border-amber-500/30 py-5 px-4 sm:px-8 relative shadow-2xl">
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
-        
-        {/* Left: Prominent CIDA Qualification Badge */}
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 text-slate-950 flex items-center justify-center font-black text-2xl shadow-lg shadow-amber-500/20 shrink-0">
-            🏛️
+    <section className="bg-gradient-to-r from-[#0a0f1d] via-[#111c35] to-[#0a0f1d] border-y border-amber-500/30 py-6 px-4 sm:px-8 relative shadow-2xl">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6">
+        {highlights.map((item, idx) => (
+          <div
+            key={idx}
+            className="flex items-center gap-2.5 bg-slate-900/80 px-5 py-3 rounded-xl border border-slate-800 hover:border-amber-500/40 transition text-xs sm:text-sm text-slate-200 font-semibold w-full md:w-auto justify-center"
+          >
+            <span className="text-amber-400 font-bold text-base">✓</span>
+            <span>{item}</span>
           </div>
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="text-base sm:text-lg font-black text-white tracking-wide uppercase">
-                {siteConfig.company.cidaGrading}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wider">
-                Official Business Registration
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 font-medium mt-0.5">
-              Construction Industry Development Authority (CIDA / ICTAD) • Sri Lanka
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Verified Accreditations */}
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-slate-300 font-semibold border-t lg:border-t-0 pt-4 lg:pt-0 border-slate-800 w-full lg:w-auto justify-start lg:justify-end">
-          <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-lg border border-slate-800">
-            <span className="text-amber-400 font-bold">✓</span>
-            <span>10+ Years Industry Experience</span>
-          </div>
-
-          <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-lg border border-slate-800">
-            <span className="text-amber-400 font-bold">✓</span>
-            <span>PRDA & RDA Standard Compliant</span>
-          </div>
-
-          <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-lg border border-slate-800">
-            <span className="text-amber-400 font-bold">✓</span>
-            <span>Government Tender Qualified</span>
-          </div>
-        </div>
-
+        ))}
       </div>
     </section>
   );

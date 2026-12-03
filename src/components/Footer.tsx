@@ -204,7 +204,7 @@ export default function Footer() {
               financial proposals within 24 to 48 business hours.
             </li>
             <li>
-              Company profiles, CIDA C7 registration certificates, tax clearances,
+              Company profiles, CIDA C6 registration certificates (Reg No: C23850), tax clearances,
               and equipment fleet ownership documents provided on request.
             </li>
           </ul>
@@ -293,7 +293,7 @@ export default function Footer() {
                   <span>{siteConfig.company.cidaGrading}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 block mt-1">
-                  BR: {siteConfig.company.businessRegistration} • Est. {siteConfig.company.establishedYear}
+                  CIDA Reg No: {siteConfig.company.cidaRegNo} • {siteConfig.company.businessRegistration} • Est. {siteConfig.company.establishedYear}
                 </span>
               </div>
             </div>
@@ -594,7 +594,7 @@ export default function Footer() {
                 A Technical Division of KRM Group
               </p>
               <p className="text-[10px] sm:text-[11px] text-slate-500 font-normal">
-                {siteConfig.company.cidaGrading} • Business Reg:{" "}
+                {siteConfig.company.cidaGrading} • CIDA Reg No: {siteConfig.company.cidaRegNo} •{" "}
                 {siteConfig.company.businessRegistration}
               </p>
             </div>

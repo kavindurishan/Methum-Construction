@@ -11,7 +11,7 @@ export default function Sectors() {
         <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/80 to-[#070b14]" />
         {/* Subtle Engineering HUD Watermarks */}
         <div className="absolute top-4 right-8 text-[9px] font-mono text-amber-500/30 tracking-wider select-none hidden md:block">
-          CAD SPEC: RDA/CIDA-C7 • GRID REF 081.2294° E
+          CAD SPEC: RDA/CIDA-C6 • GRID REF 081.2294° E
         </div>
       </div>
 
@@ -108,6 +108,61 @@ export default function Sectors() {
             </div>
           );
         })}
+      </div>
+
+      {/* Who We Work With / Sectors We Serve */}
+      <div className="pt-6 border-t border-slate-800/80 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-500">
+              Clientele & Domain Focus
+            </div>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+              Who We Work With / Sectors We Serve
+            </h3>
+          </div>
+          <p className="text-xs text-slate-400 max-w-md">
+            Trusted by public authorities, provincial road agencies, and private sector developers.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-[#0b1220]/90 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-6 space-y-2.5 transition shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl">
+              🏛️
+            </div>
+            <h4 className="text-base font-bold text-white">
+              Government and Administrative Buildings
+            </h4>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              District Secretariats, Divisional Secretariats and Pradeshiya Sabha Projects.
+            </p>
+          </div>
+
+          <div className="bg-[#0b1220]/90 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-6 space-y-2.5 transition shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl">
+              🛣️
+            </div>
+            <h4 className="text-base font-bold text-white">
+              Road and Infrastructure Development
+            </h4>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              PRDA and Private Road Construction, Paving and Maintenance.
+            </p>
+          </div>
+
+          <div className="bg-[#0b1220]/90 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-6 space-y-2.5 transition shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl">
+              🏢
+            </div>
+            <h4 className="text-base font-bold text-white">
+              Law Enforcement and Public Facilities
+            </h4>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Police Station and Institutional Construction.
+            </p>
+          </div>
+        </div>
       </div>
       </div>
     </section>

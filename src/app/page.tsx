@@ -17,7 +17,6 @@ export default function Home() {
       <Header />
       <main className="flex-grow">
         <Hero />
-        <CidaTrustBar />
         <LeadershipAbout />
         <Sectors />
         <LandmarkProjects />
@@ -26,6 +25,7 @@ export default function Home() {
         <QualityHSE />
         <QuickEstimator />
         <ContactSection />
+        <CidaTrustBar />
       </main>
       <Footer />
     </div>

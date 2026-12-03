@@ -76,7 +76,7 @@ export default function LeadershipAbout() {
                     {siteConfig.company.name} • Badalkumbura, Monaragala
                   </p>
                   <p className="text-[11px] text-slate-500 font-medium">
-                    {siteConfig.company.cidaGrading} • {siteConfig.company.businessRegistration}
+                    {siteConfig.company.cidaGrading} • Reg No: {siteConfig.company.cidaRegNo} • {siteConfig.company.businessRegistration}
                   </p>
                 </div>
 
@@ -116,7 +116,7 @@ export default function LeadershipAbout() {
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
               <span className="text-white font-extrabold tracking-tight">CIVIL ENGINEERING</span>
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
-              <span className="text-stroke-amber-bold">CIDA GRADE C7</span>
+              <span className="text-stroke-amber-bold">CIDA GRADE C6</span>
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
               <span className="text-amber-400 font-extrabold tracking-tight">HEAVY PLANT FLEET</span>
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
@@ -128,7 +128,7 @@ export default function LeadershipAbout() {
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
               <span className="text-white font-extrabold tracking-tight">CIVIL ENGINEERING</span>
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
-              <span className="text-stroke-amber-bold">CIDA GRADE C7</span>
+              <span className="text-stroke-amber-bold">CIDA GRADE C6</span>
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>
               <span className="text-amber-400 font-extrabold tracking-tight">HEAVY PLANT FLEET</span>
               <span className="text-amber-400 text-xl sm:text-2xl font-normal">✦</span>

@@ -226,6 +226,33 @@ export default function ContactForm() {
                 Available for Live Machinery Inspections & Dispatch
               </span>
             </div>
+
+            {/* Embedded Google Map */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Location Map (Badalkumbura)
+                </span>
+                <a
+                  href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-bold text-amber-400 hover:text-amber-300 hover:underline"
+                >
+                  Open in Google Maps →
+                </a>
+              </div>
+              <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-52">
+                <iframe
+                  title="Methum Construction Location - 222/1, Temple Road, Badalkumbura"
+                  src="https://maps.google.com/maps?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
           </div>
         </div>
 
