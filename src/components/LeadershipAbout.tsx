@@ -75,8 +75,10 @@ export default function LeadershipAbout() {
                   <p className="text-xs text-slate-400">
                     {siteConfig.company.name} • Badalkumbura, Monaragala
                   </p>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    {siteConfig.company.cidaGrading} • Reg No: {siteConfig.company.cidaRegNo} • {siteConfig.company.businessRegistration}
+                  <p className="text-[11px] text-slate-500 font-medium flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span className="whitespace-nowrap">{siteConfig.company.cidaGrading}</span>
+                    <span className="whitespace-nowrap">• Reg No: {siteConfig.company.cidaRegNo}</span>
+                    <span className="whitespace-nowrap">• {siteConfig.company.businessRegistration}</span>
                   </p>
                 </div>
 

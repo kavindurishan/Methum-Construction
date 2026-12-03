@@ -292,8 +292,12 @@ export default function Footer() {
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span>{siteConfig.company.cidaGrading}</span>
                 </div>
-                <span className="text-[10px] text-slate-500 block mt-1">
-                  CIDA Reg No: {siteConfig.company.cidaRegNo} • {siteConfig.company.businessRegistration} • Est. {siteConfig.company.establishedYear}
+                <span className="text-[10px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1">
+                  <span className="whitespace-nowrap">CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
+                  <span>•</span>
+                  <span className="whitespace-nowrap">{siteConfig.company.businessRegistration}</span>
+                  <span>•</span>
+                  <span className="whitespace-nowrap">Est. {siteConfig.company.establishedYear}</span>
                 </span>
               </div>
             </div>
@@ -548,7 +552,12 @@ export default function Footer() {
                 </a>
 
                 {/* Plant Yard / Head Office */}
-                <div className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300">
+                <a
+                  href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
+                >
                   <div className="w-7 h-7 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-center text-amber-400 shrink-0">
                     <MapPin className="w-3.5 h-3.5" />
                   </div>
@@ -556,11 +565,11 @@ export default function Footer() {
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
                       Head Office & Plant Yard
                     </span>
-                    <span className="text-[11px] text-slate-300 leading-tight block">
+                    <span className="text-[11px] text-slate-300 group-hover:text-amber-300 leading-tight block transition">
                       {siteConfig.contacts.headOffice.address}
                     </span>
                   </div>
-                </div>
+                </a>
               </div>
             </div>
           </div>
@@ -593,9 +602,12 @@ export default function Footer() {
               <p className="text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide">
                 A Technical Division of KRM Group
               </p>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 font-normal">
-                {siteConfig.company.cidaGrading} • CIDA Reg No: {siteConfig.company.cidaRegNo} •{" "}
-                {siteConfig.company.businessRegistration}
+              <p className="text-[10px] sm:text-[11px] text-slate-500 font-normal flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="whitespace-nowrap">{siteConfig.company.cidaGrading}</span>
+                <span>•</span>
+                <span className="whitespace-nowrap">CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
+                <span>•</span>
+                <span className="whitespace-nowrap">{siteConfig.company.businessRegistration}</span>
               </p>
             </div>
 

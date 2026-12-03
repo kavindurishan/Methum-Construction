@@ -51,9 +51,14 @@ export default function ContactSection() {
             🏢
           </div>
           <h4 className="font-bold text-white text-sm">Corporate Head Office</h4>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <a
+            href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-slate-400 hover:text-amber-400 hover:underline leading-relaxed block transition"
+          >
             {siteConfig.contacts.headOffice.address}
-          </p>
+          </a>
           <div className="pt-2 text-[11px] text-amber-400 font-semibold">
             Monday - Saturday: 8:00 AM - 6:00 PM
           </div>
@@ -65,9 +70,14 @@ export default function ContactSection() {
             🚜
           </div>
           <h4 className="font-bold text-white text-sm">Central Plant & Yard</h4>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <a
+            href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-slate-400 hover:text-amber-400 hover:underline leading-relaxed block transition"
+          >
             {siteConfig.contacts.machineryYard.address}
-          </p>
+          </a>
           <div className="pt-2 text-[11px] text-emerald-400 font-semibold">
             Machinery Inspections Welcome
           </div>

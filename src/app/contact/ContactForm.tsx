@@ -207,52 +207,41 @@ export default function ContactForm() {
           </h4>
 
           <div className="space-y-4 text-xs">
-            <div className="bg-[#070b14] p-4 rounded-xl border border-slate-800">
-              <div className="text-amber-400 font-bold text-sm">Head Office (Badalkumbura)</div>
-              <p className="text-slate-300 mt-1">
+            <a
+              href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+              target="_blank"
+              rel="noreferrer"
+              className="block bg-[#070b14] p-4 rounded-xl border border-slate-800 hover:border-amber-500/50 transition group"
+            >
+              <div className="text-amber-400 font-bold text-sm flex items-center justify-between">
+                <span>Head Office (Badalkumbura)</span>
+                <span className="text-[11px] font-semibold group-hover:underline">View on Map →</span>
+              </div>
+              <p className="text-slate-300 group-hover:text-amber-300 transition mt-1">
                 {siteConfig.contacts.headOffice.address}
               </p>
               <span className="text-[10px] text-slate-500 mt-1 block">
                 Executive & Corporate Tender Management
               </span>
-            </div>
+            </a>
 
-            <div className="bg-[#070b14] p-4 rounded-xl border border-slate-800">
-              <div className="text-amber-400 font-bold text-sm">Plant & Heavy Machinery Yard</div>
-              <p className="text-slate-300 mt-1">
+            <a
+              href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+              target="_blank"
+              rel="noreferrer"
+              className="block bg-[#070b14] p-4 rounded-xl border border-slate-800 hover:border-amber-500/50 transition group"
+            >
+              <div className="text-amber-400 font-bold text-sm flex items-center justify-between">
+                <span>Plant & Heavy Machinery Yard</span>
+                <span className="text-[11px] font-semibold group-hover:underline">View on Map →</span>
+              </div>
+              <p className="text-slate-300 group-hover:text-amber-300 transition mt-1">
                 {siteConfig.contacts.machineryYard.address}
               </p>
               <span className="text-[10px] text-emerald-400 mt-1 block font-semibold">
                 Available for Live Machinery Inspections & Dispatch
               </span>
-            </div>
-
-            {/* Embedded Google Map */}
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Location Map (Badalkumbura)
-                </span>
-                <a
-                  href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[11px] font-bold text-amber-400 hover:text-amber-300 hover:underline"
-                >
-                  Open in Google Maps →
-                </a>
-              </div>
-              <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-52">
-                <iframe
-                  title="Methum Construction Location - 222/1, Temple Road, Badalkumbura"
-                  src="https://maps.google.com/maps?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
-            </div>
+            </a>
           </div>
         </div>
 

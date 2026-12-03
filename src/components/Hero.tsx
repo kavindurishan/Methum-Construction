@@ -125,11 +125,11 @@ export default function Hero() {
           {/* Trust Accreditation Pill */}
           <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-            <span>{siteConfig.company.cidaGrading}</span>
+            <span className="whitespace-nowrap">{siteConfig.company.cidaGrading}</span>
             <span className="text-amber-500/60">•</span>
-            <span>CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
+            <span className="whitespace-nowrap">CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
             <span className="text-amber-500/60">•</span>
-            <span>{siteConfig.company.businessRegistration}</span>
+            <span className="whitespace-nowrap">{siteConfig.company.businessRegistration}</span>
           </div>
 
           {/* Main Headline */}
