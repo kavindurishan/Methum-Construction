@@ -10,29 +10,24 @@ import LeadershipAbout from "@/components/LeadershipAbout";
 import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
-import { getSiteData } from "@/sanity/lib/getSiteData";
 
-export const revalidate = 60;
-
-export default async function Home() {
-  const data = await getSiteData();
-
+export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header data={data} />
+      <Header />
       <main className="flex-grow">
-        <Hero data={data} />
-        <LeadershipAbout data={data} />
-        <Sectors data={data} />
-        <LandmarkProjects data={data} />
+        <Hero />
+        <LeadershipAbout />
+        <Sectors />
+        <LandmarkProjects />
         <LiveExecutionShowcase />
-        <MachineryFleet data={data} />
-        <QualityHSE data={data} />
-        <QuickEstimator data={data} />
-        <ContactSection data={data} />
+        <MachineryFleet />
+        <QualityHSE />
+        <QuickEstimator />
+        <ContactSection />
         <CidaTrustBar />
       </main>
-      <Footer data={data} />
+      <Footer />
     </div>
   );
 }

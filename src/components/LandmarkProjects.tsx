@@ -4,27 +4,21 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { siteConfig } from "@/data/siteData";
-import type { SiteData } from "@/sanity/lib/getSiteData";
 
 const PROJECTS_PER_PAGE = 6;
 
-export default function LandmarkProjects({ data = siteConfig }: { data?: SiteData }) {
+export default function LandmarkProjects() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeYear, setActiveYear] = useState<string>("All");
-  const [activeStatus, setActiveStatus] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState<number>(0);
 
   const categories = ["All", "Roads & Highways", "Commercial Buildings", "Infrastructure"];
-  const uniqueYears = Array.from(new Set(data.projects.map((p) => p.year).filter(Boolean))).sort(
-    (a, b) => b.localeCompare(a)
-  );
-  const years = ["All", ...uniqueYears];
+  const years = ["All", "2026", "2025"];
 
-  const filteredProjects = data.projects.filter((p) => {
+  const filteredProjects = siteConfig.projects.filter((p) => {
     const matchCategory = activeCategory === "All" || p.category === activeCategory;
     const matchYear = activeYear === "All" || p.year === activeYear;
-    const matchStatus = activeStatus === "All" || p.status === activeStatus;
-    return matchCategory && matchYear && matchStatus;
+    return matchCategory && matchYear;
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));
@@ -115,7 +109,7 @@ export default function LandmarkProjects({ data = siteConfig }: { data?: SiteDat
                 Request Project Quotation
               </Link>
               <a
-                href={`tel:${data.contacts.hotlines[0].replace(/\s+/g, "")}`}
+                href={`tel:${siteConfig.contacts.hotlines[0].replace(/\s+/g, "")}`}
                 className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition"
               >
                 Call Project Engineering Desk

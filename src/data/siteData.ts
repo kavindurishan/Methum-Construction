@@ -27,7 +27,6 @@ export interface ProjectItem {
   status: "Completed" | "Ongoing";
   scope: string;
   highlights: string[];
-  image?: string;
 }
 
 export const siteConfig = {

@@ -1,8 +1,7 @@
 import React from "react";
 import { siteConfig } from "@/data/siteData";
-import type { SiteData } from "@/sanity/lib/getSiteData";
 
-export default function LeadershipAbout({ data = siteConfig }: { data?: SiteData }) {
+export default function LeadershipAbout() {
   return (
     <section id="about" className="scroll-mt-28 relative max-w-7xl mx-auto px-4 md:px-8 py-16 space-y-12 overflow-hidden">
       {/* Subtle Ambient Radial Glow (Static) */}
@@ -58,7 +57,7 @@ export default function LeadershipAbout({ data = siteConfig }: { data?: SiteData
               </div>
 
               <blockquote className="text-slate-200 text-sm md:text-base leading-relaxed italic">
-                "{data.leadership.message}"
+                "{siteConfig.leadership.message}"
               </blockquote>
 
               <div className="pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
@@ -68,18 +67,18 @@ export default function LeadershipAbout({ data = siteConfig }: { data?: SiteData
                     <span>Executive Leadership</span>
                   </div>
                   <h4 className="font-extrabold text-white text-lg sm:text-xl tracking-tight">
-                    {data.leadership.directorName}
+                    {siteConfig.leadership.directorName}
                   </h4>
                   <p className="text-xs sm:text-sm text-amber-400 font-bold">
-                    {data.leadership.title}
+                    {siteConfig.leadership.title}
                   </p>
                   <p className="text-xs text-slate-400">
-                    {data.company.name} • Badalkumbura, Monaragala
+                    {siteConfig.company.name} • Badalkumbura, Monaragala
                   </p>
                   <p className="text-[11px] text-slate-500 font-medium flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span className="whitespace-nowrap">{data.company.cidaGrading}</span>
-                    <span className="whitespace-nowrap">• Reg No: {data.company.cidaRegNo}</span>
-                    <span className="whitespace-nowrap">• {data.company.businessRegistration}</span>
+                    <span className="whitespace-nowrap">{siteConfig.company.cidaGrading}</span>
+                    <span className="whitespace-nowrap">• Reg No: {siteConfig.company.cidaRegNo}</span>
+                    <span className="whitespace-nowrap">• {siteConfig.company.businessRegistration}</span>
                   </p>
                 </div>
 
@@ -87,8 +86,8 @@ export default function LeadershipAbout({ data = siteConfig }: { data?: SiteData
                 <div className="relative shrink-0 self-start sm:self-center">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 border-amber-500/70 shadow-2xl shadow-amber-500/25 bg-slate-900 ring-4 ring-amber-500/15 group">
                     <img
-                      src={data.leadership.image}
-                      alt={`${data.leadership.directorName} - Founder & Proprietor`}
+                      src={siteConfig.leadership.image}
+                      alt={`${siteConfig.leadership.directorName} - Founder & Proprietor`}
                       className="w-full h-full object-cover group-hover:scale-[1.45] transition duration-500"
                       style={{ transform: "scale(1.36)", transformOrigin: "50% 20%" }}
                     />

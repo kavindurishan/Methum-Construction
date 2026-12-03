@@ -2,10 +2,9 @@
 
 import React, { useState } from "react";
 import { siteConfig } from "@/data/siteData";
-import type { SiteData } from "@/sanity/lib/getSiteData";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-export default function QuickEstimator({ data = siteConfig }: { data?: SiteData }) {
+export default function QuickEstimator() {
   const [service, setService] = useState("Road Construction (Asphalt / Concrete)");
   const [equipmentOrScale, setEquipmentOrScale] = useState("Heavy Machinery Fleet Required");
   const [location, setLocation] = useState("");
@@ -28,7 +27,7 @@ export default function QuickEstimator({ data = siteConfig }: { data?: SiteData 
 ----------------------------------
 Please provide an estimated quote and availability.`;
 
-    const url = `https://wa.me/${data.contacts.whatsapp.replace(
+    const url = `https://wa.me/${siteConfig.contacts.whatsapp.replace(
       /\D/g,
       ""
     )}?text=${encodeURIComponent(msg)}`;
@@ -92,7 +91,7 @@ Please provide an estimated quote and availability.`;
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-blue-400 font-bold">📞 Direct Hotline:</span>
-                <span>{data.contacts.hotlines[0]}</span>
+                <span>{siteConfig.contacts.hotlines[0]}</span>
               </div>
             </div>
           </div>
@@ -257,7 +256,7 @@ Please provide an estimated quote and availability.`;
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.faqs.map((faq, fIdx) => (
+          {siteConfig.faqs.map((faq, fIdx) => (
             <div
               key={fIdx}
               className="bg-[#0a0f1d] border border-slate-800 p-5 rounded-2xl space-y-2"

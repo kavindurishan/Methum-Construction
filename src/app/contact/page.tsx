@@ -4,22 +4,17 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ContactForm from "./ContactForm";
 import { siteConfig } from "@/data/siteData";
-import { getSiteData } from "@/sanity/lib/getSiteData";
 import Link from "next/link";
-
-export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: `Contact Us | ${siteConfig.company.name} - Tender Desk & Heavy Fleet`,
   description: `Contact Methum Construction head office, central plant yard, tender desk, and 24/7 machinery dispatch hotlines across Sri Lanka.`,
 };
 
-export default async function ContactPage() {
-  const data = await getSiteData();
-
+export default function ContactPage() {
   return (
     <div className="flex flex-col min-h-screen bg-[#070b14] text-slate-100">
-      <Header data={data} />
+      <Header />
 
       <main className="flex-grow">
         
@@ -154,7 +149,7 @@ export default async function ContactPage() {
 
       </main>
 
-      <Footer data={data} />
+      <Footer />
     </div>
   );
 }

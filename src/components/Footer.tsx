@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
-import type { SiteData } from "@/sanity/lib/getSiteData";
 import {
   Phone,
   Mail,
@@ -62,7 +61,7 @@ function YouTubeIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export default function Footer({ data = siteConfig }: { data?: SiteData }) {
+export default function Footer() {
   const currentYear = new Date().getFullYear();
   const [activePolicy, setActivePolicy] = useState<string | null>(null);
 
@@ -291,14 +290,14 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
               <div className="pt-1 pl-1 sm:pl-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold tracking-wider uppercase">
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span>{data.company.cidaGrading}</span>
+                  <span>{siteConfig.company.cidaGrading}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1">
-                  <span className="whitespace-nowrap">CIDA Reg No: {data.company.cidaRegNo}</span>
+                  <span className="whitespace-nowrap">CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
                   <span>•</span>
-                  <span className="whitespace-nowrap">{data.company.businessRegistration}</span>
+                  <span className="whitespace-nowrap">{siteConfig.company.businessRegistration}</span>
                   <span>•</span>
-                  <span className="whitespace-nowrap">Est. {data.company.establishedYear}</span>
+                  <span className="whitespace-nowrap">Est. {siteConfig.company.establishedYear}</span>
                 </span>
               </div>
             </div>
@@ -441,7 +440,7 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
                 </a>
 
                 <a
-                  href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}`}
+                  href={`https://wa.me/${siteConfig.contacts.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-[#25D366]/20 border border-slate-800 hover:border-[#25D366]/60 text-slate-400 hover:text-[#25D366] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-xs"
@@ -498,7 +497,7 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
               <div className="space-y-2 pt-1 text-xs">
                 {/* General Hotline */}
                 <a
-                  href={`tel:${data.contacts.hotlines[0].replace(/\s+/g, "")}`}
+                  href={`tel:${siteConfig.contacts.hotlines[0].replace(/\s+/g, "")}`}
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
                 >
                   <div className="w-7 h-7 rounded-lg bg-amber-950 border border-amber-800/60 flex items-center justify-center text-amber-400 shrink-0">
@@ -509,14 +508,14 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
                       General Hotline
                     </span>
                     <span className="font-mono font-bold text-xs text-amber-400 group-hover:text-amber-300">
-                      {data.contacts.hotlines[0]}
+                      {siteConfig.contacts.hotlines[0]}
                     </span>
                   </div>
                 </a>
 
                 {/* WhatsApp Dispatch */}
                 <a
-                  href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}`}
+                  href={`https://wa.me/${siteConfig.contacts.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
@@ -529,14 +528,14 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
                       WhatsApp Dispatch Desk
                     </span>
                     <span className="font-mono font-bold text-xs text-emerald-400 group-hover:text-emerald-300">
-                      {data.contacts.whatsapp}
+                      {siteConfig.contacts.whatsapp}
                     </span>
                   </div>
                 </a>
 
                 {/* Email Support */}
                 <a
-                  href={`mailto:${data.contacts.email}`}
+                  href={`mailto:${siteConfig.contacts.email}`}
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
                 >
                   <div className="w-7 h-7 rounded-lg bg-sky-950 border border-sky-800/60 flex items-center justify-center text-sky-400 shrink-0">
@@ -547,7 +546,7 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
                       Tender & Corporate Email
                     </span>
                     <span className="font-mono text-xs text-slate-300 group-hover:text-sky-300 truncate block max-w-[155px]">
-                      {data.contacts.email}
+                      {siteConfig.contacts.email}
                     </span>
                   </div>
                 </a>
@@ -567,7 +566,7 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
                       Head Office & Plant Yard
                     </span>
                     <span className="text-[11px] text-slate-300 group-hover:text-amber-300 leading-tight block transition">
-                      {data.contacts.headOffice.address}
+                      {siteConfig.contacts.headOffice.address}
                     </span>
                   </div>
                 </a>
@@ -597,18 +596,18 @@ export default function Footer({ data = siteConfig }: { data?: SiteData }) {
           <div className="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs sm:text-sm">
             <div className="space-y-1">
               <p className="text-slate-400 font-normal">
-                &copy; {currentYear} {data.company.legalName}. All Rights
+                &copy; {currentYear} {siteConfig.company.legalName}. All Rights
                 Reserved.
               </p>
               <p className="text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide">
                 A Technical Division of KRM Group
               </p>
               <p className="text-[10px] sm:text-[11px] text-slate-500 font-normal flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span className="whitespace-nowrap">{data.company.cidaGrading}</span>
+                <span className="whitespace-nowrap">{siteConfig.company.cidaGrading}</span>
                 <span>•</span>
-                <span className="whitespace-nowrap">CIDA Reg No: {data.company.cidaRegNo}</span>
+                <span className="whitespace-nowrap">CIDA Reg No: {siteConfig.company.cidaRegNo}</span>
                 <span>•</span>
-                <span className="whitespace-nowrap">{data.company.businessRegistration}</span>
+                <span className="whitespace-nowrap">{siteConfig.company.businessRegistration}</span>
               </p>
             </div>
 

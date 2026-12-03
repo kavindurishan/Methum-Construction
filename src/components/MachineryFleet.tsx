@@ -2,16 +2,15 @@
 
 import React, { useState } from "react";
 import { siteConfig, MachineryItem } from "@/data/siteData";
-import type { SiteData } from "@/sanity/lib/getSiteData";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-export default function MachineryFleet({ data = siteConfig }: { data?: SiteData }) {
+export default function MachineryFleet() {
   const [filterType, setFilterType] = useState<"all" | "rent" | "sale">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
 
   const categories = ["All", "Excavator", "Roller", "Backhoe", "Truck", "Specialized"];
 
-  const filteredFleet = data.machinery.filter((item) => {
+  const filteredFleet = siteConfig.machinery.filter((item) => {
     // Filter by rent/sale
     const matchesType =
       filterType === "all" ||
@@ -209,7 +208,7 @@ export default function MachineryFleet({ data = siteConfig }: { data?: SiteData 
                 </div>
 
                 <a
-                  href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+                  href={`https://wa.me/${siteConfig.contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
                     `Hello Methum Construction, I am inquiring about the ${machine.name} for ${
                       isSale ? "purchase" : "rental"
                     }. Please share rates and availability.`
@@ -240,7 +239,7 @@ export default function MachineryFleet({ data = siteConfig }: { data?: SiteData 
           <div>
             <div className="text-white font-bold text-sm">Machinery Yard & Operations Depot</div>
             <p className="text-slate-400 mt-0.5">
-              Address: <strong className="text-slate-200">{data.contacts.machineryYard.address}</strong>
+              Address: <strong className="text-slate-200">{siteConfig.contacts.machineryYard.address}</strong>
             </p>
             <p className="text-slate-500 text-[11px] mt-0.5">
               Available for live equipment inspection, trial runs, and transport mobilization.
@@ -249,10 +248,10 @@ export default function MachineryFleet({ data = siteConfig }: { data?: SiteData 
         </div>
 
         <a
-          href={`tel:${data.contacts.hotlines[1].replace(/\s+/g, "")}`}
+          href={`tel:${siteConfig.contacts.hotlines[1].replace(/\s+/g, "")}`}
           className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition whitespace-nowrap"
         >
-          Call Dispatch: {data.contacts.hotlines[1]}
+          Call Dispatch: {siteConfig.contacts.hotlines[1]}
         </a>
       </div>
       </div>
