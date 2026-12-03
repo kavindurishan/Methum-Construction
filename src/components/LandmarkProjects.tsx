@@ -2,11 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { siteConfig } from "@/data/siteData";
+
+const PROJECTS_PER_PAGE = 6;
 
 export default function LandmarkProjects() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeYear, setActiveYear] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState<number>(0);
 
   const categories = ["All", "Roads & Highways", "Commercial Buildings", "Infrastructure"];
   const years = ["All", "2026", "2025"];
@@ -16,6 +20,34 @@ export default function LandmarkProjects() {
     const matchYear = activeYear === "All" || p.year === activeYear;
     return matchCategory && matchYear;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages - 1);
+
+  const pages = Array.from({ length: totalPages }, (_, pageIdx) =>
+    filteredProjects.slice(
+      pageIdx * PROJECTS_PER_PAGE,
+      (pageIdx + 1) * PROJECTS_PER_PAGE
+    )
+  );
+
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    setCurrentPage(0);
+  };
+
+  const handleYearChange = (yr: string) => {
+    setActiveYear(yr);
+    setCurrentPage(0);
+  };
+
+  const handlePrev = () => {
+    setCurrentPage((prev) => (prev > 0 ? prev - 1 : totalPages - 1));
+  };
+
+  const handleNext = () => {
+    setCurrentPage((prev) => (prev < totalPages - 1 ? prev + 1 : 0));
+  };
 
   return (
     <section id="projects" className="scroll-mt-28 max-w-7xl mx-auto px-4 md:px-8 py-16 space-y-12">
@@ -94,9 +126,18 @@ export default function LandmarkProjects() {
             <div className="text-xs font-bold uppercase tracking-wider text-amber-500">
               Contract Portfolio
             </div>
-            <h2 className="text-3xl font-extrabold text-white mt-1">
-              Featured Landmark Projects
-            </h2>
+            <div className="flex flex-wrap items-center gap-3 mt-1">
+              <h2 className="text-3xl font-extrabold text-white">
+                Featured Landmark Projects
+              </h2>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                <span>{filteredProjects.length}</span>
+                <span>
+                  {filteredProjects.length === 1 ? "Project" : "Projects"}
+                  {activeYear === "All" ? " (2025 & 2026)" : ` in ${activeYear}`}
+                </span>
+              </span>
+            </div>
             <p className="text-slate-400 text-sm mt-1">
               Explore our completed government tenders, provincial road contracts, and institutional building developments.
             </p>
@@ -112,7 +153,7 @@ export default function LandmarkProjects() {
               {years.map((yr) => (
                 <button
                   key={yr}
-                  onClick={() => setActiveYear(yr)}
+                  onClick={() => handleYearChange(yr)}
                   className={`px-3 py-1.5 rounded-lg transition font-bold cursor-pointer ${
                     activeYear === yr
                       ? "bg-amber-500 text-slate-950"
@@ -129,7 +170,7 @@ export default function LandmarkProjects() {
               {categories.map((cat) => (
                 <button
                   key={cat}
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => handleCategoryChange(cat)}
                   className={`px-3 py-1.5 rounded-lg transition font-bold cursor-pointer ${
                     activeCategory === cat
                       ? "bg-amber-500 text-slate-950"
@@ -143,7 +184,7 @@ export default function LandmarkProjects() {
           </div>
         </div>
 
-        {/* Projects Grid */}
+        {/* Projects Sideways Carousel (6 per slide) */}
         {filteredProjects.length === 0 ? (
           <div className="bg-[#0a0f1d] border border-slate-800 rounded-2xl p-10 text-center space-y-3">
             <p className="text-slate-300 text-sm font-semibold">
@@ -153,6 +194,7 @@ export default function LandmarkProjects() {
               onClick={() => {
                 setActiveCategory("All");
                 setActiveYear("All");
+                setCurrentPage(0);
               }}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer"
             >
@@ -160,71 +202,109 @@ export default function LandmarkProjects() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProjects.map((project) => (
-              <div
-                key={project.id}
-                className="bg-[#0a0f1d] border border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition group shadow-xl"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase tracking-wide">
-                      {project.category}
-                    </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        project.status === "Completed"
-                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                          : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                      }`}
-                    >
-                      {project.status} ({project.year})
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="text-base font-bold text-white group-hover:text-amber-400 transition leading-snug">
-                      {project.title}
-                    </h4>
-                  </div>
-
-                  <div className="text-xs text-slate-400 space-y-1 bg-slate-900/50 p-3 rounded-xl border border-slate-800/60">
-                    <div>
-                      <strong className="text-slate-300">Client:</strong> {project.client}
-                    </div>
-                    <div>
-                      <strong className="text-slate-300">Location:</strong> {project.location}
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {project.scope}
-                  </p>
-
-                  {/* Highlights */}
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/80 space-y-1 text-[11px] text-slate-300">
-                    {project.highlights.map((hl, hIdx) => (
-                      <div key={hIdx} className="flex items-center gap-2">
-                        <span className="text-amber-400 font-bold">✓</span>
-                        <span>{hl}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 text-[11px]">
-                    Verified Civil Contract
-                  </span>
-                  <Link
-                    href="#estimator"
-                    className="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1"
+          <div className="space-y-5">
+            {/* Sideways Sliding Viewport + Floating Side Arrows */}
+            <div className="relative group/carousel">
+              {totalPages > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Slide left"
+                    className="flex absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a0f1d]/95 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/40 shadow-2xl shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
                   >
-                    Inquire Scope →
-                  </Link>
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Slide right"
+                    className="flex absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a0f1d]/95 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/40 shadow-2xl shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+
+              <div className="overflow-hidden rounded-2xl">
+                <div
+                  className="flex items-start transition-transform duration-500 ease-out"
+                  style={{ transform: `translateX(-${safePage * 100}%)` }}
+                >
+                  {pages.map((pageProjects, pageIdx) => (
+                    <div
+                      key={pageIdx}
+                      className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
+                    >
+                      {pageProjects.map((project) => (
+                        <div
+                          key={project.id}
+                          className="bg-[#0a0f1d] border border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition group shadow-xl md:h-[450px]"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase tracking-wide">
+                                {project.category}
+                              </span>
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                  project.status === "Completed"
+                                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                    : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                                }`}
+                              >
+                                {project.status} ({project.year})
+                              </span>
+                            </div>
+
+                            <div>
+                              <h4 className="text-base font-bold text-white group-hover:text-amber-400 transition leading-snug line-clamp-2">
+                                {project.title}
+                              </h4>
+                            </div>
+
+                            <div className="text-xs text-slate-400 space-y-1 bg-slate-900/50 p-3 rounded-xl border border-slate-800/60">
+                              <div className="truncate">
+                                <strong className="text-slate-300">Client:</strong> {project.client}
+                              </div>
+                              <div className="truncate">
+                                <strong className="text-slate-300">Location:</strong> {project.location}
+                              </div>
+                            </div>
+
+                            <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
+                              {project.scope}
+                            </p>
+
+                            {/* Highlights */}
+                            <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/80 space-y-1 text-[11px] text-slate-300">
+                              {project.highlights.map((hl, hIdx) => (
+                                <div key={hIdx} className="flex items-center gap-2">
+                                  <span className="text-amber-400 font-bold">✓</span>
+                                  <span>{hl}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                            <span className="text-slate-500 text-[11px]">
+                              Verified Civil Contract
+                            </span>
+                            <Link
+                              href="#estimator"
+                              className="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1"
+                            >
+                              Inquire Scope →
+                            </Link>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
+            </div>
           </div>
         )}
       </div>
