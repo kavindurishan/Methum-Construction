@@ -223,14 +223,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   {/* Ambient Golden Glow Aura */}
                   <div className="absolute -inset-2 bg-amber-500/15 blur-xl opacity-50 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none -z-10" />
 
-                  {/* Main Logo Image in Crisp White Badge for Full Brand Color Clarity */}
-                  <div className="relative bg-white px-3.5 py-2 rounded-2xl shadow-lg border border-slate-200/80 transition-all duration-300 group-hover:scale-[1.03]">
-                    <img
-                      src="/logo.png"
-                      alt="Methum Construction"
-                      className="h-11 sm:h-12 w-auto object-contain"
-                    />
-                  </div>
+                  {/* Frameless Dark-Theme Brand Logo */}
+                  <img
+                    src="/logo-white.png"
+                    alt="Methum Construction"
+                    className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] filter drop-shadow-sm"
+                  />
 
                   {/* Futuristic Laser Hairline with Sweep Animation */}
                   <div className="w-full h-[2px] bg-slate-300 dark:bg-slate-800/90 mt-2 relative overflow-hidden rounded-full">

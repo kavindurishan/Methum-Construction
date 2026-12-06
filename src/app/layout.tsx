@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: siteConfig.company.name }],
   icons: {
-    icon: "/logo-icon.png",
+    icon: "/logo-intro.png",
   },
 };
 
@@ -31,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth">
       <head>
-        <link rel="icon" href="/logo-icon.png" />
+        <link rel="icon" href="/logo-intro.png" />
       </head>
       <body className="bg-[#070b14] text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950">
         <SiteIntroLoader />
