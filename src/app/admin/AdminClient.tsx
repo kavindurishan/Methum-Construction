@@ -301,9 +301,11 @@ export default function AdminClient() {
       <header className="sticky top-0 z-30 bg-[#0b1120]/95 backdrop-blur border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
-              MC
-            </div>
+            <img
+              src="/logo-icon.png"
+              alt="Methum Construction"
+              className="w-9 h-9 object-contain shrink-0"
+            />
             <div>
               <div className="font-extrabold text-white text-sm sm:text-base leading-tight">
                 Methum Construction — Admin

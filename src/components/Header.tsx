@@ -163,7 +163,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
             <img
               src="/logo.png"
               alt="Methum Construction"
-              className="h-9 sm:h-10 w-auto object-contain transition duration-200 group-hover:scale-[1.03]"
+              className="h-10 sm:h-11 w-auto object-contain transition duration-200 group-hover:scale-[1.03]"
             />
           </Link>
 
