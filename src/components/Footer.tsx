@@ -539,8 +539,13 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
               href="https://your-krm-group-domain.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
             >
+              <img
+                src="/krm-logo.png"
+                alt="KRM Group"
+                className="h-3.5 sm:h-4 w-auto object-contain shrink-0"
+              />
               <span>
                 Engineered by <strong className="font-semibold text-sky-400">KRM Technologies</strong>{" "}
                 <span className="opacity-60">·</span>{" "}
