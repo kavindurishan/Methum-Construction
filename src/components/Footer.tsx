@@ -5,13 +5,10 @@ import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
 import {
-  Phone,
-  Mail,
   MapPin,
   ShieldCheck,
   Shield,
   X,
-  MessageSquare,
 } from "lucide-react";
 
 /**
@@ -433,8 +430,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   href={`tel:${data.contacts.hotlines[0].replace(/\s+/g, "")}`}
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                    <Phone className="w-3.5 h-3.5" />
+                  <div className="w-6 h-6 rounded-full bg-white p-[1px] shadow-sm flex items-center justify-center shrink-0">
+                    <img
+                      src="/icons/phone.png"
+                      alt="Phone"
+                      className="w-full h-full object-contain rounded-full"
+                    />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
@@ -453,8 +454,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   rel="noreferrer"
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                    <MessageSquare className="w-3.5 h-3.5" />
+                  <div className="w-6 h-6 rounded-full bg-white p-[1px] shadow-sm flex items-center justify-center shrink-0">
+                    <img
+                      src="/icons/whatsapp.png"
+                      alt="WhatsApp"
+                      className="w-full h-full object-contain rounded-full"
+                    />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
@@ -471,8 +476,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   href={`mailto:${data.contacts.email}`}
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-950 border border-sky-300 dark:border-sky-800/60 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                    <Mail className="w-3.5 h-3.5" />
+                  <div className="w-6 h-6 rounded-full bg-white p-[1px] shadow-sm flex items-center justify-center shrink-0">
+                    <img
+                      src="/icons/email.png"
+                      alt="Email"
+                      className="w-full h-full object-contain rounded-full"
+                    />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
@@ -491,8 +500,10 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   rel="noreferrer"
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-slate-950 border border-amber-300 dark:border-slate-800/80 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                    <MapPin className="w-3.5 h-3.5" />
+                  <div className="w-6 h-6 rounded-full bg-white p-[1px] shadow-sm flex items-center justify-center shrink-0">
+                    <div className="w-full h-full rounded-full bg-black text-white flex items-center justify-center">
+                      <MapPin className="w-3 h-3" />
+                    </div>
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">

@@ -49,9 +49,9 @@ export default function ContactSection({ data = siteConfig as SiteData }: { data
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Head Office & Plant Yard */}
           <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-lg dark:shadow-xl space-y-2.5 hover:border-amber-500/50 dark:hover:border-amber-500/40 transition">
-            <div className="w-11 h-11 rounded-full bg-white p-[1.5px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
+            <div className="w-9 h-9 rounded-full bg-white p-[1px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
               <div className="w-full h-full rounded-full bg-black text-white flex items-center justify-center">
-                <MapPin className="w-5 h-5" />
+                <MapPin className="w-4 h-4" />
               </div>
             </div>
             <h4 className="font-bold text-slate-900 dark:text-white text-sm">Head Office & Plant Yard</h4>
@@ -70,7 +70,7 @@ export default function ContactSection({ data = siteConfig as SiteData }: { data
 
           {/* Card 2: Hotlines & Dispatch */}
           <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-lg dark:shadow-xl space-y-2.5 hover:border-amber-500/50 dark:hover:border-amber-500/40 transition">
-            <div className="w-11 h-11 rounded-full bg-white p-[1.5px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
+            <div className="w-9 h-9 rounded-full bg-white p-[1px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
               <img
                 src="/icons/phone.png"
                 alt="Phone"
@@ -105,7 +105,7 @@ export default function ContactSection({ data = siteConfig as SiteData }: { data
 
           {/* Card 3: WhatsApp Dispatch Desk */}
           <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-lg dark:shadow-xl space-y-2.5 hover:border-emerald-500/50 dark:hover:border-emerald-500/40 transition">
-            <div className="w-11 h-11 rounded-full bg-white p-[1.5px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
+            <div className="w-9 h-9 rounded-full bg-white p-[1px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
               <img
                 src="/icons/whatsapp.png"
                 alt="WhatsApp"
@@ -133,7 +133,7 @@ export default function ContactSection({ data = siteConfig as SiteData }: { data
 
           {/* Card 4: Tender & Official Email */}
           <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-lg dark:shadow-xl space-y-2.5 hover:border-amber-500/50 dark:hover:border-amber-500/40 transition">
-            <div className="w-11 h-11 rounded-full bg-white p-[1.5px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
+            <div className="w-9 h-9 rounded-full bg-white p-[1px] shadow-md flex items-center justify-center ring-1 ring-slate-200 dark:ring-0">
               <img
                 src="/icons/email.png"
                 alt="Email"
