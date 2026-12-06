@@ -107,7 +107,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="#estimator"
+                href="/#contact"
                 className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition uppercase tracking-wider"
               >
                 Request Project Quotation
@@ -296,7 +296,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                               Verified Civil Contract
                             </span>
                             <Link
-                              href="#estimator"
+                              href="/#contact"
                               className="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1"
                             >
                               Inquire Scope →

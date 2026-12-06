@@ -121,7 +121,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
     };
   }, [pathname]);
 
-  // Handle Navigation Click with Instant Tab Activation & Cinematic Transition
+  // Handle Navigation Click with Instant Tab Activation
   const handleNavClick = (itemName: string) => {
     setActiveTab(itemName);
 
@@ -131,14 +131,6 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
     clickTimerRef.current = setTimeout(() => {
       isClickingRef.current = false;
     }, 1000);
-
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("trigger-intro-transition", {
-          detail: { section: itemName },
-        })
-      );
-    }
   };
 
   return (

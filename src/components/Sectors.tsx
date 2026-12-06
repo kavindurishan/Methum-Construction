@@ -32,7 +32,7 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
         </div>
 
         <Link
-          href="/#estimator"
+          href="/#contact"
           className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1.5 transition self-start md:self-end"
         >
           <span>Request Technical Scope & BOQ</span>

@@ -239,7 +239,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
           aria-hidden="true"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 sm:pt-12 sm:pb-28 lg:py-12">
           {/* ========================================================== */}
           {/* 5-COLUMN BALANCED CONTENT GRID (YATHRA BUS SYSTEM ARCHITECTURE) */}
           {/* ========================================================== */}

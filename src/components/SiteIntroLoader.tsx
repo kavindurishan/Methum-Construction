@@ -7,7 +7,7 @@ export default function SiteIntroLoader() {
   const [isActive, setIsActive] = useState(true);
   const [isDismissing, setIsDismissing] = useState(false);
 
-  // 1. Initial Page Load & Browser Refresh (F5) Trigger
+  // Initial Page Load & Browser Refresh (F5) Trigger Only
   useEffect(() => {
     setMounted(true);
     setIsActive(true);
@@ -24,36 +24,6 @@ export default function SiteIntroLoader() {
     return () => {
       clearTimeout(dismissTimer);
       clearTimeout(removeTimer);
-    };
-  }, []);
-
-  // 2. Tab Navigation Trigger (Listens for header tab navigation events)
-  useEffect(() => {
-    let dismissT: NodeJS.Timeout;
-    let removeT: NodeJS.Timeout;
-
-    const handleTabTransition = () => {
-      setIsActive(true);
-      setIsDismissing(false);
-
-      // Snappy, cinematic transition for tab navigation
-      clearTimeout(dismissT);
-      clearTimeout(removeT);
-
-      dismissT = setTimeout(() => {
-        setIsDismissing(true);
-      }, 750);
-
-      removeT = setTimeout(() => {
-        setIsActive(false);
-      }, 1250);
-    };
-
-    window.addEventListener("trigger-intro-transition", handleTabTransition);
-    return () => {
-      window.removeEventListener("trigger-intro-transition", handleTabTransition);
-      clearTimeout(dismissT);
-      clearTimeout(removeT);
     };
   }, []);
 

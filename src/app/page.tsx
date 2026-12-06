@@ -3,7 +3,6 @@ import Hero from "@/components/Hero";
 import CidaTrustBar from "@/components/CidaTrustBar";
 import Sectors from "@/components/Sectors";
 import LandmarkProjects from "@/components/LandmarkProjects";
-import LiveExecutionShowcase from "@/components/LiveExecutionShowcase";
 import MachineryFleet from "@/components/MachineryFleet";
 import QualityHSE from "@/components/QualityHSE";
 import LeadershipAbout from "@/components/LeadershipAbout";
@@ -25,7 +24,6 @@ export default async function Home() {
         <LeadershipAbout data={data} />
         <Sectors data={data} />
         <LandmarkProjects data={data} />
-        <LiveExecutionShowcase />
         <MachineryFleet data={data} />
         <QualityHSE data={data} />
         <QuickEstimator data={data} />
