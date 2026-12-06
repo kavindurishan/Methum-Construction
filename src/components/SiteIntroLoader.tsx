@@ -67,7 +67,7 @@ export default function SiteIntroLoader() {
         aria-hidden="true"
       />
 
-      {/* Center: The Signature Animated Methum Logo */}
+      {/* Center: Frameless Brand Emblem Only */}
       <div
         className={`relative z-10 flex flex-col items-center justify-center text-center px-4 transition-all duration-500 ease-out ${
           isDismissing
@@ -75,19 +75,11 @@ export default function SiteIntroLoader() {
             : "scale-100 blur-none opacity-100"
         }`}
       >
-        {/* Main Icon-Only Brand Emblem */}
-        <div className="relative p-2">
-          <img
-            src="/logo-icon.png"
-            alt="Methum Construction"
-            className="h-28 sm:h-36 md:h-40 w-auto object-contain filter drop-shadow-[0_0_35px_rgba(245,158,11,0.45)] transition duration-300"
-          />
-        </div>
-
-        {/* Futuristic Laser Hairline with Sweep Animation */}
-        <div className="w-40 sm:w-52 md:w-60 h-[2px] bg-slate-800 mt-4 relative overflow-hidden rounded-full">
-          <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-laser-sweep" />
-        </div>
+        <img
+          src="/logo-intro.png"
+          alt="Methum Construction"
+          className="h-28 sm:h-36 md:h-40 w-auto object-contain filter drop-shadow-[0_0_35px_rgba(245,158,11,0.45)] transition duration-300"
+        />
       </div>
     </div>
   );
