@@ -533,42 +533,20 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
           </div>
 
           {/* BOTTOM COPYRIGHT & CREDITS */}
-          <div className="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs sm:text-sm">
-            <div className="space-y-1">
-              <p className="text-slate-600 dark:text-slate-400 font-normal">
-                &copy; {currentYear} {data.company.legalName}. All Rights
-                Reserved.
-              </p>
-              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium tracking-wide">
-                A Technical Division of KRM Group
-              </p>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 font-normal flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span className="whitespace-nowrap">{data.company.cidaGrading}</span>
-                <span>•</span>
-                <span className="whitespace-nowrap">CIDA Reg No: {data.company.cidaRegNo}</span>
-                <span>•</span>
-                <span className="whitespace-nowrap">{data.company.businessRegistration}</span>
-              </p>
-            </div>
-
-            <div className="sm:text-right">
-              <p className="text-slate-700 dark:text-slate-300 font-normal flex items-center flex-wrap gap-1">
-                <span>Designed &amp; Developed with</span>
-                <span className="text-rose-500 font-bold inline-block mx-0.5">
-                  ♡
-                </span>
-                <span>by</span>
-                <a
-                  href="#krm"
-                  onClick={(e) => {
-                    e.preventDefault();
-                  }}
-                  className="text-amber-600 dark:text-amber-400 hover:text-amber-500 dark:hover:text-amber-300 font-semibold hover:underline"
-                >
-                  KRM Technologies
-                </a>
-              </p>
-            </div>
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div>© 2026 Methum Construction. All Rights Reserved.</div>
+            <a
+              href="https://your-krm-group-domain.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-white transition-colors"
+            >
+              <span>
+                Engineered by <strong className="font-semibold text-sky-400">KRM Technologies</strong>{" "}
+                <span className="opacity-60">·</span>{" "}
+                A <strong className="font-semibold text-slate-200">KRM Group</strong> Company
+              </span>
+            </a>
           </div>
         </div>
 
