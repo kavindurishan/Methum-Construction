@@ -8,19 +8,14 @@ import {
   Phone,
   Mail,
   MapPin,
-  Clock,
   ShieldCheck,
   Shield,
   X,
   MessageSquare,
-  HardHat,
-  Truck,
-  CheckCircle2,
-  ChevronRight,
 } from "lucide-react";
 
 /**
- * Authentic Official Social Media Brand Vector Icons (Matching Yathra Bus System)
+ * Official Social Media Brand Vector Icons (Facebook & WhatsApp)
  */
 function FacebookIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -38,30 +33,6 @@ function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function LinkedInIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-    </svg>
-  );
-}
-
-function YouTubeIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-    </svg>
-  );
-}
-
 export default function Footer({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const currentYear = new Date().getFullYear();
   const [activePolicy, setActivePolicy] = useState<string | null>(null);
@@ -74,13 +45,13 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
       title: "Terms of Civil Contracting",
       subtitle: "CIDA & ICTAD Standard Conditions of Contract",
       content: (
-        <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             Welcome to Methum Construction. All civil infrastructure contracts,
             road metalling, and turnkey building projects conform to standard
             national conditions:
           </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-500 dark:text-slate-400">
             <li>
               Civil engineering works adhere strictly to Construction Industry
               Development Authority (CIDA) guidelines and Provincial Road
@@ -104,12 +75,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
       title: "Machinery Hire & Mobilization Policy",
       subtitle: "Heavy Equipment Terms & Certified Operators",
       content: (
-        <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             Transparent commercial equipment hire terms for excavators, road
             rollers, backhoes, and motor graders:
           </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-500 dark:text-slate-400">
             <li>
               All rental units are dispatched with safety-certified, experienced
               heavy plant operators and daily operational logs.
@@ -134,12 +105,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
       title: "Quality, Health, Safety & Environment (HSE)",
       subtitle: "ISO 9001:2015 & ISO 45001:2018 Certified Protocols",
       content: (
-        <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             Safety and structural durability remain the cornerstone of every
             Methum Construction site:
           </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-500 dark:text-slate-400">
             <li>
               <strong>Mandatory Personal Protective Equipment (PPE):</strong>{" "}
               High-visibility vests, hard hats, and steel-toe safety footwear
@@ -163,12 +134,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
       title: "Corporate Privacy & Data Policy",
       subtitle: "Client Confidentiality & Commercial Security",
       content: (
-        <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             Methum Construction respects the privacy of all commercial partners,
             tendering authorities, and private clients:
           </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-500 dark:text-slate-400">
             <li>
               Contact information, RFPs, and architectural drawings submitted
               via our website are used exclusively for quotation and contract
@@ -190,12 +161,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
       title: "Tender Desk & BOQ Submission Guidelines",
       subtitle: "Government & Private Sector Tender Protocols",
       content: (
-        <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             Guidelines for inviting Methum Construction to tender or requesting
             subcontract bids:
           </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-500 dark:text-slate-400">
             <li>
               Tender documents and digital BOQs can be submitted to{" "}
               <strong>methumconstruction@gmail.com</strong>.
@@ -224,10 +195,10 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
 
   return (
     <>
-      <footer className="relative w-full no-print bg-[#060b17] text-slate-300 border-t border-slate-800/80 overflow-hidden font-sans">
-        {/* Subtle Civil Grid & Ambient Glow Pattern (Exact Yathra Bus System Style) */}
+      <footer className="relative w-full no-print bg-slate-100 dark:bg-[#060b17] text-slate-700 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800/80 overflow-hidden font-sans transition-colors duration-300">
+        {/* Subtle Civil Grid & Ambient Glow Pattern */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-[0.035] bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:24px_24px]"
+          className="absolute inset-0 pointer-events-none opacity-[0.04] dark:opacity-[0.035] bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:24px_24px]"
           aria-hidden="true"
         />
         <div
@@ -240,48 +211,51 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 sm:pt-12 sm:pb-28 lg:py-12">
-          {/* ========================================================== */}
-          {/* 5-COLUMN BALANCED CONTENT GRID (YATHRA BUS SYSTEM ARCHITECTURE) */}
-          {/* ========================================================== */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 xl:gap-8 pb-10 border-b border-slate-800/80">
-            {/* Column 1: Brand Logo & Verified CIDA Badges (Wear Inhouse Animated Focus) */}
+          {/* 5-COLUMN BALANCED CONTENT GRID */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 xl:gap-8 pb-10 border-b border-slate-200 dark:border-slate-800/80">
+            {/* Column 1: Brand Logo & Verified CIDA Badges */}
             <div className="space-y-4">
               <div className="pl-1 sm:pl-3">
                 <Link
                   href="/"
                   className="inline-flex flex-col items-start group select-none relative cursor-pointer"
                 >
-                  {/* Ambient Golden Glow Aura (Wear Inhouse Style) */}
+                  {/* Ambient Golden Glow Aura */}
                   <div className="absolute -inset-2 bg-amber-500/15 blur-xl opacity-50 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none -z-10" />
 
-                  {/* Main Logo Image (Enlarged & Clean - No Orange Frame) */}
+                  {/* Main Logo Image */}
                   <div className="relative overflow-hidden transition-all duration-300 group-hover:scale-[1.04]">
+                    <img
+                      src="/logo.png"
+                      alt="Methum Construction"
+                      className="h-16 sm:h-20 w-auto object-contain transition duration-300 filter drop-shadow-sm dark:hidden"
+                    />
                     <img
                       src="/logo-white.png"
                       alt="Methum Construction"
-                      className="h-16 sm:h-20 w-auto object-contain transition duration-300 animate-logo-glow filter drop-shadow-sm"
+                      className="h-16 sm:h-20 w-auto object-contain transition duration-300 animate-logo-glow filter drop-shadow-sm hidden dark:block"
                     />
-                    {/* Metallic Sheen Glare Animation (Slow & Elegant) */}
+                    {/* Metallic Sheen Glare Animation */}
                     <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/50 to-transparent pointer-events-none animate-logo-sheen" />
                   </div>
 
-                  {/* Futuristic Laser Hairline with Sweep Animation (Wear Inhouse Style) */}
-                  <div className="w-full h-[2px] bg-slate-800/90 mt-2 relative overflow-hidden rounded-full">
-                    <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-laser-sweep" />
+                  {/* Futuristic Laser Hairline with Sweep Animation */}
+                  <div className="w-full h-[2px] bg-slate-300 dark:bg-slate-800/90 mt-2 relative overflow-hidden rounded-full">
+                    <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-amber-500 dark:via-amber-400 to-transparent animate-laser-sweep" />
                   </div>
 
                   {/* Live Status Subtag Indicator */}
-                  <div className="flex items-center gap-1.5 mt-1.5 text-[9px] font-mono tracking-widest text-slate-400 uppercase">
+                  <div className="flex items-center gap-1.5 mt-1.5 text-[9px] font-mono tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                     <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-400"></span>
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 dark:bg-amber-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500 dark:bg-amber-400"></span>
                     </span>
-                    <span className="text-amber-400/90 font-bold">CIVIL INFRASTRUCTURE</span>
+                    <span className="text-amber-600 dark:text-amber-400/90 font-bold">CIVIL INFRASTRUCTURE</span>
                   </div>
                 </Link>
               </div>
 
-              <p className="text-slate-400 text-xs leading-relaxed pl-1 sm:pl-3">
+              <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed pl-1 sm:pl-3">
                 Premier civil engineering and heavy infrastructure contractor in
                 Sri Lanka. Delivering high-durability road networks, turnkey
                 commercial buildings, and heavy machinery fleet hire.
@@ -289,8 +263,8 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
 
               {/* Accreditation Badge */}
               <div className="pt-1 pl-1 sm:pl-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold tracking-wider uppercase">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-[11px] font-bold tracking-wider uppercase">
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>{data.company.cidaGrading}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1">
@@ -305,14 +279,14 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
 
             {/* Column 2: Landmark Civil Projects */}
             <div className="space-y-3">
-              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest block">
                 Landmark Projects
               </span>
               <ul className="space-y-2 text-xs">
                 <li>
                   <Link
                     href="/#projects"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Pilisarana Road Concrete Paving
                   </Link>
@@ -320,7 +294,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#projects"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Karanda - Medagama Tarring
                   </Link>
@@ -328,7 +302,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#projects"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Buddama Road Metalling
                   </Link>
@@ -336,7 +310,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#projects"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Mariarawa Retaining Wall
                   </Link>
@@ -344,7 +318,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#projects"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     District Secretariat Cladding
                   </Link>
@@ -352,7 +326,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#projects"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Kataragama Pilgrims Rest
                   </Link>
@@ -362,14 +336,14 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
 
             {/* Column 3: Quick Navigation & Client Links */}
             <div className="space-y-3">
-              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest block">
                 Quick Navigation
               </span>
               <ul className="space-y-2 text-xs">
                 <li>
                   <Link
                     href="/"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Home Overview
                   </Link>
@@ -377,7 +351,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#about"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Corporate Profile
                   </Link>
@@ -385,7 +359,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#sectors"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Civil Divisions
                   </Link>
@@ -393,7 +367,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#machinery"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Machinery Fleet (Rent & Sale)
                   </Link>
@@ -401,7 +375,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/#quality"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Quality & HSE Standards
                   </Link>
@@ -409,7 +383,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <li>
                   <Link
                     href="/contact"
-                    className="text-slate-400 hover:text-amber-300 transition-colors inline-block py-0.5"
+                    className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Contact & Tender Desk
                   </Link>
@@ -417,23 +391,23 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
               </ul>
             </div>
 
-            {/* Column 4: Connect With Us (Social Networks in same row) */}
+            {/* Column 4: Connect With Us (Facebook & WhatsApp Only) */}
             <div className="space-y-3">
-              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest block">
                 Connect With Us
               </span>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Follow Methum Construction on official networks for live site
                 telemetry, machinery fleet additions & tender notices.
               </p>
 
-              {/* Official Social Media Brand Vector Icons (Exact Yathra Style) */}
-              <div className="flex items-center space-x-2 pt-1 flex-wrap gap-y-2">
+              {/* Official Social Media Brand Vector Icons (Facebook & WhatsApp Only) */}
+              <div className="flex items-center space-x-2.5 pt-1 flex-wrap gap-y-2">
                 <a
-                  href="https://facebook.com"
+                  href="https://web.facebook.com/profile.php?id=61589389744996"
                   target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-[#1877F2]/20 border border-slate-800 hover:border-[#1877F2]/60 text-slate-400 hover:text-[#1877F2] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-xs"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-[#1877F2]/15 dark:hover:bg-[#1877F2]/20 border border-slate-200 dark:border-slate-800 hover:border-[#1877F2]/60 text-slate-600 dark:text-slate-400 hover:text-[#1877F2] dark:hover:text-[#1877F2] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-sm"
                   title="Facebook"
                   aria-label="Facebook"
                 >
@@ -443,55 +417,22 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 <a
                   href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-[#25D366]/20 border border-slate-800 hover:border-[#25D366]/60 text-slate-400 hover:text-[#25D366] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-xs"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-[#25D366]/15 dark:hover:bg-[#25D366]/20 border border-slate-200 dark:border-slate-800 hover:border-[#25D366]/60 text-slate-600 dark:text-slate-400 hover:text-[#25D366] dark:hover:text-[#25D366] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-sm"
                   title="WhatsApp"
                   aria-label="WhatsApp"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
-                </a>
-
-                <a
-                  href="https://linkedin.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-[#0A66C2]/20 border border-slate-800 hover:border-[#0A66C2]/60 text-slate-400 hover:text-[#0A66C2] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-xs"
-                  title="LinkedIn"
-                  aria-label="LinkedIn"
-                >
-                  <LinkedInIcon className="w-4 h-4" />
-                </a>
-
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-[#E1306C]/20 border border-slate-800 hover:border-[#E1306C]/60 text-slate-400 hover:text-[#E1306C] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-xs"
-                  title="Instagram"
-                  aria-label="Instagram"
-                >
-                  <InstagramIcon className="w-4 h-4" />
-                </a>
-
-                <a
-                  href="https://youtube.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-[#FF0000]/20 border border-slate-800 hover:border-[#FF0000]/60 text-slate-400 hover:text-[#FF0000] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-xs"
-                  title="YouTube"
-                  aria-label="YouTube"
-                >
-                  <YouTubeIcon className="w-4 h-4" />
                 </a>
               </div>
             </div>
 
             {/* Column 5: 24/7 Civil Operations Desk & All Contacts */}
             <div className="space-y-3">
-              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest block">
                 24/7 Operations Desk
               </span>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Assisting government tenders, civil site consultants & heavy plant dispatch islandwide.
               </p>
 
@@ -499,16 +440,16 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 {/* General Hotline */}
                 <a
                   href={`tel:${data.contacts.hotlines[0].replace(/\s+/g, "")}`}
-                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
+                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-amber-950 border border-amber-800/60 flex items-center justify-center text-amber-400 shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                     <Phone className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
                       General Hotline
                     </span>
-                    <span className="font-mono font-bold text-xs text-amber-400 group-hover:text-amber-300">
+                    <span className="font-mono font-bold text-xs text-amber-600 dark:text-amber-400 group-hover:text-amber-500 dark:group-hover:text-amber-300">
                       {data.contacts.hotlines[0]}
                     </span>
                   </div>
@@ -519,16 +460,16 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
+                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-emerald-950 border border-emerald-800/60 flex items-center justify-center text-emerald-400 shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                     <MessageSquare className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
                       WhatsApp Dispatch Desk
                     </span>
-                    <span className="font-mono font-bold text-xs text-emerald-400 group-hover:text-emerald-300">
+                    <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-300">
                       {data.contacts.whatsapp}
                     </span>
                   </div>
@@ -537,16 +478,16 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 {/* Email Support */}
                 <a
                   href={`mailto:${data.contacts.email}`}
-                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
+                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-sky-950 border border-sky-800/60 flex items-center justify-center text-sky-400 shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-950 border border-sky-300 dark:border-sky-800/60 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
                     <Mail className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
                       Tender & Corporate Email
                     </span>
-                    <span className="font-mono text-xs text-slate-300 group-hover:text-sky-300 truncate block max-w-[155px]">
+                    <span className="font-mono text-xs text-slate-700 dark:text-slate-300 group-hover:text-sky-600 dark:group-hover:text-sky-300 truncate block max-w-[155px]">
                       {data.contacts.email}
                     </span>
                   </div>
@@ -557,16 +498,16 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white transition-all group"
+                  className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-center text-amber-400 shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-slate-950 border border-amber-300 dark:border-slate-800/80 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                     <MapPin className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase font-bold text-slate-500 block">
                       Head Office & Plant Yard
                     </span>
-                    <span className="text-[11px] text-slate-300 group-hover:text-amber-300 leading-tight block transition">
+                    <span className="text-[11px] text-slate-700 dark:text-slate-300 group-hover:text-amber-600 dark:group-hover:text-amber-300 leading-tight block transition">
                       {data.contacts.headOffice.address}
                     </span>
                   </div>
@@ -575,32 +516,28 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
             </div>
           </div>
 
-          {/* ========================================================== */}
-          {/* POLICY LINKS (Exact Yathra Bus System Interactive Drawer Bar) */}
-          {/* ========================================================== */}
-          <div className="py-5 flex flex-wrap items-center gap-x-6 sm:gap-x-8 gap-y-2 border-b border-slate-800/80">
+          {/* POLICY LINKS */}
+          <div className="py-5 flex flex-wrap items-center gap-x-6 sm:gap-x-8 gap-y-2 border-b border-slate-200 dark:border-slate-800/80">
             {policyLinks.map((policy) => (
               <button
                 key={policy}
                 type="button"
                 onClick={() => setActivePolicy(policy)}
-                className="text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer text-left"
+                className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer text-left"
               >
                 {policy}
               </button>
             ))}
           </div>
 
-          {/* ========================================================== */}
-          {/* BOTTOM COPYRIGHT & CREDITS (Exact Yathra Bus System Style) */}
-          {/* ========================================================== */}
+          {/* BOTTOM COPYRIGHT & CREDITS */}
           <div className="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs sm:text-sm">
             <div className="space-y-1">
-              <p className="text-slate-400 font-normal">
+              <p className="text-slate-600 dark:text-slate-400 font-normal">
                 &copy; {currentYear} {data.company.legalName}. All Rights
                 Reserved.
               </p>
-              <p className="text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide">
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium tracking-wide">
                 A Technical Division of KRM Group
               </p>
               <p className="text-[10px] sm:text-[11px] text-slate-500 font-normal flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -613,7 +550,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
             </div>
 
             <div className="sm:text-right">
-              <p className="text-slate-300 font-normal flex items-center flex-wrap gap-1">
+              <p className="text-slate-700 dark:text-slate-300 font-normal flex items-center flex-wrap gap-1">
                 <span>Designed &amp; Developed with</span>
                 <span className="text-rose-500 font-bold inline-block mx-0.5">
                   ♡
@@ -624,7 +561,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   onClick={(e) => {
                     e.preventDefault();
                   }}
-                  className="text-amber-400 hover:text-amber-300 font-semibold hover:underline"
+                  className="text-amber-600 dark:text-amber-400 hover:text-amber-500 dark:hover:text-amber-300 font-semibold hover:underline"
                 >
                   KRM Technologies
                 </a>
@@ -633,26 +570,24 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
           </div>
         </div>
 
-        {/* ========================================================== */}
-        {/* INTERACTIVE POLICY DRAWER MODAL (Exact Yathra Bus System)   */}
-        {/* ========================================================== */}
+        {/* INTERACTIVE POLICY DRAWER MODAL */}
         {activePolicy && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
-            <div className="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 text-white relative">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="max-w-lg w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 text-slate-900 dark:text-white relative">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div>
-                  <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-amber-400" />
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                     <span>{policyContents[activePolicy]?.title}</span>
                   </h3>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     {policyContents[activePolicy]?.subtitle}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActivePolicy(null)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
@@ -663,7 +598,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 {policyContents[activePolicy]?.content}
               </div>
 
-              <div className="pt-2 flex justify-end border-t border-slate-800">
+              <div className="pt-2 flex justify-end border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setActivePolicy(null)}

@@ -45,26 +45,26 @@ export default function ContactForm() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
       
       {/* Left Form Container */}
-      <div className="lg:col-span-7 bg-[#0c1322] border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl">
+      <div className="lg:col-span-7 bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl dark:shadow-2xl">
         <div className="mb-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-500">
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-500">
             Send an Inquiry
           </span>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
             Submit Your Project or Machinery Request
           </h3>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-1">
             Fill in the details below. Our chief civil engineers and dispatch desk will respond promptly.
           </p>
         </div>
 
         {submitted ? (
-          <div className="p-8 text-center space-y-4 bg-slate-900/60 rounded-2xl border border-emerald-500/30">
-            <div className="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto border border-emerald-500/40">
+          <div className="p-8 text-center space-y-4 bg-emerald-50/70 dark:bg-slate-900/60 rounded-2xl border border-emerald-500/30">
+            <div className="w-16 h-16 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto border border-emerald-500/40">
               ✓
             </div>
-            <h4 className="text-xl font-bold text-white">Thank You, {formData.name || "Valued Client"}!</h4>
-            <p className="text-slate-300 text-xs max-w-md mx-auto leading-relaxed">
+            <h4 className="text-xl font-bold text-slate-900 dark:text-white">Thank You, {formData.name || "Valued Client"}!</h4>
+            <p className="text-slate-600 dark:text-slate-300 text-xs max-w-md mx-auto leading-relaxed">
               Your inquiry has been submitted directly to the Methum Construction estimation desk. We will reach out via phone or email within 24 business hours.
             </p>
             <button
@@ -79,7 +79,7 @@ export default function ContactForm() {
                   message: "",
                 });
               }}
-              className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition"
+              className="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold rounded-xl transition cursor-pointer"
             >
               Send Another Message
             </button>
@@ -88,7 +88,7 @@ export default function ContactForm() {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Full Name *
                 </label>
                 <input
@@ -96,13 +96,13 @@ export default function ContactForm() {
                   placeholder="e.g. Kasun Bandara"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-400 transition"
+                  className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Contact Phone / WhatsApp *
                 </label>
                 <input
@@ -110,7 +110,7 @@ export default function ContactForm() {
                   placeholder="e.g. 077 123 4567"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-400 transition"
+                  className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
                   required
                 />
               </div>
@@ -118,7 +118,7 @@ export default function ContactForm() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Email Address
                 </label>
                 <input
@@ -126,12 +126,12 @@ export default function ContactForm() {
                   placeholder="e.g. client@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-400 transition"
+                  className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Company / Organization
                 </label>
                 <input
@@ -139,19 +139,19 @@ export default function ContactForm() {
                   placeholder="e.g. Private / Corporate / Authority"
                   value={formData.company}
                   onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                  className="w-full bg-[#070b14] border border-slate-700 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-400 transition"
+                  className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Primary Division / Requirement *
               </label>
               <select
                 value={formData.division}
                 onChange={(e) => setFormData({ ...formData, division: e.target.value })}
-                className="w-full bg-[#070b14] border border-slate-700 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-400 transition"
+                className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
               >
                 <option>Heavy Machinery Rental (Daily / Monthly)</option>
                 <option>Machinery Purchase & Inspection</option>
@@ -163,7 +163,7 @@ export default function ContactForm() {
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Project Scope / Message *
               </label>
               <textarea
@@ -171,7 +171,7 @@ export default function ContactForm() {
                 placeholder="Describe your location, project timeline, required machine specs or tender requirements..."
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                className="w-full bg-[#070b14] border border-slate-700 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-400 transition"
+                className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
                 required
               ></textarea>
             </div>
@@ -180,7 +180,7 @@ export default function ContactForm() {
               <button
                 type="button"
                 onClick={handleWhatsApp}
-                className="w-full sm:w-auto px-6 py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-xl flex items-center justify-center gap-2.5 transition shadow-lg shadow-emerald-950/40 group"
+                className="w-full sm:w-auto px-6 py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-xl flex items-center justify-center gap-2.5 transition shadow-lg shadow-emerald-950/20 dark:shadow-emerald-950/40 group cursor-pointer"
               >
                 <WhatsAppIcon className="w-5 h-5 text-white flex-shrink-0 transition-transform group-hover:scale-110" />
                 <span>Direct WhatsApp Message</span>
@@ -188,7 +188,7 @@ export default function ContactForm() {
 
               <button
                 type="submit"
-                className="w-full sm:w-auto px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition uppercase tracking-wider"
+                className="w-full sm:w-auto px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition uppercase tracking-wider cursor-pointer"
               >
                 Submit Official Inquiry
               </button>
@@ -201,8 +201,8 @@ export default function ContactForm() {
       <div className="lg:col-span-5 space-y-6">
         
         {/* Office & Plant Locations Box */}
-        <div className="bg-[#0c1322] border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
-          <h4 className="text-lg font-bold text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-lg dark:shadow-none">
+          <h4 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <span>📍</span> Operational Yards & Logistics
           </h4>
 
@@ -211,13 +211,13 @@ export default function ContactForm() {
               href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
               target="_blank"
               rel="noreferrer"
-              className="block bg-[#070b14] p-4 rounded-xl border border-slate-800 hover:border-amber-500/50 transition group"
+              className="block bg-slate-50 dark:bg-[#070b14] p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition group"
             >
-              <div className="text-amber-400 font-bold text-sm flex items-center justify-between">
+              <div className="text-amber-600 dark:text-amber-400 font-bold text-sm flex items-center justify-between">
                 <span>Head Office (Badalkumbura)</span>
                 <span className="text-[11px] font-semibold group-hover:underline">View on Map →</span>
               </div>
-              <p className="text-slate-300 group-hover:text-amber-300 transition mt-1">
+              <p className="text-slate-700 dark:text-slate-300 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition mt-1">
                 {siteConfig.contacts.headOffice.address}
               </p>
               <span className="text-[10px] text-slate-500 mt-1 block">
@@ -229,16 +229,16 @@ export default function ContactForm() {
               href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
               target="_blank"
               rel="noreferrer"
-              className="block bg-[#070b14] p-4 rounded-xl border border-slate-800 hover:border-amber-500/50 transition group"
+              className="block bg-slate-50 dark:bg-[#070b14] p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition group"
             >
-              <div className="text-amber-400 font-bold text-sm flex items-center justify-between">
+              <div className="text-amber-600 dark:text-amber-400 font-bold text-sm flex items-center justify-between">
                 <span>Plant & Heavy Machinery Yard</span>
                 <span className="text-[11px] font-semibold group-hover:underline">View on Map →</span>
               </div>
-              <p className="text-slate-300 group-hover:text-amber-300 transition mt-1">
+              <p className="text-slate-700 dark:text-slate-300 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition mt-1">
                 {siteConfig.contacts.machineryYard.address}
               </p>
-              <span className="text-[10px] text-emerald-400 mt-1 block font-semibold">
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 block font-semibold">
                 Available for Live Machinery Inspections & Dispatch
               </span>
             </a>
@@ -246,14 +246,14 @@ export default function ContactForm() {
         </div>
 
         {/* 24/7 Breakdown & Mobilization Box */}
-        <div className="bg-gradient-to-br from-amber-500/10 via-[#0c1322] to-[#070b14] border border-amber-500/30 rounded-3xl p-6 sm:p-8 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center font-bold text-xl">
+        <div className="bg-gradient-to-br from-amber-50 via-white to-amber-50/40 dark:from-amber-500/10 dark:via-[#0c1322] dark:to-[#070b14] border border-amber-500/30 rounded-3xl p-6 sm:p-8 space-y-3 shadow-lg dark:shadow-none">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xl">
             ⚡
           </div>
-          <h4 className="text-base font-bold text-white">
+          <h4 className="text-base font-bold text-slate-900 dark:text-white">
             Need Immediate Heavy Equipment on Site?
           </h4>
-          <p className="text-slate-300 text-xs leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
             Our heavy low-bed transporters can mobilize excavators, rollers, and graders to your project site across all 9 provinces within hours.
           </p>
           <div className="pt-2">

@@ -21,13 +21,13 @@ export default function QuickEstimator({ data = siteConfig as SiteData }: { data
       {/* FAQs Section */}
       <div className="relative z-10 space-y-6">
         <div className="text-center max-w-xl mx-auto space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-500">
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-500">
             Client Information
           </span>
-          <h3 className="text-2xl font-bold text-white">
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
             Frequently Asked Questions
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Everything you need to know about partnering with Methum Construction.
           </p>
         </div>
@@ -36,12 +36,12 @@ export default function QuickEstimator({ data = siteConfig as SiteData }: { data
           {data.faqs.map((faq, fIdx) => (
             <div
               key={fIdx}
-              className="bg-[#0a0f1d] border border-slate-800 p-5 rounded-2xl space-y-2"
+              className="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 p-5 rounded-2xl space-y-2 shadow-sm dark:shadow-none"
             >
-              <h5 className="font-bold text-white text-sm flex items-center gap-2">
-                <span className="text-amber-400">Q:</span> {faq.q}
+              <h5 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                <span className="text-amber-600 dark:text-amber-400">Q:</span> {faq.q}
               </h5>
-              <p className="text-xs text-slate-400 leading-relaxed pt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
                 {faq.a}
               </p>
             </div>

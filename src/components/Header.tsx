@@ -22,6 +22,16 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
   const isClickingRef = useRef(false);
   const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Ensure original dark mode class is active (clears any previous theme toggle state)
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.add("dark");
+      try {
+        localStorage.removeItem("methum-theme");
+      } catch {}
+    }
+  }, []);
+
   // Logical, sequential order matching the actual flow of the website
   const navItems = [
     { name: "Home", shortName: "Home", href: "/", id: "", Icon: Home },
@@ -135,104 +145,87 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
 
   return (
     <>
-    <header className="fixed top-2.5 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto transition-all duration-300">
-      {/* Modern Floating Island Capsule Container */}
-      <div
-        className={`w-full transition-all duration-300 rounded-2xl sm:rounded-full border px-4 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-4 ${
-          isScrolled
-            ? "bg-white/95 backdrop-blur-xl border-slate-200/90 shadow-2xl shadow-slate-950/15"
-            : "bg-white/90 backdrop-blur-lg border-slate-200/80 shadow-lg shadow-slate-950/5"
-        }`}
-      >
-        {/* CLEAN LOGO ON THE FAR LEFT */}
-        <Link
-          href="/"
-          onClick={() => handleNavClick("Home")}
-          className="flex flex-col items-start shrink-0 group py-1 relative"
+      <header className="fixed top-2.5 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center transition-all duration-300 pointer-events-none">
+        {/* Sleek Centered Floating White Island Capsule */}
+        <div
+          className={`pointer-events-auto w-full lg:w-fit transition-all duration-300 rounded-2xl sm:rounded-full border px-5 sm:px-7 h-16 sm:h-[68px] flex items-center justify-center lg:justify-between gap-6 xl:gap-10 ${
+            isScrolled
+              ? "bg-white/95 backdrop-blur-xl border-slate-200/90 shadow-2xl shadow-slate-950/20"
+              : "bg-white/90 backdrop-blur-lg border-slate-200/80 shadow-lg shadow-slate-950/10"
+          }`}
         >
-          <div className="relative overflow-visible transition-all duration-300 ease-out group-hover:scale-[1.03]">
-            {/* Ambient Gold Glow Aura on Hover */}
-            <div className="absolute -inset-1.5 bg-amber-500/25 blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none -z-10" />
+          {/* UNCLIPPED BRAND LOGO */}
+          <Link
+            href="/"
+            onClick={() => handleNavClick("Home")}
+            className="inline-flex items-center shrink-0 group px-1 py-1 relative"
+          >
+            <img
+              src="/logo.png"
+              alt="Methum Construction"
+              className="h-9 sm:h-10 w-auto object-contain transition duration-200 group-hover:scale-[1.03]"
+            />
+          </Link>
 
-            <div className="relative overflow-hidden rounded-md">
-              <img
-                src="/logo.png"
-                alt="Methum Construction"
-                className="h-9 sm:h-11 w-auto object-contain transition duration-200 group-hover:drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]"
-              />
-              {/* Metallic Sheen Glare Animation */}
-              <div className="absolute inset-0 w-2/3 h-full bg-gradient-to-r from-transparent via-white/60 to-transparent pointer-events-none animate-logo-sheen"></div>
-            </div>
+          {/* SUBTLE VERTICAL DIVIDER ON DESKTOP */}
+          <div className="hidden lg:block h-7 w-[1px] bg-slate-200 shrink-0" />
 
-            {/* Pulsing Status Indicator Dot */}
-            <span className="absolute -top-1 -right-1 flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-            </span>
-          </div>
+          {/* STREAMLINED NAVIGATION */}
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.name;
 
-          {/* Futuristic Laser Hairline with Sweep Animation */}
-          <div className="w-full h-[1.5px] bg-gray-200 mt-1 relative overflow-hidden rounded-full">
-            <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-amber-500 to-transparent animate-laser-sweep" />
-          </div>
-        </Link>
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => handleNavClick(item.name)}
+                  className={`text-[13px] xl:text-[14px] whitespace-nowrap transition-all duration-200 px-3.5 py-1.5 rounded-full ${
+                    isActive
+                      ? "font-bold text-slate-950 bg-gradient-to-r from-amber-500 to-amber-400 shadow-md shadow-amber-500/25"
+                      : "font-semibold text-slate-600 hover:text-slate-950 hover:bg-slate-100/90"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
 
-        {/* LOGICAL, STREAMLINED NAVIGATION (GRADIENT AMBER PILL) */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.name;
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-3 inset-x-3 z-50 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl px-1.5 py-1.5 shadow-2xl shadow-slate-950/20"
+      >
+        <div className="grid grid-cols-6 gap-1">
+          {navItems
+            .filter((item) => item.name !== "Quality & Safety")
+            .map((item) => {
+              const isActive = activeTab === item.name;
+              const Icon = item.Icon;
 
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={() => handleNavClick(item.name)}
-                className={`text-[13px] xl:text-[14px] transition-all duration-200 px-3.5 py-1.5 rounded-lg ${
-                  isActive
-                    ? "font-bold text-slate-950 bg-gradient-to-r from-amber-500 to-amber-400 shadow-md shadow-amber-500/25"
-                    : "font-medium text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
-                }`}
-              >
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </header>
-
-    {/* Mobile Bottom Navigation Bar */}
-    <nav
-      aria-label="Mobile navigation"
-      className="lg:hidden fixed bottom-3 inset-x-3 z-50 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl px-1.5 py-1.5 shadow-2xl shadow-slate-950/20"
-    >
-      <div className="grid grid-cols-6 gap-1">
-        {navItems
-          .filter((item) => item.name !== "Quality & Safety")
-          .map((item) => {
-            const isActive = activeTab === item.name;
-            const Icon = item.Icon;
-
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={() => handleNavClick(item.name)}
-                className={`flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl transition-all duration-200 ${
-                  isActive
-                    ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold shadow-md shadow-amber-500/25"
-                    : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="text-[10px] leading-none truncate max-w-full">
-                  {item.shortName}
-                </span>
-              </Link>
-            );
-          })}
-      </div>
-    </nav>
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => handleNavClick(item.name)}
+                  className={`flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl transition-all duration-200 ${
+                    isActive
+                      ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold shadow-md shadow-amber-500/25"
+                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="text-[10px] leading-none truncate max-w-full">
+                    {item.shortName}
+                  </span>
+                </Link>
+              );
+            })}
+        </div>
+      </nav>
     </>
   );
 }
