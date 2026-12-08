@@ -5,12 +5,13 @@ import {
   SESSION_COOKIE_NAME,
   verifyPin,
 } from "@/lib/adminAuth";
-import { isKvConfigured } from "@/lib/cmsStore";
+import { getStorageMode, isKvConfigured } from "@/lib/cmsStore";
 
 export async function GET() {
   return NextResponse.json({
     authenticated: isAdminAuthenticated(),
     kvConfigured: isKvConfigured(),
+    storageMode: getStorageMode(),
   });
 }
 

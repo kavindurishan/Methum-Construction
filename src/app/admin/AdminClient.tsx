@@ -24,7 +24,7 @@ import {
   Copy,
   Calendar,
 } from "lucide-react";
-import type { SiteData } from "@/lib/cmsStore";
+import type { SiteData, StorageMode } from "@/lib/cmsStore";
 import type { MachineryItem, ProjectItem } from "@/data/siteData";
 import { isComingSoonActive } from "@/lib/launchMode";
 
@@ -70,6 +70,7 @@ export default function AdminClient() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [kvConfigured, setKvConfigured] = useState(false);
+  const [storageMode, setStorageMode] = useState<StorageMode>("local");
 
   // PIN Login state
   const [pin, setPin] = useState("");
@@ -104,6 +105,7 @@ export default function AdminClient() {
       const json = await res.json();
       setData(json.data);
       setKvConfigured(Boolean(json.kvConfigured));
+      if (json.storageMode) setStorageMode(json.storageMode);
       setHasUnsaved(false);
     }
   };
@@ -114,6 +116,7 @@ export default function AdminClient() {
         const res = await fetch("/api/admin/auth", { cache: "no-store" });
         const json = await res.json();
         setKvConfigured(Boolean(json.kvConfigured));
+        if (json.storageMode) setStorageMode(json.storageMode);
         if (json.authenticated) {
           setAuthenticated(true);
           await loadData();
@@ -181,7 +184,9 @@ export default function AdminClient() {
       setHasUnsaved(false);
       showToast(
         "success",
-        json.storage === "kv"
+        json.storage === "mongodb"
+          ? "Saved to MongoDB & published live!"
+          : json.storage === "kv"
           ? "Saved & published live!"
           : "Saved locally & updated live!"
       );
@@ -320,7 +325,9 @@ export default function AdminClient() {
                     kvConfigured ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                {kvConfigured
+                {storageMode === "mongodb"
+                  ? "Cloud Storage (MongoDB)"
+                  : kvConfigured
                   ? "Cloud Storage (Vercel KV)"
                   : "Local File Storage Mode"}
               </div>

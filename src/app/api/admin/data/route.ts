@@ -1,7 +1,13 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { getCmsData, isKvConfigured, saveCmsData, SiteData } from "@/lib/cmsStore";
+import {
+  getCmsData,
+  getStorageMode,
+  isKvConfigured,
+  saveCmsData,
+  SiteData,
+} from "@/lib/cmsStore";
 
 export async function GET() {
   if (!isAdminAuthenticated()) {
@@ -9,7 +15,11 @@ export async function GET() {
   }
 
   const data = await getCmsData();
-  return NextResponse.json({ data, kvConfigured: isKvConfigured() });
+  return NextResponse.json({
+    data,
+    kvConfigured: isKvConfigured(),
+    storageMode: getStorageMode(),
+  });
 }
 
 export async function PUT(req: NextRequest) {
