@@ -5,6 +5,10 @@ import Footer from "@/components/Footer";
 import ContactForm from "./ContactForm";
 import { siteConfig } from "@/data/siteData";
 import { getCmsData } from "@/lib/cmsStore";
+import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { isComingSoonActive } from "@/lib/launchMode";
+import ComingSoonScreen from "@/components/ComingSoonScreen";
+import LaunchPreviewBar from "@/components/LaunchPreviewBar";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 
@@ -15,11 +19,29 @@ export const metadata: Metadata = {
   description: `Contact Methum Construction head office, central plant yard, tender desk, and 24/7 machinery dispatch hotlines across Sri Lanka.`,
 };
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams?: { preview?: string; coming_soon?: string };
+}) {
   const data = await getCmsData();
+  const forceEnv = process.env.COMING_SOON === "true";
+  const comingSoonLocked = isComingSoonActive(data.launch, forceEnv);
+
+  if (searchParams?.coming_soon === "1") {
+    return <ComingSoonScreen data={data} isPreview />;
+  }
+
+  const canBypass =
+    searchParams?.preview === "1" || isAdminAuthenticated();
+
+  if (comingSoonLocked && !canBypass) {
+    return <ComingSoonScreen data={data} />;
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      {comingSoonLocked && <LaunchPreviewBar />}
       <Header data={data} />
 
       <main className="flex-grow">

@@ -1,10 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { siteConfig, MachineryItem, ProjectItem } from "@/data/siteData";
+import {
+  siteConfig,
+  MachineryItem,
+  ProjectItem,
+  LaunchSettings,
+} from "@/data/siteData";
 
-export type SiteData = Omit<typeof siteConfig, "machinery" | "projects"> & {
+export type SiteData = Omit<
+  typeof siteConfig,
+  "machinery" | "projects" | "launch"
+> & {
   machinery: MachineryItem[];
   projects: ProjectItem[];
+  launch: LaunchSettings;
 };
 
 const KV_URL =
@@ -17,6 +26,17 @@ const LOCAL_FILE = path.join(process.cwd(), "data", "cms-data.json");
 
 export function isKvConfigured() {
   return Boolean(KV_URL && KV_TOKEN);
+}
+
+function mergeWithDefaults(parsed: Partial<SiteData>): SiteData {
+  return {
+    ...siteConfig,
+    ...parsed,
+    launch: {
+      ...siteConfig.launch,
+      ...(parsed.launch || {}),
+    },
+  };
 }
 
 export async function getCmsData(): Promise<SiteData> {
@@ -34,7 +54,7 @@ export async function getCmsData(): Promise<SiteData> {
             typeof json.result === "string"
               ? JSON.parse(json.result)
               : json.result;
-          return { ...siteConfig, ...parsed };
+          return mergeWithDefaults(parsed);
         }
       }
     } catch (err) {
@@ -46,7 +66,7 @@ export async function getCmsData(): Promise<SiteData> {
   try {
     const raw = await fs.readFile(LOCAL_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return { ...siteConfig, ...parsed };
+    return mergeWithDefaults(parsed);
   } catch {
     // File doesn't exist yet — return default siteConfig
   }
@@ -54,7 +74,9 @@ export async function getCmsData(): Promise<SiteData> {
   return siteConfig as SiteData;
 }
 
-export async function saveCmsData(data: SiteData): Promise<{ storage: "kv" | "local" }> {
+export async function saveCmsData(
+  data: SiteData
+): Promise<{ storage: "kv" | "local" }> {
   // 1. Save to Vercel KV / Upstash Redis if configured
   if (KV_URL && KV_TOKEN) {
     const res = await fetch(`${KV_URL}/set/${KV_KEY}`, {

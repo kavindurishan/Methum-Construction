@@ -30,7 +30,23 @@ export interface ProjectItem {
   image?: string;
 }
 
+export interface LaunchSettings {
+  enabled: boolean;
+  launchDate: string;
+  autoUnlock: boolean;
+  headline: string;
+  message: string;
+}
+
 export const siteConfig = {
+  launch: {
+    enabled: false,
+    launchDate: "",
+    autoUnlock: true,
+    headline: "Official Digital Portal Launching Soon",
+    message:
+      "Our new corporate civil engineering, infrastructure & heavy machinery fleet portal is preparing for official launch. For government tenders, civil contracting, or immediate plant dispatch, contact our 24/7 operations desk below.",
+  } as LaunchSettings,
   company: {
     name: "Methum Construction",
     legalName: "Methum Construction",

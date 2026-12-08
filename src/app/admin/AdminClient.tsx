@@ -20,11 +20,15 @@ import {
   HelpCircle,
   Upload,
   X,
+  Rocket,
+  Copy,
+  Calendar,
 } from "lucide-react";
 import type { SiteData } from "@/lib/cmsStore";
 import type { MachineryItem, ProjectItem } from "@/data/siteData";
+import { isComingSoonActive } from "@/lib/launchMode";
 
-type TabId = "projects" | "machinery" | "company" | "extras";
+type TabId = "projects" | "machinery" | "company" | "extras" | "launch";
 
 async function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -324,6 +328,32 @@ export default function AdminClient() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {data && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("launch")}
+                className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition cursor-pointer ${
+                  isComingSoonActive(data.launch)
+                    ? "bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25"
+                    : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
+                }`}
+                title="Manage Website Launch Mode"
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isComingSoonActive(data.launch)
+                      ? "bg-amber-400 animate-pulse"
+                      : "bg-emerald-400"
+                  }`}
+                />
+                <span className="hidden md:inline">
+                  {isComingSoonActive(data.launch)
+                    ? "Coming Soon (Locked)"
+                    : "Site Live"}
+                </span>
+              </button>
+            )}
+
             <Link
               href="/"
               target="_blank"
@@ -382,6 +412,11 @@ export default function AdminClient() {
               id: "extras" as TabId,
               label: "Divisions, Partners & FAQs",
               icon: HelpCircle,
+            },
+            {
+              id: "launch" as TabId,
+              label: "Launch Mode",
+              icon: Rocket,
             },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -968,6 +1003,235 @@ export default function AdminClient() {
                         />
                       </div>
                     ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: LAUNCH MODE & COMING SOON CONTROL */}
+            {activeTab === "launch" && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
+                    <Rocket className="w-5 h-5 text-amber-400" />
+                    <span>Website Launch &amp; &quot;Coming Soon&quot; Control</span>
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Connect your domain days ahead of launch, keep a professional &quot;Launching Soon&quot; screen visible to the public, and go live in 1 click at the exact launch moment.
+                  </p>
+                </div>
+
+                {/* Master 1-Click Live / Lock Card */}
+                <div
+                  className={`rounded-2xl border p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+                    isComingSoonActive(data.launch)
+                      ? "bg-amber-500/10 border-amber-500/40"
+                      : "bg-emerald-500/10 border-emerald-500/40"
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full ${
+                          isComingSoonActive(data.launch)
+                            ? "bg-amber-400 animate-ping"
+                            : "bg-emerald-400"
+                        }`}
+                      />
+                      <span
+                        className={
+                          isComingSoonActive(data.launch)
+                            ? "text-amber-300"
+                            : "text-emerald-300"
+                        }
+                      >
+                        {isComingSoonActive(data.launch)
+                          ? "Public Status: Locked ('Launching Soon' Screen Active)"
+                          : "Public Status: Website is LIVE to Everyone"}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
+                      {isComingSoonActive(data.launch)
+                        ? "Visitors opening your domain currently see the official Launching Soon countdown & contact screen. You and your client can still preview the full website anytime using the secret preview link below."
+                        : "Your full Methum Construction website is currently live and accessible to all visitors."}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    {isComingSoonActive(data.launch) ? (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => {
+                          const nextData: SiteData = {
+                            ...data,
+                            launch: { ...data.launch, enabled: false },
+                          };
+                          setData(nextData);
+                          handleSaveAll(nextData);
+                        }}
+                        className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 transition cursor-pointer"
+                      >
+                        <Rocket className="w-4 h-4" />
+                        <span>Launch Website Live Now</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => {
+                          const nextData: SiteData = {
+                            ...data,
+                            launch: { ...data.launch, enabled: true },
+                          };
+                          setData(nextData);
+                          handleSaveAll(nextData);
+                        }}
+                        className="w-full md:w-auto px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer"
+                      >
+                        <Lock className="w-4 h-4" />
+                        <span>Enable &quot;Launching Soon&quot; Lock</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Countdown & Screen Message Configuration */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
+                    <h3 className="text-sm font-extrabold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      <span>Scheduled Launch Date &amp; Countdown</span>
+                    </h3>
+
+                    <div>
+                      <label className="block text-slate-400 font-semibold mb-1.5">
+                        Target Launch Date &amp; Time (Sri Lanka Time • GMT+5:30)
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="datetime-local"
+                          value={data.launch?.launchDate || ""}
+                          onChange={(e) =>
+                            updateData((p) => ({
+                              ...p,
+                              launch: {
+                                ...p.launch,
+                                launchDate: e.target.value,
+                              },
+                            }))
+                          }
+                          className="flex-1 bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-amber-500"
+                        />
+                        {data.launch?.launchDate && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateData((p) => ({
+                                ...p,
+                                launch: { ...p.launch, launchDate: "" },
+                              }))
+                            }
+                            className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1.5">
+                        Leave empty if you want a clean &quot;Launching Soon&quot; screen without a countdown clock.
+                      </p>
+                    </div>
+
+                    <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#070b14] border border-slate-800 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={data.launch?.autoUnlock ?? true}
+                        onChange={(e) =>
+                          updateData((p) => ({
+                            ...p,
+                            launch: {
+                              ...p.launch,
+                              autoUnlock: e.target.checked,
+                            },
+                          }))
+                        }
+                        className="mt-0.5 accent-amber-500 w-4 h-4"
+                      />
+                      <div>
+                        <div className="font-bold text-white">
+                          Auto-Launch when countdown reaches 00:00:00
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                          Automatically unlocks and reveals the full live website at the exact scheduled Sri Lanka time — ideal for auspicious time (Nekatha) or ceremony launches.
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div className="bg-[#0c1322] border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
+                    <h3 className="text-sm font-extrabold text-amber-400 uppercase tracking-wider">
+                      Launch Screen Text &amp; Preview Links
+                    </h3>
+
+                    <Field
+                      label="Launch Screen Headline"
+                      value={data.launch?.headline || ""}
+                      onChange={(v) =>
+                        updateData((p) => ({
+                          ...p,
+                          launch: { ...p.launch, headline: v },
+                        }))
+                      }
+                    />
+
+                    <div>
+                      <label className="block text-slate-400 font-semibold mb-1">
+                        Launch Screen Message
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={data.launch?.message || ""}
+                        onChange={(e) =>
+                          updateData((p) => ({
+                            ...p,
+                            launch: { ...p.launch, message: e.target.value },
+                          }))
+                        }
+                        className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-amber-500"
+                      />
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-2.5">
+                      <Link
+                        href="/?coming_soon=1"
+                        target="_blank"
+                        className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold inline-flex items-center gap-1.5 transition"
+                      >
+                        <Eye className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Preview Coming Soon Screen</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const url = `${window.location.origin}/?preview=1`;
+                          try {
+                            await navigator.clipboard.writeText(url);
+                            showToast(
+                              "success",
+                              "Copied secret client preview link (/?preview=1)!"
+                            );
+                          } catch {
+                            showToast("error", `Preview URL: ${url}`);
+                          }
+                        }}
+                        className="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Client Full-Site Preview Link</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
