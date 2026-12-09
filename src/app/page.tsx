@@ -10,7 +10,6 @@ import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
-import LaunchPreviewBar from "@/components/LaunchPreviewBar";
 import { getCmsData } from "@/lib/cmsStore";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { isComingSoonActive } from "@/lib/launchMode";
@@ -39,7 +38,6 @@ export default async function Home({
 
   return (
     <div className="flex flex-col min-h-screen">
-      {comingSoonLocked && <LaunchPreviewBar />}
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />
