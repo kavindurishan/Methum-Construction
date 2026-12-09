@@ -8,10 +8,53 @@ const siteUrl = getSiteUrl();
 const defaultTitle = `${siteConfig.company.name} | Civil Engineering, Infrastructure & Heavy Equipment`;
 const defaultDescription = `${siteConfig.company.tagline}. CIDA Grade C6 registered civil engineering contractor delivering highways, commercial buildings, and heavy machinery fleet rental & sales across Sri Lanka.`;
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": ["GeneralContractor", "LocalBusiness"],
+  "@id": `${siteUrl}/#organization`,
+  name: siteConfig.company.name,
+  url: siteUrl,
+  logo: `${siteUrl}/logo-intro.png`,
+  image: `${siteUrl}/og-image.jpg`,
+  description: defaultDescription,
+  email: siteConfig.contacts.email,
+  telephone: siteConfig.contacts.hotlines[0],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "222/1, Temple Road",
+    addressLocality: "Badalkumbura",
+    addressCountry: "LK",
+  },
+  areaServed: { "@type": "Country", name: "Sri Lanka" },
+  openingHours: "Mo-Su 00:00-23:59",
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      telephone: siteConfig.contacts.hotlines[0],
+      contactType: "customer service",
+      areaServed: "LK",
+      availableLanguage: ["en", "si"],
+    },
+    {
+      "@type": "ContactPoint",
+      telephone: siteConfig.contacts.whatsapp,
+      contactType: "sales",
+      areaServed: "LK",
+      availableLanguage: ["en", "si"],
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: defaultTitle,
   description: defaultDescription,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+  },
+
   keywords: [
     "Methum Construction",
     "Construction Company Sri Lanka",
@@ -67,6 +110,10 @@ export default function RootLayout({
     <html lang="en" className="dark scroll-smooth">
       <head>
         <link rel="icon" href="/logo-intro.png" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body className="bg-[#070b14] text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950">
         <SiteIntroLoader />

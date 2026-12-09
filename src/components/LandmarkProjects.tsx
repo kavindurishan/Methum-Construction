@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Camera, X } from "lucide-react";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
 
@@ -12,6 +12,19 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeYear, setActiveYear] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState<number>(0);
+  const [lightbox, setLightbox] = useState<{ title: string; images: string[] } | null>(null);
+  const [photoIdx, setPhotoIdx] = useState<number>(0);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+      if (e.key === "ArrowRight") setPhotoIdx((i) => (i + 1) % lightbox.images.length);
+      if (e.key === "ArrowLeft") setPhotoIdx((i) => (i - 1 + lightbox.images.length) % lightbox.images.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
 
   const categories = ["All", "Roads & Highways", "Commercial Buildings", "Infrastructure"];
   const uniqueYears = Array.from(new Set(data.projects.map((p) => p.year).filter(Boolean))).sort(
@@ -292,9 +305,20 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                           </div>
 
                           <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
-                            <span className="text-slate-500 text-[11px]">
-                              Verified Civil Contract
-                            </span>
+                            {(() => {
+                              const photos = project.images?.length ? project.images : project.image ? [project.image] : [];
+                              return photos.length > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => { setLightbox({ title: project.title, images: photos }); setPhotoIdx(0); }}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 border border-amber-500/30 font-bold text-[11px] transition cursor-pointer"
+                                >
+                                  <Camera className="w-3.5 h-3.5" /> Photos ({photos.length})
+                                </button>
+                              ) : (
+                                <span className="text-slate-500 text-[11px]">Verified Civil Contract</span>
+                              );
+                            })()}
                             <Link
                               href="/#contact"
                               className="text-amber-600 hover:text-amber-500 dark:text-amber-400 dark:hover:text-amber-300 font-bold flex items-center gap-1"
@@ -312,6 +336,77 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
           </div>
         )}
       </div>
+
+      {/* Photo popup (lightbox) */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-3xl space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <h4 className="text-white font-bold text-sm sm:text-base line-clamp-2">{lightbox.title}</h4>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Close"
+                className="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[16/10]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lightbox.images[photoIdx]}
+                alt={`${lightbox.title} photo ${photoIdx + 1}`}
+                className="w-full h-full object-cover"
+              />
+              {lightbox.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() => setPhotoIdx((i) => (i > 0 ? i - 1 : lightbox.images.length - 1))}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() => setPhotoIdx((i) => (i < lightbox.images.length - 1 ? i + 1 : 0))}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {lightbox.images.length > 1 && (
+              <div className="flex justify-center gap-2">
+                {lightbox.images.map((src, i) => (
+                  <button
+                    key={src + i}
+                    type="button"
+                    onClick={() => setPhotoIdx(i)}
+                    className={`w-16 h-12 rounded-lg overflow-hidden border-2 cursor-pointer transition ${
+                      i === photoIdx ? "border-amber-500" : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

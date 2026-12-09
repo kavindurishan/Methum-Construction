@@ -28,6 +28,8 @@ export interface ProjectItem {
   scope: string;
   highlights: string[];
   image?: string;
+  /** Site photos (2-3 recommended), e.g. "/projects/pilisarana-1.jpg". Shown in a popup. */
+  images?: string[];
 }
 
 export interface LaunchSettings {
