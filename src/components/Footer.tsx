@@ -539,14 +539,14 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
               href="https://krm-group.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
+              className="inline-flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-2.5 text-center hover:text-white transition-colors"
             >
               <img
                 src="/krm-logo.png"
                 alt="KRM Group"
-                className="h-3.5 sm:h-4 w-auto object-contain shrink-0"
+                className="h-4 sm:h-4 w-auto object-contain shrink-0"
               />
-              <span>
+              <span className="text-center">
                 Engineered by <strong className="font-semibold text-sky-400">KRM Technologies</strong>{" "}
                 <span className="opacity-60">·</span>{" "}
                 A <strong className="font-semibold text-slate-200">KRM Group</strong> Company

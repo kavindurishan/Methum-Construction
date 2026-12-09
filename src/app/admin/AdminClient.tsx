@@ -67,6 +67,12 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export default function AdminClient() {
+  // Opening the admin panel resets the "view full site" preview cookie,
+  // so the site shows exactly what the public sees until "View Site" is clicked.
+  useEffect(() => {
+    fetch("/api/admin/preview?off=1", { redirect: "manual" }).catch(() => {});
+  }, []);
+
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [kvConfigured, setKvConfigured] = useState(false);
