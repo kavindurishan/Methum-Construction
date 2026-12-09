@@ -362,8 +362,9 @@ export default function AdminClient() {
             )}
 
             <Link
-              href="/"
+              href="/api/admin/preview"
               target="_blank"
+              title="Admin-only: opens the full website even while locked"
               className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition"
             >
               <ExternalLink className="w-3.5 h-3.5" />

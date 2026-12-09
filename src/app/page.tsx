@@ -10,7 +10,9 @@ import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
+import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
 import { getCmsData } from "@/lib/cmsStore";
+import { cookies } from "next/headers";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { isComingSoonActive } from "@/lib/launchMode";
 
@@ -29,15 +31,23 @@ export default async function Home({
     return <ComingSoonScreen data={data} isPreview />;
   }
 
+  // While locked, the full site is shown only to a logged-in admin who clicked "View Site"
   const canBypass =
-    searchParams?.preview === "1" || isAdminAuthenticated();
+    isAdminAuthenticated() &&
+    cookies().get("methum_admin_preview")?.value === "1";
 
   if (comingSoonLocked && !canBypass) {
-    return <ComingSoonScreen data={data} />;
+    return (
+      <>
+        <LaunchStatusWatcher locked={true} />
+        <ComingSoonScreen data={data} />
+      </>
+    );
   }
 
   return (
     <div className="flex flex-col min-h-screen">
+      {!comingSoonLocked && <LaunchStatusWatcher locked={false} />}
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />
