@@ -2,29 +2,39 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Camera, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Camera, X, MapPin, ArrowUpRight, Route, Building2, Layers } from "lucide-react";
 import { siteConfig } from "@/data/siteData";
+import type { ProjectItem } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
 
 const PROJECTS_PER_PAGE = 6;
+
+const getPhotos = (p: ProjectItem): string[] =>
+  p.images?.length ? p.images : p.image ? [p.image] : [];
 
 export default function LandmarkProjects({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeYear, setActiveYear] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState<number>(0);
-  const [lightbox, setLightbox] = useState<{ title: string; images: string[] } | null>(null);
+  const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [photoIdx, setPhotoIdx] = useState<number>(0);
 
+  const openProject = (p: ProjectItem) => {
+    setSelected(p);
+    setPhotoIdx(0);
+  };
+
   useEffect(() => {
-    if (!lightbox) return;
+    if (!selected) return;
+    const count = getPhotos(selected).length;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(null);
-      if (e.key === "ArrowRight") setPhotoIdx((i) => (i + 1) % lightbox.images.length);
-      if (e.key === "ArrowLeft") setPhotoIdx((i) => (i - 1 + lightbox.images.length) % lightbox.images.length);
+      if (e.key === "Escape") { setSelected(null); }
+      if (count > 1 && e.key === "ArrowRight") setPhotoIdx((i) => (i + 1) % count);
+      if (count > 1 && e.key === "ArrowLeft") setPhotoIdx((i) => (i - 1 + count) % count);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox]);
+  }, [selected]);
 
   const categories = ["All", "Roads & Highways", "Commercial Buildings", "Infrastructure"];
   const uniqueYears = Array.from(new Set(data.projects.map((p) => p.year).filter(Boolean))).sort(
@@ -36,6 +46,11 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
     const matchCategory = activeCategory === "All" || p.category === activeCategory;
     const matchYear = activeYear === "All" || p.year === activeYear;
     return matchCategory && matchYear;
+  }).sort((a, b) => {
+    // Ongoing first, then by year (newest first); same year keeps the order they were added.
+    const rank = (s: string) => (s === "Ongoing" ? 0 : 1);
+    if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
+    return (b.year || "").localeCompare(a.year || "");
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));
@@ -253,81 +268,82 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                       key={pageIdx}
                       className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
                     >
-                      {pageProjects.map((project) => (
-                        <div
+                      {pageProjects.map((project) => {
+                        const photos = getPhotos(project);
+                        const PlaceholderIcon = project.category === "Roads & Highways" ? Route : project.category === "Commercial Buildings" ? Building2 : Layers;
+                        return (
+                        <article
                           key={project.id}
-                          className="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition group shadow-lg dark:shadow-xl md:h-[450px]"
+                          onClick={() => openProject(project)}
+                          className="group bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl overflow-hidden flex flex-col cursor-pointer transition shadow-md hover:shadow-2xl dark:shadow-xl h-full"
                         >
-                          <div className="space-y-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 uppercase tracking-wide">
-                                {project.category}
+                          {/* Top media */}
+                          <div className="relative h-56 w-full overflow-hidden bg-slate-950">
+                            {photos.length > 0 ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={photos[0]}
+                                alt={project.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
+                                <PlaceholderIcon className="w-16 h-16 text-amber-500/60 group-hover:scale-110 transition-transform duration-500" />
+                              </div>
+                            )}
+                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white backdrop-blur-md border border-white/20">
+                              {project.category}
+                            </span>
+                            <span
+                              className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border ${
+                                project.status === "Completed"
+                                  ? "bg-emerald-500/30 text-emerald-100 border-emerald-300/40"
+                                  : "bg-blue-500/30 text-blue-100 border-blue-300/40"
+                              }`}
+                            >
+                              {project.status} ({project.year})
+                            </span>
+                            {photos.length > 1 && (
+                              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-black/55 text-white backdrop-blur-md">
+                                <Camera className="w-3 h-3" /> {photos.length}
                               </span>
-                              <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                  project.status === "Completed"
-                                    ? "bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                                    : "bg-blue-500/15 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30"
-                                }`}
-                              >
-                                {project.status} ({project.year})
-                              </span>
-                            </div>
+                            )}
+                          </div>
 
-                            <div>
-                              <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition leading-snug line-clamp-2">
+                          {/* Body */}
+                          <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                            <div className="space-y-2">
+                              <h4 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition leading-snug line-clamp-2">
                                 {project.title}
                               </h4>
+                              <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                <span className="truncate">{project.location}</span>
+                              </p>
                             </div>
 
-                            <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800/60">
-                              <div className="truncate">
-                                <strong className="text-slate-800 dark:text-slate-300">Client:</strong> {project.client}
+                            <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+                              <div className="flex flex-wrap gap-1.5">
+                                {project.highlights.slice(0, 3).map((hl, hIdx) => (
+                                  <span
+                                    key={hIdx}
+                                    className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[10px] font-mono"
+                                  >
+                                    {hl}
+                                  </span>
+                                ))}
                               </div>
-                              <div className="truncate">
-                                <strong className="text-slate-800 dark:text-slate-300">Location:</strong> {project.location}
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="font-semibold text-slate-700 dark:text-slate-300">Inspect Project Details</span>
+                                <span className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 group-hover:translate-x-0.5 transition-transform">
+                                  View Project <ArrowUpRight className="w-4 h-4" />
+                                </span>
                               </div>
-                            </div>
-
-                            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
-                              {project.scope}
-                            </p>
-
-                            {/* Highlights */}
-                            <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-1 text-[11px] text-slate-700 dark:text-slate-300">
-                              {project.highlights.map((hl, hIdx) => (
-                                <div key={hIdx} className="flex items-center gap-2">
-                                  <span className="text-amber-500 dark:text-amber-400 font-bold">✓</span>
-                                  <span>{hl}</span>
-                                </div>
-                              ))}
                             </div>
                           </div>
-
-                          <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
-                            {(() => {
-                              const photos = project.images?.length ? project.images : project.image ? [project.image] : [];
-                              return photos.length > 0 ? (
-                                <button
-                                  type="button"
-                                  onClick={() => { setLightbox({ title: project.title, images: photos }); setPhotoIdx(0); }}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 border border-amber-500/30 font-bold text-[11px] transition cursor-pointer"
-                                >
-                                  <Camera className="w-3.5 h-3.5" /> Photos ({photos.length})
-                                </button>
-                              ) : (
-                                <span className="text-slate-500 text-[11px]">Verified Civil Contract</span>
-                              );
-                            })()}
-                            <Link
-                              href="/#contact"
-                              className="text-amber-600 hover:text-amber-500 dark:text-amber-400 dark:hover:text-amber-300 font-bold flex items-center gap-1"
-                            >
-                              Inquire Scope →
-                            </Link>
-                          </div>
-                        </div>
-                      ))}
+                        </article>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
@@ -337,76 +353,131 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
         )}
       </div>
 
-      {/* Photo popup (lightbox) */}
-      {lightbox && (
+      {/* Project detail modal */}
+      {selected && (() => {
+        const photos = getPhotos(selected);
+        return (
         <div
-          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelected(null)}
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative w-full max-w-3xl space-y-3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4">
-              <h4 className="text-white font-bold text-sm sm:text-base line-clamp-2">{lightbox.title}</h4>
+          <div
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header image / gallery */}
+            <div className="relative h-56 sm:h-72 w-full bg-slate-950">
+              {photos.length > 0 ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photos[photoIdx]} alt={selected.title} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
+                  <Layers className="w-16 h-16 text-amber-500/60" />
+                </div>
+              )}
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white backdrop-blur-md border border-white/20">
+                {selected.category}
+              </span>
               <button
                 type="button"
-                onClick={() => setLightbox(null)}
+                onClick={() => setSelected(null)}
                 aria-label="Close"
-                className="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
               >
                 <X className="w-5 h-5" />
               </button>
-            </div>
-
-            <div className="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[16/10]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={lightbox.images[photoIdx]}
-                alt={`${lightbox.title} photo ${photoIdx + 1}`}
-                className="w-full h-full object-cover"
-              />
-              {lightbox.images.length > 1 && (
+              {photos.length > 1 && (
                 <>
                   <button
                     type="button"
                     aria-label="Previous photo"
-                    onClick={() => setPhotoIdx((i) => (i > 0 ? i - 1 : lightbox.images.length - 1))}
-                    className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                    onClick={() => setPhotoIdx((i) => (i > 0 ? i - 1 : photos.length - 1))}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     type="button"
                     aria-label="Next photo"
-                    onClick={() => setPhotoIdx((i) => (i < lightbox.images.length - 1 ? i + 1 : 0))}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                    onClick={() => setPhotoIdx((i) => (i < photos.length - 1 ? i + 1 : 0))}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
+                  <span className="absolute bottom-3 right-3 px-2 py-1 rounded-full text-[10px] font-bold bg-black/60 text-white">
+                    {photoIdx + 1} / {photos.length}
+                  </span>
                 </>
               )}
             </div>
 
-            {lightbox.images.length > 1 && (
-              <div className="flex justify-center gap-2">
-                {lightbox.images.map((src, i) => (
-                  <button
-                    key={src + i}
-                    type="button"
-                    onClick={() => setPhotoIdx(i)}
-                    className={`w-16 h-12 rounded-lg overflow-hidden border-2 cursor-pointer transition ${
-                      i === photoIdx ? "border-amber-500" : "border-transparent opacity-60 hover:opacity-100"
+            <div className="p-6 sm:p-8 space-y-5">
+              {photos.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto">
+                  {photos.map((src, i) => (
+                    <button
+                      key={src.slice(-24) + i}
+                      type="button"
+                      onClick={() => setPhotoIdx(i)}
+                      className={`w-16 h-12 shrink-0 rounded-lg overflow-hidden border-2 cursor-pointer transition ${
+                        i === photoIdx ? "border-amber-500" : "border-transparent opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <span
+                    className={`px-2.5 py-1 rounded-full border ${
+                      selected.status === "Completed"
+                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                        : "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30"
                     }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt="" className="w-full h-full object-cover" />
-                  </button>
+                    {selected.status} ({selected.year})
+                  </span>
+                  <span className="text-slate-500">Verified Civil Contract</span>
+                </div>
+                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">{selected.title}</h3>
+              </div>
+
+              <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800/60">
+                <div><strong className="text-slate-800 dark:text-slate-300">Client:</strong> {selected.client}</div>
+                <div><strong className="text-slate-800 dark:text-slate-300">Location:</strong> {selected.location}</div>
+              </div>
+
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{selected.scope}</p>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/80 p-4 space-y-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Key Highlights</div>
+                {selected.highlights.map((hl, i) => (
+                  <div key={i} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                    <span className="text-amber-500 font-bold">✓</span>
+                    <span>{hl}</span>
+                  </div>
                 ))}
               </div>
-            )}
+
+              <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800">
+                <Link
+                  href="/#contact"
+                  onClick={() => setSelected(null)}
+                  className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition"
+                >
+                  Inquire About This Scope →
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </section>
   );
 }

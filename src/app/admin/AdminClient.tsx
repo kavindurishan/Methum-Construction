@@ -1383,6 +1383,59 @@ export default function AdminClient() {
               />
             </div>
 
+            {/* Project Photos (shown in popup on website) */}
+            <div className="space-y-2">
+              <label className="block text-slate-400 font-semibold">
+                Site Photos (2-3 recommended)
+              </label>
+              {(editingProject.images || []).length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {(editingProject.images || []).map((src, i) => (
+                    <div key={i} className="relative w-20 h-16 rounded-lg overflow-hidden border border-slate-700">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingProject({
+                            ...editingProject,
+                            images: (editingProject.images || []).filter((_, idx) => idx !== i),
+                          })
+                        }
+                        className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 hover:bg-red-500 text-white flex items-center justify-center cursor-pointer"
+                        aria-label="Remove photo"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-amber-400" />
+                <span>Upload Photos from Device</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    e.target.value = "";
+                    if (!files.length) return;
+                    try {
+                      const added = await Promise.all(files.map((f) => compressImageToDataUrl(f)));
+                      setEditingProject((prev) =>
+                        prev ? { ...prev, images: [...(prev.images || []), ...added].slice(0, 6) } : prev
+                      );
+                    } catch {
+                      showToast("error", "Could not process image file.");
+                    }
+                  }}
+                />
+              </label>
+            </div>
+
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
               <button
                 type="button"
