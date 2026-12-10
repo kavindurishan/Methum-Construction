@@ -1348,6 +1348,22 @@ export default function AdminClient() {
               />
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {editingProject.status === "Ongoing" && (
+                <Field
+                  label="Progress % (0-100)"
+                  value={editingProject.progress !== undefined ? String(editingProject.progress) : ""}
+                  onChange={(v) => {
+                    const n = parseInt(v.replace(/[^0-9]/g, ""), 10);
+                    setEditingProject({
+                      ...editingProject,
+                      progress: Number.isNaN(n) ? undefined : Math.min(100, n),
+                    });
+                  }}
+                />
+              )}
+            </div>
+
             <div>
               <label className="block text-slate-400 font-semibold mb-1">
                 Project Scope / Description

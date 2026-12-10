@@ -9,6 +9,7 @@ import LeadershipAbout from "@/components/LeadershipAbout";
 import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import ScrollReveal from "@/components/ScrollReveal";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
 import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
 import { getCmsData } from "@/lib/cmsStore";
@@ -48,6 +49,7 @@ export default async function Home({
   return (
     <div className="flex flex-col min-h-screen">
       {!comingSoonLocked && <LaunchStatusWatcher locked={false} />}
+      <ScrollReveal />
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />

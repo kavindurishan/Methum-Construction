@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Camera, X, MapPin, ArrowUpRight, Route, Building2, Layers } from "lucide-react";
+import { ChevronLeft, ChevronRight, Camera, X, MapPin, ArrowUpRight, Route, Building2, Layers, MessageCircle } from "lucide-react";
 import { siteConfig } from "@/data/siteData";
 import type { ProjectItem } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
@@ -11,6 +12,80 @@ const PROJECTS_PER_PAGE = 6;
 
 const getPhotos = (p: ProjectItem): string[] =>
   p.images?.length ? p.images : p.image ? [p.image] : [];
+
+/** Lazy-loaded image that fades in from a blur once loaded. */
+function FadeImg({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const ref = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    setLoaded(false);
+    if (ref.current?.complete && ref.current.naturalWidth > 0) setLoaded(true);
+  }, [src]);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      key={src}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+      className={`${className} transition-all duration-700 ${loaded ? "opacity-100 blur-0" : "opacity-0 blur-md"}`}
+    />
+  );
+}
+
+/** Fades + slides its children in when scrolled into view. */
+function Reveal({ children, index = 0 }: { children: React.ReactNode; index?: number }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: shown ? `${(index % 3) * 90}ms` : "0ms" }}
+      className={`h-full transition-all duration-700 ease-out ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ProgressBar({ value }: { value: number }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide">
+        <span className="text-blue-500 dark:text-blue-400">Work in progress</span>
+        <span className="text-slate-700 dark:text-slate-200">{value}%</span>
+      </div>
+      <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-1000"
+          style={{ width: `${value}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function LandmarkProjects({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
@@ -216,6 +291,23 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
           </div>
         </div>
 
+        {/* Stats strip */}
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { label: "Total Projects", value: data.projects.length },
+            { label: "Ongoing", value: data.projects.filter((p) => p.status === "Ongoing").length },
+            { label: "Completed", value: data.projects.filter((p) => p.status === "Completed").length },
+          ].map((s) => (
+            <div
+              key={s.label}
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0a0f1d] px-4 py-4 text-center shadow-sm"
+            >
+              <div className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">{s.value}</div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">{s.label}</div>
+            </div>
+          ))}
+        </div>
+
         {/* Projects Sideways Carousel (6 per slide) */}
         {filteredProjects.length === 0 ? (
           <div className="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3">
@@ -268,23 +360,22 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                       key={pageIdx}
                       className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
                     >
-                      {pageProjects.map((project) => {
+                      {pageProjects.map((project, pIdx) => {
                         const photos = getPhotos(project);
                         const PlaceholderIcon = project.category === "Roads & Highways" ? Route : project.category === "Commercial Buildings" ? Building2 : Layers;
                         return (
+                        <Reveal key={project.id} index={pIdx}>
                         <article
-                          key={project.id}
                           onClick={() => openProject(project)}
                           className="group bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl overflow-hidden flex flex-col cursor-pointer transition shadow-md hover:shadow-2xl dark:shadow-xl h-full"
                         >
                           {/* Top media */}
                           <div className="relative h-56 w-full overflow-hidden bg-slate-950">
                             {photos.length > 0 ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
+                              <FadeImg
                                 src={photos[0]}
                                 alt={project.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                className="w-full h-full object-cover group-hover:scale-105"
                               />
                             ) : (
                               <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
@@ -320,6 +411,9 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                                 <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                                 <span className="truncate">{project.location}</span>
                               </p>
+                              {project.status === "Ongoing" && typeof project.progress === "number" && (
+                                <div className="pt-2"><ProgressBar value={project.progress} /></div>
+                              )}
                             </div>
 
                             <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
@@ -342,6 +436,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                             </div>
                           </div>
                         </article>
+                        </Reveal>
                         );
                       })}
                     </div>
@@ -354,7 +449,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
       </div>
 
       {/* Project detail modal */}
-      {selected && (() => {
+      {selected && typeof document !== "undefined" && createPortal((() => {
         const photos = getPhotos(selected);
         return (
         <div
@@ -370,8 +465,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
             {/* Header image / gallery */}
             <div className="relative h-56 sm:h-72 w-full bg-slate-950">
               {photos.length > 0 ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={photos[photoIdx]} alt={selected.title} className="w-full h-full object-cover" />
+                <FadeImg src={photos[photoIdx]} alt={selected.title} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
                   <Layers className="w-16 h-16 text-amber-500/60" />
@@ -452,6 +546,10 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                 <div><strong className="text-slate-800 dark:text-slate-300">Location:</strong> {selected.location}</div>
               </div>
 
+              {selected.status === "Ongoing" && typeof selected.progress === "number" && (
+                <ProgressBar value={selected.progress} />
+              )}
+
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{selected.scope}</p>
 
               <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/80 p-4 space-y-2">
@@ -464,7 +562,17 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                 ))}
               </div>
 
-              <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                <a
+                  href={`https://wa.me/${(data.contacts.whatsapp || "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                    `Hello Methum Construction, I would like a quotation for a project similar to: ${selected.title} (${selected.location}).`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs uppercase tracking-wider transition"
+                >
+                  <MessageCircle className="w-4 h-4" /> WhatsApp Quote
+                </a>
                 <Link
                   href="/#contact"
                   onClick={() => setSelected(null)}
@@ -477,7 +585,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
           </div>
         </div>
         );
-      })()}
+      })(), document.body)}
     </section>
   );
 }
