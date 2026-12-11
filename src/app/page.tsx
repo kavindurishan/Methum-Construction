@@ -13,7 +13,7 @@ import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
 import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
-import { getCmsData } from "@/lib/cmsStore";
+import { getCmsData, getCmsVersion } from "@/lib/cmsStore";
 import { cookies } from "next/headers";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { isComingSoonActive } from "@/lib/launchMode";
@@ -26,6 +26,7 @@ export default async function Home({
   searchParams?: { preview?: string; coming_soon?: string };
 }) {
   const data = await getCmsData();
+  const cmsVersion = getCmsVersion(data);
   const forceEnv = process.env.COMING_SOON === "true";
   const comingSoonLocked = isComingSoonActive(data.launch, forceEnv);
 
@@ -41,7 +42,7 @@ export default async function Home({
   if (comingSoonLocked && !canBypass) {
     return (
       <>
-        <LaunchStatusWatcher locked={true} />
+        <LaunchStatusWatcher locked={true} initialVersion={cmsVersion} />
         <ComingSoonScreen data={data} />
       </>
     );
@@ -49,7 +50,7 @@ export default async function Home({
 
   return (
     <div className="flex flex-col min-h-screen">
-      {!comingSoonLocked && <LaunchStatusWatcher locked={false} />}
+      <LaunchStatusWatcher locked={comingSoonLocked} initialVersion={cmsVersion} />
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />

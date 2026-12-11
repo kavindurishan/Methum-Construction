@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import crypto from "node:crypto";
 import { MongoClient } from "mongodb";
 import {
   siteConfig,
@@ -110,6 +111,14 @@ export function getStorageMode(): StorageMode {
 
 export function isKvConfigured() {
   return getStorageMode() !== "local";
+}
+
+export function getCmsVersion(data: SiteData): string {
+  return crypto
+    .createHash("sha1")
+    .update(JSON.stringify(data))
+    .digest("hex")
+    .slice(0, 16);
 }
 
 function mergeWithDefaults(parsed: Partial<SiteData>): SiteData {

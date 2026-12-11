@@ -4,11 +4,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ContactForm from "./ContactForm";
 import { siteConfig } from "@/data/siteData";
-import { getCmsData } from "@/lib/cmsStore";
+import { getCmsData, getCmsVersion } from "@/lib/cmsStore";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { isComingSoonActive } from "@/lib/launchMode";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
 import LaunchPreviewBar from "@/components/LaunchPreviewBar";
+import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 
@@ -25,6 +26,7 @@ export default async function ContactPage({
   searchParams?: { preview?: string; coming_soon?: string };
 }) {
   const data = await getCmsData();
+  const cmsVersion = getCmsVersion(data);
   const forceEnv = process.env.COMING_SOON === "true";
   const comingSoonLocked = isComingSoonActive(data.launch, forceEnv);
 
@@ -41,6 +43,7 @@ export default async function ContactPage({
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <LaunchStatusWatcher locked={comingSoonLocked} initialVersion={cmsVersion} />
       {comingSoonLocked && <LaunchPreviewBar />}
       <Header data={data} />
 

@@ -86,6 +86,7 @@ export default function AdminClient() {
 
   // CMS Data state
   const [data, setData] = useState<SiteData | null>(null);
+  const adminVersionRef = React.useRef<string>("");
   const [activeTab, setActiveTab] = useState<TabId>("projects");
   const [saving, setSaving] = useState(false);
   const [hasUnsaved, setHasUnsaved] = useState(false);
@@ -113,6 +114,15 @@ export default function AdminClient() {
       setKvConfigured(Boolean(json.kvConfigured));
       if (json.storageMode) setStorageMode(json.storageMode);
       setHasUnsaved(false);
+      try {
+        const verRes = await fetch("/api/launch-status", { cache: "no-store" });
+        if (verRes.ok) {
+          const verJson = await verRes.json();
+          if (verJson?.version) adminVersionRef.current = verJson.version;
+        }
+      } catch {
+        // Ignore version check failure
+      }
     }
   };
 
@@ -188,6 +198,25 @@ export default function AdminClient() {
         return;
       }
       setHasUnsaved(false);
+      // Notify any open public tabs in the same browser immediately
+      if (typeof BroadcastChannel !== "undefined") {
+        try {
+          const ch = new BroadcastChannel("methum_cms_sync");
+          ch.postMessage({ type: "cms-updated" });
+          ch.close();
+        } catch {
+          // Ignore BroadcastChannel errors
+        }
+      }
+      try {
+        const verRes = await fetch("/api/launch-status", { cache: "no-store" });
+        if (verRes.ok) {
+          const verJson = await verRes.json();
+          if (verJson?.version) adminVersionRef.current = verJson.version;
+        }
+      } catch {
+        // Ignore version check failure
+      }
       showToast(
         "success",
         json.storage === "mongodb"
@@ -202,6 +231,37 @@ export default function AdminClient() {
       setSaving(false);
     }
   };
+
+  useEffect(() => {
+    if (!authenticated || hasUnsaved || editingProject || editingMachinery || saving) {
+      return;
+    }
+
+    const syncAdmin = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch("/api/launch-status", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (
+          json?.version &&
+          adminVersionRef.current &&
+          json.version !== adminVersionRef.current
+        ) {
+          await loadData();
+        }
+      } catch {
+        // Ignore network errors
+      }
+    };
+
+    const timer = setInterval(syncAdmin, 10000);
+    window.addEventListener("focus", syncAdmin);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", syncAdmin);
+    };
+  }, [authenticated, hasUnsaved, editingProject, editingMachinery, saving]);
 
   if (checkingAuth) {
     return (
