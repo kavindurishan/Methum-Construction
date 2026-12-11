@@ -2,9 +2,10 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
 export const SESSION_COOKIE_NAME = "methum_admin_session";
+export const SESSION_IDLE_MS = 10 * 60 * 1000; // 10 minutes
 
 function getAdminPin(): string {
-  return process.env.ADMIN_PIN || "123456";
+  return process.env.ADMIN_PIN || "233799";
 }
 
 function getSigningSecret(): string {
@@ -40,8 +41,15 @@ export function verifySessionToken(token: string | undefined): boolean {
 
   const a = Buffer.from(sig, "utf8");
   const b = Buffer.from(expectedSig, "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+
+  const [, tsStr] = payload.split(":");
+  const issuedAt = Number(tsStr);
+  if (!Number.isFinite(issuedAt) || Date.now() - issuedAt > SESSION_IDLE_MS) {
+    return false;
+  }
+
+  return true;
 }
 
 export function isAdminAuthenticated(): boolean {

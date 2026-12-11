@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
-  EyeOff,
   FolderKanban,
   Truck,
   Building2,
@@ -80,9 +79,10 @@ export default function AdminClient() {
 
   // PIN Login state
   const [pin, setPin] = useState("");
-  const [showPin, setShowPin] = useState(false);
   const [authError, setAuthError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
+  const lastActivityRef = React.useRef<number>(Date.now());
+  const lastHeartbeatRef = React.useRef<number>(Date.now());
 
   // CMS Data state
   const [data, setData] = useState<SiteData | null>(null);
@@ -133,9 +133,23 @@ export default function AdminClient() {
         const json = await res.json();
         setKvConfigured(Boolean(json.kvConfigured));
         if (json.storageMode) setStorageMode(json.storageMode);
-        if (json.authenticated) {
+
+        let hasActiveTabSession = false;
+        try {
+          hasActiveTabSession =
+            sessionStorage.getItem("methum_admin_unlocked") === "1";
+        } catch {
+          hasActiveTabSession = false;
+        }
+
+        if (json.authenticated && hasActiveTabSession) {
+          lastActivityRef.current = Date.now();
+          lastHeartbeatRef.current = Date.now();
           setAuthenticated(true);
           await loadData();
+        } else if (json.authenticated && !hasActiveTabSession) {
+          // Browser/tab was closed and reopened: force re-authentication
+          await fetch("/api/admin/auth", { method: "DELETE" });
         }
       } finally {
         setCheckingAuth(false);
@@ -158,6 +172,13 @@ export default function AdminClient() {
         setAuthError(json.error || "Invalid PIN");
         return;
       }
+      try {
+        sessionStorage.setItem("methum_admin_unlocked", "1");
+      } catch {
+        // Ignore storage errors
+      }
+      lastActivityRef.current = Date.now();
+      lastHeartbeatRef.current = Date.now();
       setAuthenticated(true);
       setPin("");
       await loadData();
@@ -168,10 +189,21 @@ export default function AdminClient() {
     }
   };
 
-  const handleLogout = async () => {
-    await fetch("/api/admin/auth", { method: "DELETE" });
+  const lockAdmin = async (reason?: string) => {
+    try {
+      sessionStorage.removeItem("methum_admin_unlocked");
+    } catch {
+      // Ignore storage errors
+    }
+    await fetch("/api/admin/auth", { method: "DELETE" }).catch(() => {});
     setAuthenticated(false);
     setData(null);
+    setPin("");
+    if (reason) setAuthError(reason);
+  };
+
+  const handleLogout = async () => {
+    await lockAdmin();
   };
 
   const updateData = (updater: (prev: SiteData) => SiteData) => {
@@ -231,6 +263,46 @@ export default function AdminClient() {
       setSaving(false);
     }
   };
+
+  // Auto-lock after 10 minutes of inactivity + sliding session heartbeat while active
+  useEffect(() => {
+    if (!authenticated) return;
+
+    const IDLE_LIMIT_MS = 10 * 60 * 1000;
+    const HEARTBEAT_MS = 2 * 60 * 1000;
+
+    const markActive = () => {
+      const now = Date.now();
+      if (now - lastActivityRef.current >= IDLE_LIMIT_MS) {
+        lockAdmin("Session locked after 10 minutes of inactivity.");
+        return;
+      }
+      lastActivityRef.current = now;
+      if (now - lastHeartbeatRef.current >= HEARTBEAT_MS) {
+        lastHeartbeatRef.current = now;
+        fetch("/api/admin/auth", { method: "PATCH" }).catch(() => {});
+      }
+    };
+
+    const checkIdle = () => {
+      if (Date.now() - lastActivityRef.current >= IDLE_LIMIT_MS) {
+        lockAdmin("Session locked after 10 minutes of inactivity.");
+      }
+    };
+
+    const events = ["mousedown", "keydown", "touchstart", "scroll"];
+    events.forEach((ev) => window.addEventListener(ev, markActive, { passive: true }));
+    document.addEventListener("visibilitychange", checkIdle);
+    window.addEventListener("focus", checkIdle);
+    const timer = setInterval(checkIdle, 15000);
+
+    return () => {
+      clearInterval(timer);
+      events.forEach((ev) => window.removeEventListener(ev, markActive));
+      document.removeEventListener("visibilitychange", checkIdle);
+      window.removeEventListener("focus", checkIdle);
+    };
+  }, [authenticated]);
 
   useEffect(() => {
     if (!authenticated || hasUnsaved || editingProject || editingMachinery || saving) {
@@ -302,23 +374,16 @@ export default function AdminClient() {
               </label>
               <div className="relative">
                 <input
-                  type={showPin ? "text" : "password"}
+                  type="password"
                   inputMode="numeric"
+                  autoComplete="off"
                   autoFocus
                   required
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  placeholder="Enter PIN (e.g. 123456)"
+                  placeholder="••••••"
                   className="w-full bg-[#070b14] border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-3 text-white text-center text-lg tracking-[0.3em] outline-none transition"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPin((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
-                  aria-label="Toggle PIN visibility"
-                >
-                  {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
               </div>
             </div>
 

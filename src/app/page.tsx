@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
 import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
+import HomeScrollReset from "@/components/HomeScrollReset";
 import { getCmsData, getCmsVersion } from "@/lib/cmsStore";
 import { cookies } from "next/headers";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
@@ -50,6 +51,7 @@ export default async function Home({
 
   return (
     <div className="flex flex-col min-h-screen">
+      <HomeScrollReset />
       <LaunchStatusWatcher locked={comingSoonLocked} initialVersion={cmsVersion} />
       <Header data={data} />
       <main className="flex-grow">
