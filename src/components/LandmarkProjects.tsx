@@ -36,10 +36,11 @@ function FadeImg({ src, alt, className = "" }: { src: string; alt: string; class
   );
 }
 
-/** Fades + slides its children in when scrolled into view. */
+/** Fades + slides its children in both when scrolling down and back up. */
 function Reveal({ children, index = 0 }: { children: React.ReactNode; index?: number }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [shown, setShown] = useState(false);
+  const [fromTop, setFromTop] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -49,12 +50,16 @@ function Reveal({ children, index = 0 }: { children: React.ReactNode; index?: nu
     }
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setShown(true);
-          io.disconnect();
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShown(true);
+          } else {
+            setFromTop(entry.boundingClientRect.top < 0);
+            setShown(false);
+          }
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.06, rootMargin: "-16px 0px -16px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -62,8 +67,14 @@ function Reveal({ children, index = 0 }: { children: React.ReactNode; index?: nu
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: shown ? `${(index % 3) * 90}ms` : "0ms" }}
-      className={`h-full transition-all duration-700 ease-out ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+      style={{ transitionDelay: shown ? `${(index % 3) * 80}ms` : "0ms" }}
+      className={`h-full transition-all duration-700 ease-out ${
+        shown
+          ? "opacity-100 translate-y-0"
+          : fromTop
+          ? "opacity-0 -translate-y-5"
+          : "opacity-0 translate-y-6"
+      }`}
     >
       {children}
     </div>

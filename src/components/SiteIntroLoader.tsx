@@ -88,9 +88,6 @@ export default function SiteIntroLoader() {
         <div className="w-40 h-[2px] bg-white/15 rounded-full overflow-hidden">
           <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 animate-[reelProgress_1.5s_ease-out_forwards]" />
         </div>
-        <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400/85">
-          Click anywhere to skip
-        </span>
       </div>
     </div>
   );

@@ -215,7 +215,7 @@ export default function LiveExecutionShowcase() {
             unyielding precision.
           </p>
           <div className="mt-3 flex items-center gap-3 text-[11px] font-bold text-amber-400">
-            <span>✓ CIDA Grade C6</span>
+            <span>✓ CIDA Grade C7</span>
             <span>•</span>
             <span>✓ 100% Verified Ground Work</span>
             <span>•</span>

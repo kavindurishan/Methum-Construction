@@ -57,12 +57,12 @@ export const siteConfig = {
     tagline: "Engineering Excellence & Heavy Plant Solutions",
     establishedYear: "2023",
     experienceYears: "10+",
-    cidaGrading: "CIDA Registered Contractor (Grade C6)",
+    cidaGrading: "CIDA Registered Contractor (Grade C7)",
     cidaRegNo: "C23850",
     brNo: "BK/BR/NO/2475",
     businessRegistration: "BR No: BK/BR/NO/2475",
     certifications: [
-      "CIDA (ICTAD) Registered Contractor - Grade C6 (Reg No: C23850)",
+      "CIDA (ICTAD) Registered Contractor - Grade C7 (Reg No: C23850)",
       "Officially Registered Business Enterprise (BR No: BK/BR/NO/2475)",
       "Conforming to RDA & National Engineering Standards",
     ],
@@ -84,7 +84,7 @@ export const siteConfig = {
     workingHours: "Monday - Saturday: 7:30 AM - 6:30 PM (24/7 Site Support)",
   },
   stats: [
-    { label: "CIDA Registration", value: "Grade C6" },
+    { label: "CIDA Registration", value: "Grade C7" },
     { label: "Field Experience", value: "10+ Years" },
     { label: "Heavy Equipment", value: "Fleet Ready" },
     { label: "Project Delivery", value: "100% On-Time" },

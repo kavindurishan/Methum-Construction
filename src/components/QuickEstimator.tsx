@@ -59,7 +59,7 @@ const CIVIL_SCOPES = [
     max: 25000,
     step: 250,
     fleet: ["CAT 320D Excavator", "Concrete Boom Pump", "Structural Scaffolding & Crew"],
-    qa: "CIDA Grade C6 supervision, steel & concrete lab evaluations",
+    qa: "CIDA Grade C7 supervision, steel & concrete lab evaluations",
     timelinePerUnit: "Phased milestone BOQ schedule",
   },
   {

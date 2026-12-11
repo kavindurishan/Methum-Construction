@@ -173,7 +173,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
               financial proposals within 24 to 48 business hours.
             </li>
             <li>
-              Company profiles, CIDA C6 registration certificates (Reg No: C23850), tax clearances,
+              Company profiles, CIDA C7 registration certificates (Reg No: C23850), tax clearances,
               and equipment fleet ownership documents provided on request.
             </li>
           </ul>
@@ -220,14 +220,12 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   {/* Ambient Golden Glow Aura */}
                   <div className="absolute -inset-2 bg-amber-500/15 blur-xl opacity-50 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none -z-10" />
 
-                  {/* Original Brand Logo */}
-                  <div className="inline-flex items-center px-3.5 py-2 rounded-xl bg-white/95 border border-slate-200/90 shadow-lg transition-transform duration-300 group-hover:scale-[1.03]">
-                    <img
-                      src="/logo.png"
-                      alt="Methum Construction"
-                      className="h-12 sm:h-14 w-auto object-contain"
-                    />
-                  </div>
+                  {/* Frameless Original Brand Logo */}
+                  <img
+                    src="/logo.png"
+                    alt="Methum Construction"
+                    className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] filter drop-shadow-sm"
+                  />
 
                   {/* Futuristic Laser Hairline with Sweep Animation */}
                   <div className="w-full h-[2px] bg-slate-300 dark:bg-slate-800/90 mt-2 relative overflow-hidden rounded-full">

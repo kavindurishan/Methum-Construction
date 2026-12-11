@@ -69,7 +69,7 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
         <div className="absolute inset-0 bg-gradient-to-b from-[#070b14] via-transparent to-[#070b14]" />
         <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/75 to-[#070b14]" />
         <div className="absolute top-4 right-8 text-[10px] font-mono text-amber-500/35 tracking-wider select-none hidden md:block">
-          CAD SPEC: RDA/CIDA-C6 • GRID REF 081.2294° E
+          CAD SPEC: RDA/CIDA-C7 • GRID REF 081.2294° E
         </div>
       </div>
 

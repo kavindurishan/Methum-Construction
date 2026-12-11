@@ -159,7 +159,7 @@ export default function Hero({ data = siteConfig as SiteData }: { data?: SiteDat
             {/* Subheading */}
             <p className="text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl font-normal leading-relaxed">
               {lang === "si"
-                ? "මාර්ග ඉදිකිරීම්, තාර දැමීම, කොන්ක්‍රීට් මාර්ග, රාජ්‍ය හා වාණිජ ගොඩනැගිලි ඉදිකිරීම් සහ බර යන්ත්‍රෝපකරණ කුලියට දීම හා විකිණීම සඳහා CIDA Grade C6 බලයලත් ඉංජිනේරු ආයතනය."
+                ? "මාර්ග ඉදිකිරීම්, තාර දැමීම, කොන්ක්‍රීට් මාර්ග, රාජ්‍ය හා වාණිජ ගොඩනැගිලි ඉදිකිරීම් සහ බර යන්ත්‍රෝපකරණ කුලියට දීම හා විකිණීම සඳහා CIDA Grade C7 බලයලත් ඉංජිනේරු ආයතනය."
                 : "Specializing in roadway metalling, second-coat bitumen tarring, rigid concrete pavements, institutional facilities, and reliable heavy plant machinery rental and sales."}
             </p>
 

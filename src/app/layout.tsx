@@ -7,7 +7,7 @@ import { getSiteUrl } from "@/lib/siteUrl";
 
 const siteUrl = getSiteUrl();
 const defaultTitle = `${siteConfig.company.name} | Civil Engineering, Infrastructure & Heavy Equipment`;
-const defaultDescription = `${siteConfig.company.tagline}. CIDA Grade C6 registered civil engineering contractor delivering highways, commercial buildings, and heavy machinery fleet rental & sales across Sri Lanka.`;
+const defaultDescription = `${siteConfig.company.tagline}. CIDA Grade C7 registered civil engineering contractor delivering highways, commercial buildings, and heavy machinery fleet rental & sales across Sri Lanka.`;
 
 const jsonLd = {
   "@context": "https://schema.org",

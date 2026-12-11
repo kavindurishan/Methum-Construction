@@ -10,6 +10,7 @@ import LeadershipAbout from "@/components/LeadershipAbout";
 import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import ScrollReveal from "@/components/ScrollReveal";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
 import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
 import { getCmsData } from "@/lib/cmsStore";
@@ -52,17 +53,37 @@ export default async function Home({
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />
-        <LeadershipAbout data={data} />
-        <Sectors data={data} />
-        <ExecutionPipeline data={data} />
-        <LandmarkProjects data={data} />
-        <MachineryFleet data={data} />
-        <QualityHSE data={data} />
-        <QuickEstimator data={data} />
-        <ContactSection data={data} />
-        <CidaTrustBar />
+        <ScrollReveal>
+          <LeadershipAbout data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <Sectors data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <ExecutionPipeline data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <LandmarkProjects data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <MachineryFleet data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <QualityHSE data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <QuickEstimator data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <ContactSection data={data} />
+        </ScrollReveal>
+        <ScrollReveal>
+          <CidaTrustBar />
+        </ScrollReveal>
       </main>
-      <Footer data={data} />
+      <ScrollReveal>
+        <Footer data={data} />
+      </ScrollReveal>
     </div>
   );
 }

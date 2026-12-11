@@ -32,7 +32,7 @@ export default function QualityHSE({ data = siteConfig as SiteData }: { data?: S
     },
     {
       code: "REG // 03",
-      badge: "CIDA Grade C6",
+      badge: "CIDA Grade C7",
       title: "National Civil Compliance",
       Icon: FileCheck2,
       desc: "Adhering strictly to the Construction Industry Development Authority (CIDA) guidelines. Fully certified to undertake public sector highways, bridge rehabilitation, and institutional commercial structures.",
