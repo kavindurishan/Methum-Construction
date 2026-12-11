@@ -183,30 +183,30 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
 
   return (
     <>
-      <header className="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center transition-all duration-300 pointer-events-none">
-        {/* Dark Architectural Glassmorphic Navigation Bar */}
+      <header className="fixed top-2.5 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center transition-all duration-300 pointer-events-none">
+        {/* Crisp White Floating Island Capsule (Matches Original Blue Logo) */}
         <div
-          className={`pointer-events-auto w-full transition-all duration-300 rounded-2xl border px-4 sm:px-6 h-16 flex items-center justify-between gap-4 relative overflow-hidden ${
+          className={`pointer-events-auto w-full transition-all duration-300 rounded-2xl sm:rounded-full border px-4 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-4 relative ${
             isScrolled
-              ? "bg-[#070b14]/90 backdrop-blur-2xl border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.75)]"
-              : "bg-[#070b14]/65 backdrop-blur-xl border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
+              ? "bg-white/95 backdrop-blur-xl border-slate-200/90 shadow-2xl shadow-slate-950/20"
+              : "bg-white/90 backdrop-blur-lg border-slate-200/80 shadow-lg shadow-slate-950/10"
           }`}
         >
-          {/* Subtle top amber precision hairline */}
-          <div className="absolute top-0 inset-x-10 h-[1px] bg-gradient-to-r from-transparent via-amber-500/45 to-transparent pointer-events-none" />
-
-          {/* Brand Logo */}
+          {/* Original Blue Brand Logo */}
           <Link
             href="/"
             onClick={() => handleNavClick("Home")}
-            className="inline-flex items-center gap-3 shrink-0 group py-1 relative"
+            className="inline-flex items-center shrink-0 group px-1 py-1 relative"
           >
             <img
-              src="/logo-white.png"
+              src="/logo.png"
               alt={data.company.name}
-              className="h-9 sm:h-10 w-auto object-contain transition duration-200 group-hover:scale-[1.03]"
+              className="h-10 sm:h-11 w-auto object-contain transition duration-200 group-hover:scale-[1.03]"
             />
           </Link>
+
+          {/* Subtle Vertical Divider on Desktop */}
+          <div className="hidden lg:block h-7 w-[1px] bg-slate-200 shrink-0" />
 
           {/* Desktop Center Navigation */}
           <nav className="hidden lg:flex items-center gap-1">
@@ -218,10 +218,10 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
                   key={item.name}
                   href={item.href}
                   onClick={() => handleNavClick(item.name)}
-                  className={`text-[13px] whitespace-nowrap transition-all duration-200 px-3 py-1.5 rounded-lg relative ${
+                  className={`text-[13px] xl:text-[14px] whitespace-nowrap transition-all duration-200 px-3 py-1.5 rounded-full ${
                     isActive
-                      ? "font-bold text-amber-400 bg-amber-500/12 border border-amber-500/30"
-                      : "font-medium text-slate-300 hover:text-white hover:bg-white/5 border border-transparent"
+                      ? "font-bold text-slate-950 bg-gradient-to-r from-amber-500 to-amber-400 shadow-md shadow-amber-500/25"
+                      : "font-semibold text-slate-600 hover:text-slate-950 hover:bg-slate-100/90"
                   }`}
                 >
                   {lang === "si" ? item.siName : item.name}
@@ -231,19 +231,19 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
           </nav>
 
           {/* Right Controls: Language Toggle & Quote CTA */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleLang}
               aria-label="Toggle language between English and Sinhala"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono font-semibold text-slate-200 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-mono font-semibold text-slate-700 transition cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 text-amber-400" />
-              <span className={lang === "en" ? "text-amber-400 font-bold" : "text-slate-400"}>
+              <Globe className="w-3.5 h-3.5 text-amber-600" />
+              <span className={lang === "en" ? "text-slate-950 font-bold" : "text-slate-400"}>
                 EN
               </span>
-              <span className="text-slate-600">/</span>
-              <span className={lang === "si" ? "text-amber-400 font-bold" : "text-slate-400"}>
+              <span className="text-slate-300">/</span>
+              <span className={lang === "si" ? "text-slate-950 font-bold" : "text-slate-400"}>
                 සිං
               </span>
             </button>
@@ -251,10 +251,10 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
             <Link
               href="/#estimator"
               onClick={() => handleNavClick("Estimator")}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg shadow-amber-500/20"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs tracking-wide transition shadow-md"
             >
               <span>{lang === "si" ? "මිල ඇස්තමේන්තුව" : "Quick Quote"}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-amber-400" />
             </Link>
           </div>
         </div>
@@ -263,7 +263,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-3 inset-x-3 z-50 bg-[#070b14]/92 backdrop-blur-2xl border border-white/15 rounded-2xl px-1.5 py-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)]"
+        className="lg:hidden fixed bottom-3 inset-x-3 z-50 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl px-1.5 py-1.5 shadow-2xl shadow-slate-950/20"
       >
         <div className="grid grid-cols-6 gap-1">
           {navItems
@@ -279,8 +279,8 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
                   onClick={() => handleNavClick(item.name)}
                   className={`flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl transition-all duration-200 ${
                     isActive
-                      ? "bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/25"
-                      : "text-slate-400 hover:text-white hover:bg-white/5 font-medium"
+                      ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold shadow-md shadow-amber-500/25"
+                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />

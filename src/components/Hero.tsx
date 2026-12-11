@@ -5,7 +5,7 @@ import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
 import { useLanguage } from "@/components/LanguageContext";
-import { ArrowRight, Calculator, Play, Truck } from "lucide-react";
+import { ArrowRight, Calculator, Truck } from "lucide-react";
 
 interface HeroVideoClip {
   id: string;
@@ -77,8 +77,6 @@ export default function Hero({ data = siteConfig as SiteData }: { data?: SiteDat
     return () => clearTimeout(pauseTimer);
   }, [currentIdx]);
 
-  const activeClip = HERO_PLAYLIST[currentIdx];
-
   return (
     <section
       id="home"
@@ -124,9 +122,7 @@ export default function Hero({ data = siteConfig as SiteData }: { data?: SiteDat
 
       {/* Main Content Container */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-28 pb-12 sm:pt-36 sm:pb-16 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-          {/* Left Column: Editorial Headline + CTAs */}
-          <div className="lg:col-span-8 space-y-6">
+        <div className="max-w-3xl space-y-6">
             {/* Accreditation Monospace Spec Pill */}
             <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#0b1120]/80 border border-amber-500/30 text-amber-300 text-[11px] font-mono tracking-wider uppercase backdrop-blur-md">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
@@ -193,61 +189,6 @@ export default function Hero({ data = siteConfig as SiteData }: { data?: SiteDat
                 <span>{lang === "si" ? "මිල ඇස්තමේන්තුව" : "Quick Estimator"}</span>
               </Link>
             </div>
-          </div>
-
-          {/* Right Column: Live Site Reel Switcher (Surfaces HERO_PLAYLIST metadata) */}
-          <div className="lg:col-span-4">
-            <div className="rounded-2xl bg-[#0b1120]/80 backdrop-blur-xl border border-white/10 p-4 space-y-3 shadow-2xl">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                <span className="inline-flex items-center gap-1.5 text-amber-400 font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
-                  LIVE SITE REEL
-                </span>
-                <span>
-                  0{currentIdx + 1} / 0{HERO_PLAYLIST.length}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="text-[10px] font-mono text-amber-400/90 uppercase tracking-wider">
-                  {activeClip.tag}
-                </div>
-                <div className="text-sm font-bold text-white leading-snug">
-                  {activeClip.title}
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  {activeClip.desc}
-                </p>
-              </div>
-
-              {/* Clip Selector Buttons */}
-              <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
-                {HERO_PLAYLIST.map((clip, idx) => {
-                  const active = idx === currentIdx;
-                  return (
-                    <button
-                      key={clip.id}
-                      type="button"
-                      onClick={() => setCurrentIdx(idx)}
-                      className={`text-left px-2.5 py-2 rounded-lg border transition cursor-pointer ${
-                        active
-                          ? "bg-amber-500/15 border-amber-500/50 text-amber-300"
-                          : "bg-white/[0.03] border-white/5 text-slate-400 hover:text-white hover:bg-white/[0.07]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-                        <span>0{idx + 1}</span>
-                        {active && <Play className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />}
-                      </div>
-                      <div className="text-[10px] font-semibold truncate mt-0.5">
-                        {clip.label}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Architectural Hairline Stats Ribbon */}
