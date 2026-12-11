@@ -157,53 +157,55 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
   };
 
   return (
-    <section id="projects" className="scroll-mt-28 max-w-7xl mx-auto px-4 md:px-8 py-16 space-y-12">
+    <section id="projects" className="scroll-mt-28 max-w-7xl mx-auto px-4 md:px-8 py-16 sm:py-20 space-y-12">
       
       {/* Featured Civil Engineering Showcase Banner */}
-      <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl dark:shadow-2xl">
+      <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#0b1120] shadow-2xl">
+        <span className="absolute top-3 left-3 z-20 text-[10px] font-mono text-amber-500/50 select-none">+</span>
+        <span className="absolute top-3 right-3 z-20 text-[10px] font-mono text-amber-500/50 select-none">+</span>
         <div className="grid grid-cols-1 lg:grid-cols-2">
           {/* Image Container */}
-          <div className="relative min-h-[360px] lg:min-h-[480px]">
+          <div className="relative min-h-[340px] lg:min-h-[460px]">
             <img
               src="/showcase.jpg"
               alt="Methum Construction Civil Infrastructure"
               className="absolute inset-0 w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-transparent via-white/30 to-white dark:via-[#0f172a]/60 dark:to-[#0f172a]"></div>
+            <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-transparent via-[#0b1120]/50 to-[#0b1120]"></div>
           </div>
 
           {/* Content Box */}
           <div className="p-8 md:p-12 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider">
-                Proven Track Record
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-mono font-bold uppercase tracking-widest">
+                04 // Proven Track Record
               </div>
               
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                High-Durability Highways, Public Infrastructure & Commercial Facilities
+              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
+                High-Durability Highways, Public Infrastructure &amp; Commercial Facilities
               </h3>
               
-              <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
                 From high-specification road metalling, asphalt second-coat tarring, and concrete pavements to institutional complexes, structural cladding, and deep drainage works, Methum Construction delivers civil engineering excellence across the Uva and national corridors.
               </p>
 
               {/* Technical Specifications Matrix */}
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs">
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
                 <div>
-                  <div className="text-slate-500 dark:text-slate-400">Road Engineering</div>
-                  <div className="font-bold text-slate-900 dark:text-white mt-0.5">Metalling, Tarring & Concrete</div>
+                  <div className="text-slate-400 font-mono text-[10px] uppercase">Road Engineering</div>
+                  <div className="font-bold text-white mt-0.5">Metalling, Tarring &amp; Concrete</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 dark:text-slate-400">Quality Standard</div>
-                  <div className="font-bold text-slate-900 dark:text-white mt-0.5">RDA / CIDA Compliant</div>
+                  <div className="text-slate-400 font-mono text-[10px] uppercase">Quality Standard</div>
+                  <div className="font-bold text-white mt-0.5">RDA / CIDA Compliant</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 dark:text-slate-400">Institutional Projects</div>
-                  <div className="font-bold text-slate-900 dark:text-white mt-0.5">District Secretariats & Sacred Cities</div>
+                  <div className="text-slate-400 font-mono text-[10px] uppercase">Institutional Projects</div>
+                  <div className="font-bold text-white mt-0.5">District Secretariats &amp; Sacred Cities</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 dark:text-slate-400">Project Delivery</div>
-                  <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">100% On-Time Completion</div>
+                  <div className="text-slate-400 font-mono text-[10px] uppercase">Project Delivery</div>
+                  <div className="font-bold text-emerald-400 mt-0.5">100% On-Time Completion</div>
                 </div>
               </div>
             </div>
@@ -217,7 +219,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
               </Link>
               <a
                 href={`tel:${data.contacts.hotlines[0].replace(/\s+/g, "")}`}
-                className="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white font-bold text-xs dark:border-slate-700 transition"
+                className="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs border border-white/10 transition"
               >
                 Call Project Engineering Desk
               </a>

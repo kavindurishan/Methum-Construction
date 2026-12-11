@@ -2,24 +2,36 @@
 
 import React, { useState, useEffect } from "react";
 
+const INTRO_SESSION_KEY = "methum_intro_seen_v1";
+
 export default function SiteIntroLoader() {
   const [mounted, setMounted] = useState(false);
-  const [isActive, setIsActive] = useState(true);
+  const [isActive, setIsActive] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
 
-  // Initial Page Load & Browser Refresh (F5) Trigger Only
   useEffect(() => {
     setMounted(true);
+
+    // Only play once per browser session so page refreshes feel instant
+    try {
+      if (sessionStorage.getItem(INTRO_SESSION_KEY) === "1") {
+        return;
+      }
+      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      // Proceed normally if sessionStorage is unavailable
+    }
+
     setIsActive(true);
     setIsDismissing(false);
 
     const dismissTimer = setTimeout(() => {
       setIsDismissing(true);
-    }, 1400);
+    }, 650);
 
     const removeTimer = setTimeout(() => {
       setIsActive(false);
-    }, 2000);
+    }, 1050);
 
     return () => {
       clearTimeout(dismissTimer);
@@ -31,55 +43,38 @@ export default function SiteIntroLoader() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] bg-[#070b14] text-white flex flex-col items-center justify-center p-6 select-none transition-all duration-500 ease-out ${
+      onClick={() => {
+        setIsDismissing(true);
+        setTimeout(() => setIsActive(false), 250);
+      }}
+      className={`fixed inset-0 z-[100] bg-[#070b14] text-white flex flex-col items-center justify-center p-6 select-none cursor-pointer transition-all duration-400 ease-out ${
         isDismissing
-          ? "opacity-0 blur-lg scale-105 pointer-events-none"
-          : "opacity-100 blur-none scale-100 pointer-events-auto"
+          ? "opacity-0 -translate-y-4 pointer-events-none"
+          : "opacity-100 translate-y-0 pointer-events-auto"
       }`}
     >
-      {/* Background Cinematic Video Asset (Dark Vignette Overlay) */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster="/hero-banner.jpg"
-          className="w-full h-full object-cover filter brightness-[0.24] contrast-125 scale-105 transition duration-700"
-        >
-          <source src="/hero-video.mp4" type="video/mp4" />
-        </video>
-        {/* Multilayer Dark Vignette & Gradient for Pristine Logo Readability */}
-        <div className="absolute inset-0 bg-[#070b14]/70 backdrop-blur-[1.5px]" />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/80 to-[#070b14]" />
-      </div>
-
-      {/* Background Ambient Neon Amber Glow (Wear Inhouse Style) */}
+      {/* Architectural Dot Grid */}
       <div
-        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] sm:w-[600px] h-[480px] sm:h-[600px] bg-amber-500/18 rounded-full blur-[130px] pointer-events-none transition-all duration-700 ease-out z-0 ${
-          isDismissing ? "scale-150 opacity-0" : "scale-100 opacity-100"
-        }`}
-      />
-
-      {/* Grid Pattern overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.05] bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:24px_24px] z-0"
+        className="absolute inset-0 pointer-events-none opacity-[0.06] bg-arch-dots z-0"
         aria-hidden="true"
       />
 
-      {/* Center: Frameless Brand Emblem Only */}
-      <div
-        className={`relative z-10 flex flex-col items-center justify-center text-center px-4 transition-all duration-500 ease-out ${
-          isDismissing
-            ? "scale-110 blur-md opacity-0"
-            : "scale-100 blur-none opacity-100"
-        }`}
-      >
+      {/* Subtle Ambient Amber Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] bg-amber-500/15 rounded-full blur-[110px] pointer-events-none" />
+
+      {/* Center Emblem */}
+      <div className="relative z-10 flex flex-col items-center justify-center text-center space-y-4">
         <img
           src="/logo-intro.png"
           alt="Methum Construction"
-          className="h-28 sm:h-36 md:h-40 w-auto object-contain filter drop-shadow-[0_0_35px_rgba(245,158,11,0.45)] transition duration-300"
+          className="h-24 sm:h-32 w-auto object-contain filter drop-shadow-[0_0_28px_rgba(245,158,11,0.4)]"
         />
+        <div className="w-40 h-[2px] bg-white/10 rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 animate-[reelProgress_0.65s_ease-out_forwards]" />
+        </div>
+        <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400/80">
+          CIDA Grade C6 • Civil &amp; Plant
+        </span>
       </div>
     </div>
   );

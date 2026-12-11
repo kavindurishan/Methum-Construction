@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import CidaTrustBar from "@/components/CidaTrustBar";
 import Sectors from "@/components/Sectors";
+import ExecutionPipeline from "@/components/ExecutionPipeline";
 import LandmarkProjects from "@/components/LandmarkProjects";
 import MachineryFleet from "@/components/MachineryFleet";
 import QualityHSE from "@/components/QualityHSE";
@@ -9,7 +10,6 @@ import LeadershipAbout from "@/components/LeadershipAbout";
 import QuickEstimator from "@/components/QuickEstimator";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
-import ScrollReveal from "@/components/ScrollReveal";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
 import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
 import { getCmsData } from "@/lib/cmsStore";
@@ -49,12 +49,12 @@ export default async function Home({
   return (
     <div className="flex flex-col min-h-screen">
       {!comingSoonLocked && <LaunchStatusWatcher locked={false} />}
-      <ScrollReveal />
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />
         <LeadershipAbout data={data} />
         <Sectors data={data} />
+        <ExecutionPipeline data={data} />
         <LandmarkProjects data={data} />
         <MachineryFleet data={data} />
         <QualityHSE data={data} />

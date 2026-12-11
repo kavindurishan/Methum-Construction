@@ -1,13 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { siteConfig } from "@/data/siteData";
+import type { MachineryItem } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { useLanguage } from "@/components/LanguageContext";
+import {
+  MapPin,
+  Phone,
+  SlidersHorizontal,
+  X,
+  CheckCircle2,
+  Fuel,
+  Clock,
+  Wrench,
+  Gauge,
+} from "lucide-react";
 
 export default function MachineryFleet({ data = siteConfig as SiteData }: { data?: SiteData }) {
+  const { lang } = useLanguage();
   const [filterType, setFilterType] = useState<"all" | "rent" | "sale">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [selectedMachine, setSelectedMachine] = useState<MachineryItem | null>(null);
+  const [hireRateMode, setHireRateMode] = useState<"wet" | "dry">("wet");
+  const [hireDuration, setHireDuration] = useState<"Daily" | "Weekly" | "Monthly">("Monthly");
 
   const categories = ["All", "Excavator", "Roller", "Backhoe", "Truck", "Specialized"];
 
@@ -23,60 +41,89 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
     return matchesType && matchesCategory;
   });
 
+  useEffect(() => {
+    if (!selectedMachine) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedMachine(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedMachine]);
+
+  const buildWhatsAppLink = (machine: MachineryItem, customNote?: string) => {
+    const isSale = machine.type === "sale";
+    const text =
+      customNote ||
+      `Hello Methum Construction, I am inquiring about the ${machine.name} for ${
+        isSale ? "purchase" : "rental"
+      }. Please share rates and availability.`;
+    return `https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+      text
+    )}`;
+  };
+
   return (
-    <section id="machinery" className="scroll-mt-28 relative max-w-7xl mx-auto px-4 md:px-8 py-16 space-y-8 overflow-hidden">
-      {/* Pattern 2: Dynamic CAD Blueprint Grid & GPS Coordinates */}
-      <div className="absolute inset-0 z-0 bg-cad-grid animate-grid-drift opacity-60 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-transparent to-slate-50 dark:from-[#070b14] dark:via-transparent dark:to-[#070b14]" />
-        <div className="absolute inset-0 bg-radial from-transparent via-slate-50/75 to-slate-50 dark:via-[#070b14]/75 dark:to-[#070b14]" />
-        <div className="absolute top-6 left-8 text-[9px] font-mono text-amber-600/40 dark:text-amber-500/25 tracking-widest hidden md:block">
+    <section
+      id="machinery"
+      className="scroll-mt-28 relative max-w-7xl mx-auto px-4 md:px-8 py-16 sm:py-20 space-y-8 overflow-hidden"
+    >
+      {/* CAD Blueprint Grid & GPS Coordinates */}
+      <div className="absolute inset-0 z-0 bg-cad-grid animate-grid-drift opacity-55 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070b14] via-transparent to-[#070b14]" />
+        <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/75 to-[#070b14]" />
+        <div className="absolute top-6 left-8 text-[10px] font-mono text-amber-500/30 tracking-widest hidden md:block">
           + PLANT DEPOT: BADALKUMBURA • 06°50&apos;24.4&quot;N 81°13&apos;45.8&quot;E
         </div>
       </div>
 
       <div className="relative z-10 space-y-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-500">
-              Plant & Machinery Division
+            <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400">
+              05 // {lang === "si" ? "යන්ත්‍රෝපකරණ අංශය" : "Plant & Machinery Division"}
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-1">
-              Certified Equipment Fleet (Rent & Sale)
+            <h2 className="text-3xl sm:text-4xl font-black text-white mt-1.5 tracking-tight">
+              {lang === "si"
+                ? "බර යන්ත්‍රෝපකරණ ඇණිය (කුලියට සහ විකිණීමට)"
+                : "Certified Equipment Fleet (Rent & Sale)"}
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-2 max-w-2xl">
-              Browse our commercial inventory ready for immediate mobilization across the Uva province and nationwide with safety-certified, experienced operators.
+            <p className="text-slate-400 text-sm mt-2 max-w-2xl">
+              Browse our commercial inventory ready for immediate mobilization across the Uva province and nationwide. Click any machine for full technical specs &amp; booking options.
             </p>
           </div>
 
           {/* Rent vs Sale Switcher */}
-          <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-[#0b1120] rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold self-start md:self-end">
+          <div className="flex items-center gap-1 p-1.5 bg-[#0b1120] rounded-xl border border-white/10 text-xs font-semibold self-start md:self-end">
             <button
+              type="button"
               onClick={() => setFilterType("all")}
               className={`px-4 py-2 rounded-lg transition font-bold cursor-pointer ${
                 filterType === "all"
                   ? "bg-amber-500 text-slate-950"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
               All Fleet
             </button>
             <button
+              type="button"
               onClick={() => setFilterType("rent")}
               className={`px-4 py-2 rounded-lg transition font-bold cursor-pointer ${
                 filterType === "rent"
                   ? "bg-amber-500 text-slate-950"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
               For Rent
             </button>
             <button
+              type="button"
               onClick={() => setFilterType("sale")}
               className={`px-4 py-2 rounded-lg transition font-bold cursor-pointer ${
                 filterType === "sale"
                   ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
               For Sale
@@ -86,15 +133,19 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
 
         {/* Category Sub-Filters */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-500 font-medium mr-2">Filter by Category:</span>
+          <span className="text-slate-500 font-mono uppercase tracking-wider text-[11px] mr-1 inline-flex items-center gap-1.5">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
+            Category:
+          </span>
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                 categoryFilter === cat
-                  ? "bg-amber-500/15 dark:bg-slate-800 border-amber-500 text-amber-700 dark:text-amber-400"
-                  : "bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700"
+                  ? "bg-amber-500/15 border-amber-500/60 text-amber-400"
+                  : "bg-[#0b1120]/80 border-white/10 text-slate-400 hover:text-white hover:border-white/25"
               }`}
             >
               {cat}
@@ -103,7 +154,7 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
         </div>
 
         {/* Machinery Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {filteredFleet.map((machine) => {
             const isSale = machine.type === "sale";
             const isBoth = machine.type === "both";
@@ -111,15 +162,16 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
             return (
               <div
                 key={machine.id}
-                className={`bg-white dark:bg-[#0a0f1d] rounded-2xl p-5 flex flex-col justify-between space-y-4 transition group shadow-lg dark:shadow-xl border ${
+                onClick={() => setSelectedMachine(machine)}
+                className={`bg-[#0b1120]/90 rounded-2xl p-4 flex flex-col justify-between space-y-4 transition group cursor-pointer border ${
                   isSale
-                    ? "border-blue-200 dark:border-blue-900/40 hover:border-blue-500/60"
-                    : "border-slate-200 dark:border-slate-800 hover:border-amber-500/50"
+                    ? "border-blue-500/25 hover:border-blue-400/60"
+                    : "border-white/10 hover:border-amber-500/50"
                 }`}
               >
                 <div>
                   {/* Visual Photo Container */}
-                  <div className="relative rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 aspect-video flex items-center justify-center border border-slate-200 dark:border-slate-800 group-hover:border-amber-500/50 transition duration-300">
+                  <div className="relative rounded-xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center border border-white/10 group-hover:border-amber-500/40 transition duration-300">
                     {machine.image ? (
                       <img
                         src={machine.image}
@@ -127,15 +179,14 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500"
                       />
                     ) : (
-                      <span className="text-5xl">{machine.icon}</span>
+                      <Wrench className="w-10 h-10 text-amber-400/60" />
                     )}
 
-                    {/* Gradient shadow overlay for badge readability */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-black/40 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/40 pointer-events-none" />
 
                     {/* Availability Badge */}
                     <span
-                      className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded text-[10px] font-bold border backdrop-blur-md shadow-sm z-10 ${
+                      className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold border backdrop-blur-md z-10 ${
                         machine.availability === "Available"
                           ? "bg-emerald-500/90 text-white border-emerald-400/50"
                           : "bg-amber-500/90 text-slate-950 border-amber-400/50"
@@ -146,7 +197,7 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
 
                     {/* Rent / Sale Tag */}
                     <span
-                      className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded text-[10px] font-black uppercase shadow-md z-10 ${
+                      className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded text-[10px] font-mono font-black uppercase shadow-md z-10 ${
                         isSale
                           ? "bg-blue-600 text-white"
                           : isBoth
@@ -156,65 +207,59 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                     >
                       {isSale ? "FOR SALE" : isBoth ? "RENT / SALE" : "FOR RENT"}
                     </span>
+
+                    {/* Hover Hint */}
+                    <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-mono text-slate-200 opacity-0 group-hover:opacity-100 transition">
+                      Specs &amp; Book →
+                    </span>
                   </div>
 
                   {/* Details */}
-                  <div className="mt-4">
-                    <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">
+                  <div className="mt-3.5">
+                    <span className="text-[10px] font-mono text-slate-500 uppercase font-bold tracking-wider">
                       {machine.category} • {machine.badge}
                     </span>
-                    <h4 className="font-bold text-slate-900 dark:text-white text-base mt-0.5 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition">
+                    <h4 className="font-bold text-white text-base mt-0.5 group-hover:text-amber-400 transition leading-snug">
                       {machine.name}
                     </h4>
                   </div>
 
-                  {/* Tech Specs Table */}
-                  <div className="mt-3 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/70 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80">
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Capacity/Weight:</span>
-                      <span className="text-slate-900 dark:text-white font-semibold">{machine.specs.weightOrCap}</span>
+                  {/* Compact Hairline Specs */}
+                  <div className="mt-3 divide-y divide-white/10 text-[11px] text-slate-400 bg-[#070b14]/80 px-3 py-1.5 rounded-xl border border-white/10">
+                    <div className="flex justify-between py-1.5 gap-2">
+                      <span className="text-slate-500">Capacity:</span>
+                      <span className="text-slate-200 font-semibold text-right">
+                        {machine.specs.weightOrCap}
+                      </span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Engine/Power:</span>
-                      <span className="text-slate-900 dark:text-white font-semibold">{machine.specs.engine}</span>
+                    <div className="flex justify-between py-1.5 gap-2">
+                      <span className="text-slate-500">Power:</span>
+                      <span className="text-slate-200 font-semibold text-right">
+                        {machine.specs.engine}
+                      </span>
                     </div>
-                    {machine.specs.modelYear && (
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Model Year:</span>
-                        <span className="text-amber-600 dark:text-amber-400 font-semibold">{machine.specs.modelYear}</span>
-                      </div>
-                    )}
-                    {machine.specs.hoursUsed && (
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Hours Meter:</span>
-                        <span className="text-slate-900 dark:text-white font-semibold">{machine.specs.hoursUsed}</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between">
+                    <div className="flex justify-between py-1.5 gap-2">
                       <span className="text-slate-500">Operator:</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{machine.specs.operator}</span>
+                      <span className="text-emerald-400 font-semibold text-right">
+                        {machine.specs.operator}
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom Actions */}
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs gap-2">
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
                   <div>
-                    <span className="text-[10px] text-slate-500">Terms</span>
-                    <p className="font-bold text-amber-600 dark:text-amber-400 text-xs">
-                      {machine.rateOrPrice}
-                    </p>
+                    <span className="text-[10px] font-mono text-slate-500 uppercase">Terms</span>
+                    <p className="font-bold text-amber-400 text-xs">{machine.rateOrPrice}</p>
                   </div>
 
                   <a
-                    href={`https://wa.me/${data.contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
-                      `Hello Methum Construction, I am inquiring about the ${machine.name} for ${
-                        isSale ? "purchase" : "rental"
-                      }. Please share rates and availability.`
-                    )}`}
+                    href={buildWhatsAppLink(machine)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`px-3.5 py-2 rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow ${
+                    onClick={(e) => e.stopPropagation()}
+                    className={`px-3 py-2 rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow ${
                       isSale
                         ? "bg-blue-600 hover:bg-blue-500 text-white"
                         : "bg-emerald-600 hover:bg-emerald-500 text-white"
@@ -230,30 +275,220 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
         </div>
 
         {/* Fleet Yard Banner */}
-        <div className="rounded-2xl bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:to-[#0b1120] border border-slate-200 dark:border-slate-800 p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs shadow-md dark:shadow-none">
+        <div className="rounded-2xl bg-[#0b1120]/90 border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl font-bold shrink-0">
-              📍
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+              <MapPin className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-slate-900 dark:text-white font-bold text-sm">Machinery Yard & Operations Depot</div>
-              <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-                Address: <strong className="text-slate-900 dark:text-slate-200">{data.contacts.machineryYard.address}</strong>
+              <div className="text-white font-bold text-sm">
+                Machinery Yard &amp; Operations Depot
+              </div>
+              <p className="text-slate-400 mt-0.5">
+                Address:{" "}
+                <strong className="text-slate-200">{data.contacts.machineryYard.address}</strong>
               </p>
               <p className="text-slate-500 text-[11px] mt-0.5">
-                Available for live equipment inspection, trial runs, and transport mobilization.
+                Available for live equipment inspection, trial runs, and low-bed transport mobilization.
               </p>
             </div>
           </div>
 
           <a
             href={`tel:${data.contacts.hotlines[1].replace(/\s+/g, "")}`}
-            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition whitespace-nowrap"
+            className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition whitespace-nowrap inline-flex items-center gap-2"
           >
-            Call Dispatch: {data.contacts.hotlines[1]}
+            <Phone className="w-4 h-4" />
+            <span>Call Dispatch: {data.contacts.hotlines[1]}</span>
           </a>
         </div>
       </div>
+
+      {/* Interactive Machinery Spec & Booking Modal */}
+      {selectedMachine &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            onClick={() => setSelectedMachine(null)}
+            className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl rounded-3xl bg-[#0b1120] border border-white/15 shadow-2xl overflow-hidden"
+            >
+              {/* Top Image Header */}
+              <div className="relative h-56 sm:h-64 bg-slate-900">
+                {selectedMachine.image ? (
+                  <img
+                    src={selectedMachine.image}
+                    alt={selectedMachine.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Wrench className="w-14 h-14 text-amber-400/50" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1120] via-[#0b1120]/30 to-transparent" />
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedMachine(null)}
+                  aria-label="Close modal"
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 border border-white/20 flex items-center justify-center transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+
+                <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-mono font-black uppercase">
+                      {selectedMachine.category} • {selectedMachine.badge}
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-black text-white mt-1.5">
+                      {selectedMachine.name}
+                    </h3>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold">
+                    {selectedMachine.availability}
+                  </span>
+                </div>
+              </div>
+
+              {/* Body Specs & Booking Options */}
+              <div className="p-6 space-y-6">
+                {/* Spec Matrix */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                    <div className="text-[10px] font-mono text-slate-500 uppercase">Capacity</div>
+                    <div className="text-xs font-bold text-white mt-1">
+                      {selectedMachine.specs.weightOrCap}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                    <div className="text-[10px] font-mono text-slate-500 uppercase">Engine</div>
+                    <div className="text-xs font-bold text-white mt-1">
+                      {selectedMachine.specs.engine}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                    <div className="text-[10px] font-mono text-slate-500 uppercase">Operator</div>
+                    <div className="text-xs font-bold text-emerald-400 mt-1">
+                      {selectedMachine.specs.operator}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                    <div className="text-[10px] font-mono text-slate-500 uppercase">
+                      {selectedMachine.specs.hoursUsed ? "Hours / Year" : "Rate Terms"}
+                    </div>
+                    <div className="text-xs font-bold text-amber-400 mt-1">
+                      {selectedMachine.specs.hoursUsed || selectedMachine.rateOrPrice}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Hire Configuration (for Rent / Both units) */}
+                {selectedMachine.type !== "sale" && (
+                  <div className="rounded-2xl border border-white/10 bg-[#070b14]/90 p-4 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                          <Fuel className="w-3.5 h-3.5 text-amber-400" />
+                          <span>Fuel &amp; Rate Preference</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {(["wet", "dry"] as const).map((mode) => (
+                            <button
+                              key={mode}
+                              type="button"
+                              onClick={() => setHireRateMode(mode)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                                hireRateMode === mode
+                                  ? "bg-amber-500 text-slate-950 border-amber-500"
+                                  : "bg-white/5 text-slate-300 border-white/10 hover:border-white/25"
+                              }`}
+                            >
+                              {mode === "wet" ? "Wet Rate (With Diesel)" : "Dry Rate (No Diesel)"}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-amber-400" />
+                          <span>Hire Basis</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {(["Daily", "Weekly", "Monthly"] as const).map((dur) => (
+                            <button
+                              key={dur}
+                              type="button"
+                              onClick={() => setHireDuration(dur)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                                hireDuration === dur
+                                  ? "bg-amber-500 text-slate-950 border-amber-500"
+                                  : "bg-white/5 text-slate-300 border-white/10 hover:border-white/25"
+                              }`}
+                            >
+                              {dur}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-white/10 text-[11px] text-slate-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        Certified Operator Included
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Gauge className="w-3.5 h-3.5 text-amber-400" />
+                        Low-Bed Transport Arranged from Badalkumbura
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Modal CTA Buttons */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                  <a
+                    href={`tel:${data.contacts.hotlines[1].replace(/\s+/g, "")}`}
+                    className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs font-bold text-center transition inline-flex items-center justify-center gap-2"
+                  >
+                    <Phone className="w-4 h-4 text-amber-400" />
+                    <span>Call Yard: {data.contacts.hotlines[1]}</span>
+                  </a>
+
+                  <a
+                    href={buildWhatsAppLink(
+                      selectedMachine,
+                      selectedMachine.type === "sale"
+                        ? `Hello Methum Construction, I would like to arrange an inspection & quotation to purchase the ${selectedMachine.name}.`
+                        : `Hello Methum Construction, I would like to book the ${selectedMachine.name} (${hireDuration} basis, ${
+                            hireRateMode === "wet"
+                              ? "Wet Rate with Diesel"
+                              : "Dry Rate without Diesel"
+                          }). Please share availability & mobilization charges.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider text-center transition inline-flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                    <span>
+                      {selectedMachine.type === "sale"
+                        ? "Request Sale Inspection on WhatsApp"
+                        : "Dispatch / Quote via WhatsApp"}
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

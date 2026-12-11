@@ -21,6 +21,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
         sinhala: ["var(--font-sinhala)", "Noto Sans Sinhala", "sans-serif"],
       },
     },

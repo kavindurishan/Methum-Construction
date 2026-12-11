@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { siteConfig } from "@/data/siteData";
 import SiteIntroLoader from "@/components/SiteIntroLoader";
+import { LanguageProvider } from "@/components/LanguageContext";
 import { getSiteUrl } from "@/lib/siteUrl";
 
 const siteUrl = getSiteUrl();
@@ -115,9 +116,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="bg-[#070b14] text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950">
-        <SiteIntroLoader />
-        {children}
+      <body className="bg-[#070b14] text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950 relative">
+        <div className="bg-concrete-grain fixed inset-0 pointer-events-none z-[1]" aria-hidden="true" />
+        <LanguageProvider>
+          <SiteIntroLoader />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );
