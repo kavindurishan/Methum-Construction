@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { SiteData } from "@/lib/cmsStore";
 import { parseSriLankaLaunchDate } from "@/lib/launchMode";
+import { LAUNCH_REVEAL_EVENT } from "@/components/LaunchRevealOverlay";
 import { ShieldCheck, Phone, Mail, MapPin, Calendar } from "lucide-react";
 
 interface CountdownParts {
@@ -41,6 +42,8 @@ export default function ComingSoonScreen({
 
   const [countdown, setCountdown] = useState<CountdownParts | null>(null);
   const [formattedTarget, setFormattedTarget] = useState<string>("");
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  const unlockingRef = useRef(false);
 
   useEffect(() => {
     if (!targetDate) {
@@ -61,18 +64,66 @@ export default function ComingSoonScreen({
       setFormattedTarget(targetDate.toLocaleString());
     }
 
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const verifyAndUnlock = async (attempt = 0) => {
+      if (cancelled) return;
+      try {
+        const res = await fetch("/api/launch-status", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (!cancelled && json.locked === false) {
+            router.refresh();
+            return;
+          }
+        }
+      } catch {
+        /* ignore transient network error */
+      }
+
+      if (!cancelled && attempt < 15) {
+        retryTimer = setTimeout(() => verifyAndUnlock(attempt + 1), 400);
+      } else if (!cancelled) {
+        // Fallback if server is still force-locked (e.g. COMING_SOON=true)
+        unlockingRef.current = false;
+        setIsUnlocking(false);
+      }
+    };
+
     const update = () => {
       const parts = getCountdownParts(targetDate);
       setCountdown(parts);
       if (parts.expired && launch?.autoUnlock && !isPreview) {
-        router.refresh();
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        if (!unlockingRef.current) {
+          unlockingRef.current = true;
+          setIsUnlocking(true);
+          window.dispatchEvent(new CustomEvent(LAUNCH_REVEAL_EVENT));
+          verifyAndUnlock(0);
+        }
       }
     };
 
     update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [launch?.launchDate, launch?.autoUnlock, isPreview]);
+    if (!unlockingRef.current) {
+      timer = setInterval(update, 1000);
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer) clearInterval(timer);
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [launch?.launchDate, launch?.autoUnlock, isPreview, router]);
+
+  if (isUnlocking) {
+    return <div className="fixed inset-0 bg-[#070b14]" aria-hidden="true" />;
+  }
 
   const headline =
     launch?.headline?.trim() || "Official Digital Portal Launching Soon";
@@ -162,19 +213,37 @@ export default function ComingSoonScreen({
           </div>
 
           {/* Live Countdown Timer (if a future Launch Date is configured) */}
-          {countdown && !countdown.expired && (
+          {countdown && !countdown.expired && (() => {
+            const isFinalIgnition =
+              countdown.days === 0 &&
+              countdown.hours === 0 &&
+              countdown.minutes === 0 &&
+              countdown.seconds > 0 &&
+              countdown.seconds <= 3;
+
+            return (
             <div className="space-y-3 pt-1">
               <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-lg mx-auto">
                 {[
-                  { label: "Days", val: pad(countdown.days) },
-                  { label: "Hours", val: pad(countdown.hours) },
-                  { label: "Minutes", val: pad(countdown.minutes) },
-                  { label: "Seconds", val: pad(countdown.seconds) },
+                  { label: "Days", val: pad(countdown.days), pulse: false },
+                  { label: "Hours", val: pad(countdown.hours), pulse: false },
+                  { label: "Minutes", val: pad(countdown.minutes), pulse: false },
+                  { label: "Seconds", val: pad(countdown.seconds), pulse: isFinalIgnition },
                 ].map((unit) => (
                   <div
                     key={unit.label}
-                    className="bg-[#0b1222]/90 border border-amber-500/30 rounded-2xl py-3.5 px-2 sm:p-4 shadow-xl shadow-black/40 backdrop-blur-md"
+                    className={`relative bg-[#0b1222]/90 border rounded-2xl py-3.5 px-2 sm:p-4 shadow-xl shadow-black/40 backdrop-blur-md transition-transform duration-300 ${
+                      unit.pulse
+                        ? "border-amber-400 scale-105 shadow-amber-500/25"
+                        : "border-amber-500/30"
+                    }`}
                   >
+                    {unit.pulse && (
+                      <span
+                        className="absolute inset-0 rounded-2xl border-2 border-amber-400 animate-ignition-ring pointer-events-none"
+                        aria-hidden="true"
+                      />
+                    )}
                     <div className="text-2xl sm:text-4xl font-black font-mono text-amber-400 tracking-tight">
                       {unit.val}
                     </div>
@@ -192,7 +261,8 @@ export default function ComingSoonScreen({
                 </div>
               )}
             </div>
-          )}
+            );
+          })()}
 
           {/* Direct 24/7 Operations & Tender Contact Actions */}
           <div className="pt-4 space-y-3">

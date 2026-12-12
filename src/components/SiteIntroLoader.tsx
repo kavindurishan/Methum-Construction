@@ -1,37 +1,65 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+
+export const INTRO_TRIGGER_EVENT = "methum:trigger-intro";
 
 export default function SiteIntroLoader() {
   const [mounted, setMounted] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [isDismissing, setIsDismissing] = useState(false);
+  const isActiveRef = useRef(true);
+  const timersRef = useRef<{ dismiss?: ReturnType<typeof setTimeout>; remove?: ReturnType<typeof setTimeout> }>({});
 
-  // Initial Page Load & Browser Refresh (F5) Trigger
-  useEffect(() => {
-    setMounted(true);
+  const clearTimers = useCallback(() => {
+    if (timersRef.current.dismiss) clearTimeout(timersRef.current.dismiss);
+    if (timersRef.current.remove) clearTimeout(timersRef.current.remove);
+    timersRef.current = {};
+  }, []);
+
+  const playIntro = useCallback(() => {
+    clearTimers();
+    isActiveRef.current = true;
     setIsActive(true);
     setIsDismissing(false);
 
-    const dismissTimer = setTimeout(() => {
+    timersRef.current.dismiss = setTimeout(() => {
       setIsDismissing(true);
     }, 1500);
 
-    const removeTimer = setTimeout(() => {
+    timersRef.current.remove = setTimeout(() => {
+      isActiveRef.current = false;
       setIsActive(false);
     }, 2100);
+  }, [clearTimers]);
 
-    return () => {
-      clearTimeout(dismissTimer);
-      clearTimeout(removeTimer);
+  // Initial Page Load, Browser Refresh (F5), and Launch Unlock Trigger
+  useEffect(() => {
+    setMounted(true);
+    playIntro();
+
+    const handleTrigger = () => {
+      if (!isActiveRef.current) {
+        playIntro();
+      }
     };
-  }, []);
+
+    window.addEventListener(INTRO_TRIGGER_EVENT, handleTrigger);
+    return () => {
+      window.removeEventListener(INTRO_TRIGGER_EVENT, handleTrigger);
+      clearTimers();
+    };
+  }, [playIntro, clearTimers]);
 
   if (!mounted || !isActive) return null;
 
   const handleSkip = () => {
+    clearTimers();
     setIsDismissing(true);
-    setTimeout(() => setIsActive(false), 300);
+    timersRef.current.remove = setTimeout(() => {
+      isActiveRef.current = false;
+      setIsActive(false);
+    }, 300);
   };
 
   return (

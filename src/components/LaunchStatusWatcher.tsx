@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { INTRO_TRIGGER_EVENT } from "@/components/SiteIntroLoader";
 
 /**
  * Watches both launch lock state and CMS content version.
@@ -40,7 +41,14 @@ export default function LaunchStatusWatcher({
         if (stopped) return;
 
         if (typeof json.locked === "boolean" && json.locked !== locked) {
-          window.location.reload();
+          if (locked && !json.locked) {
+            if (!window.__methumLaunchRevealActive) {
+              window.dispatchEvent(new CustomEvent(INTRO_TRIGGER_EVENT));
+            }
+            router.refresh();
+          } else {
+            window.location.reload();
+          }
           return;
         }
 
