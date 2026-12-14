@@ -5,12 +5,9 @@ import { MapPin, Phone, Mail } from "lucide-react";
 import ContactForm from "@/app/contact/ContactForm";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
-import { useLanguage } from "@/components/LanguageContext";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 export default function ContactSection({ data = siteConfig as SiteData }: { data?: SiteData }) {
-  const { lang } = useLanguage();
-
   return (
     <section
       id="contact"
@@ -22,15 +19,12 @@ export default function ContactSection({ data = siteConfig as SiteData }: { data
           <div className="max-w-2xl space-y-2.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-mono font-bold uppercase tracking-widest">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span>
-                08 // {lang === "si" ? "සම්බන්ධ වන්න" : "Tender Desk & Operations Depot"}
-              </span>
+              <span>07 // Tender Desk &amp; Operations Depot</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.12]">
-              {lang === "si" ? "මෙතුම් කන්ස්ට්‍රක්ෂන් හා " : "Get in Touch with "}
-              <br className="hidden sm:inline" />
+              Get in Touch with <br className="hidden sm:inline" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-200">
-                {lang === "si" ? "සම්බන්ධ වන්න" : "Methum Construction"}
+                Methum Construction
               </span>
             </h2>
           </div>

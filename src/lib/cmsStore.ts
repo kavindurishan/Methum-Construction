@@ -20,6 +20,16 @@ export type SiteData = Omit<
 
 export type StorageMode = "mongodb" | "kv" | "local";
 
+export const NO_STORE_HEADERS: Record<string, string> = {
+  "Cache-Control":
+    "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+  Pragma: "no-cache",
+  Expires: "0",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+  "Surrogate-Control": "no-store",
+};
+
 const KV_KEY = "methum_site_data_v1";
 const MONGO_COLLECTION = "site_cms";
 const LOCAL_FILE = path.join(process.cwd(), "data", "cms-data.json");
@@ -57,8 +67,9 @@ function resolveMongoDbName(uri: string): string {
   return "methum_constructions";
 }
 
-function getMongoClient(uri: string): Promise<MongoClient> {
+function getMongoClient(uri: string, forceReset = false): Promise<MongoClient> {
   if (
+    forceReset ||
     !global._methumMongoClientPromise ||
     global._methumMongoCachedUri !== uri
   ) {
@@ -113,6 +124,10 @@ export function isKvConfigured() {
   return getStorageMode() !== "local";
 }
 
+export function isVercelWithoutCloudDb(): boolean {
+  return Boolean(process.env.VERCEL) && getStorageMode() === "local";
+}
+
 export function getCmsVersion(data: SiteData): string {
   return crypto
     .createHash("sha1")
@@ -121,8 +136,73 @@ export function getCmsVersion(data: SiteData): string {
     .slice(0, 16);
 }
 
-function mergeWithDefaults(parsed: Partial<SiteData>): SiteData {
+function stripStandaloneRda(text: string): string {
+  if (!text) return text;
+  let cleaned = text;
+  if (!/provincial\s+road\s+development\s+authority/i.test(cleaned)) {
+    cleaned = cleaned.replace(
+      /Road\s+Development\s+Authority\s*\(\s*RDA\s*\)/gi,
+      "Provincial Road Development Authority (PRDA)"
+    );
+    cleaned = cleaned.replace(
+      /Road\s+Development\s+Authority/gi,
+      "Provincial Road Development Authority"
+    );
+  }
+  cleaned = cleaned
+    .replace(/\bRDA\s*\/\s*PRDA\b/g, "PRDA")
+    .replace(/\bPRDA\s*&\s*RDA\b/g, "PRDA & CIDA")
+    .replace(/\bRDA\s*&\s*CIDA\b/g, "CIDA & PRDA")
+    .replace(/\bRDA\s*\/\s*CIDA\b/g, "CIDA / PRDA")
+    .replace(/\bRDA\s*&\s*National\b/gi, "CIDA & National")
+    .replace(/\bRDA\b/g, "PRDA");
+  return cleaned;
+}
+
+function sanitizeSiteData(data: SiteData): SiteData {
   return {
+    ...data,
+    company: {
+      ...data.company,
+      certifications: Array.isArray(data.company?.certifications)
+        ? data.company.certifications.map(stripStandaloneRda)
+        : siteConfig.company.certifications,
+    },
+    divisions: Array.isArray(data.divisions)
+      ? data.divisions.map((div) => ({
+          ...div,
+          description: stripStandaloneRda(div.description),
+          capabilities: Array.isArray(div.capabilities)
+            ? div.capabilities.map(stripStandaloneRda)
+            : [],
+        }))
+      : siteConfig.divisions,
+    partners: Array.isArray(data.partners)
+      ? data.partners.filter(
+          (p) =>
+            !(
+              !/provincial/i.test(p) &&
+              (/\broad\s+development\s+authority\b/i.test(p) ||
+                /\(\s*rda\s*\)/i.test(p) ||
+                /^\s*rda\s*$/i.test(p))
+            )
+        )
+      : siteConfig.partners,
+    projects: Array.isArray(data.projects)
+      ? data.projects.map((proj) => ({
+          ...proj,
+          client: stripStandaloneRda(proj.client),
+          scope: stripStandaloneRda(proj.scope),
+          highlights: Array.isArray(proj.highlights)
+            ? proj.highlights.map(stripStandaloneRda)
+            : [],
+        }))
+      : siteConfig.projects,
+  };
+}
+
+function mergeWithDefaults(parsed: Partial<SiteData>): SiteData {
+  const merged: SiteData = {
     ...siteConfig,
     ...parsed,
     launch: {
@@ -130,6 +210,7 @@ function mergeWithDefaults(parsed: Partial<SiteData>): SiteData {
       ...(parsed.launch || {}),
     },
   };
+  return sanitizeSiteData(merged);
 }
 
 export async function getCmsData(): Promise<SiteData> {
@@ -137,19 +218,25 @@ export async function getCmsData(): Promise<SiteData> {
 
   // 1. Try MongoDB if MONGODB_URI is configured
   if (mongoUri) {
-    try {
-      const client = await getMongoClient(mongoUri);
-      const db = client.db(resolveMongoDbName(mongoUri));
-      const doc = await db
-        .collection<{ _id: string; payload: Partial<SiteData> }>(
-          MONGO_COLLECTION
-        )
-        .findOne({ _id: KV_KEY });
-      if (doc?.payload) {
-        return mergeWithDefaults(doc.payload);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const client = await getMongoClient(mongoUri, attempt > 0);
+        const db = client.db(resolveMongoDbName(mongoUri));
+        const doc = await db
+          .collection<{ _id: string; payload: Partial<SiteData> }>(
+            MONGO_COLLECTION
+          )
+          .findOne({ _id: KV_KEY });
+        if (doc?.payload) {
+          return mergeWithDefaults(doc.payload);
+        }
+        break;
+      } catch (err) {
+        global._methumMongoClientPromise = undefined;
+        if (attempt === 1) {
+          console.error("MongoDB read error, falling back:", err);
+        }
       }
-    } catch (err) {
-      console.error("MongoDB read error, falling back:", err);
     }
   }
 
@@ -186,28 +273,36 @@ export async function getCmsData(): Promise<SiteData> {
     // File doesn't exist yet — return default siteConfig
   }
 
-  return siteConfig as SiteData;
+  return sanitizeSiteData(siteConfig as SiteData);
 }
 
 export async function saveCmsData(
-  data: SiteData
-): Promise<{ storage: StorageMode }> {
+  rawData: SiteData
+): Promise<{ storage: StorageMode; data: SiteData }> {
+  const data = sanitizeSiteData(rawData);
   const mongoUri = resolveMongoUri();
 
   // 1. Save to MongoDB if MONGODB_URI is configured
   if (mongoUri) {
-    const client = await getMongoClient(mongoUri);
-    const db = client.db(resolveMongoDbName(mongoUri));
-    await db
-      .collection<{ _id: string; payload: SiteData; updatedAt: Date }>(
-        MONGO_COLLECTION
-      )
-      .updateOne(
-        { _id: KV_KEY },
-        { $set: { payload: data, updatedAt: new Date() } },
-        { upsert: true }
-      );
-    return { storage: "mongodb" };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const client = await getMongoClient(mongoUri, attempt > 0);
+        const db = client.db(resolveMongoDbName(mongoUri));
+        await db
+          .collection<{ _id: string; payload: SiteData; updatedAt: Date }>(
+            MONGO_COLLECTION
+          )
+          .updateOne(
+            { _id: KV_KEY },
+            { $set: { payload: data, updatedAt: new Date() } },
+            { upsert: true }
+          );
+        return { storage: "mongodb", data };
+      } catch (err) {
+        global._methumMongoClientPromise = undefined;
+        if (attempt === 1) throw err;
+      }
+    }
   }
 
   const kv = resolveKvCredentials();
@@ -221,23 +316,24 @@ export async function saveCmsData(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
+      cache: "no-store",
     });
     if (!res.ok) {
       const text = await res.text();
       throw new Error(`KV save failed (${res.status}): ${text}`);
     }
-    return { storage: "kv" };
+    return { storage: "kv", data };
   }
 
   // If running on Vercel Serverless without MongoDB or KV connected, filesystem is read-only
   if (process.env.VERCEL) {
     throw new Error(
-      "Database not connected yet: Add MONGODB_URI in Vercel Dashboard → Settings → Environment Variables, then Redeploy."
+      "Cloud Database not connected on Vercel: Add MONGODB_URI (and MONGODB_DB) in Vercel Dashboard → Settings → Environment Variables, then Redeploy."
     );
   }
 
   // 3. Save to local JSON file (local dev / Node server)
   await fs.mkdir(path.dirname(LOCAL_FILE), { recursive: true });
   await fs.writeFile(LOCAL_FILE, JSON.stringify(data, null, 2), "utf8");
-  return { storage: "local" };
+  return { storage: "local", data };
 }

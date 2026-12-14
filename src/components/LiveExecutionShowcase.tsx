@@ -219,7 +219,7 @@ export default function LiveExecutionShowcase() {
             <span>•</span>
             <span>✓ 100% Verified Ground Work</span>
             <span>•</span>
-            <span>✓ PRDA & RDA Specifications</span>
+            <span>✓ PRDA & CIDA Specifications</span>
           </div>
         </div>
       </div>

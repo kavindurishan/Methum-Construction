@@ -4,8 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
-import { useLanguage } from "@/components/LanguageContext";
-import { ArrowRight, Calculator, Truck } from "lucide-react";
+import { ArrowRight, Phone, Truck } from "lucide-react";
 
 interface HeroVideoClip {
   id: string;
@@ -44,7 +43,6 @@ const HERO_PLAYLIST: HeroVideoClip[] = [
 ];
 
 export default function Hero({ data = siteConfig as SiteData }: { data?: SiteData }) {
-  const { lang } = useLanguage();
   const [currentIdx, setCurrentIdx] = useState(0);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
@@ -96,7 +94,7 @@ export default function Hero({ data = siteConfig as SiteData }: { data?: SiteDat
               muted
               playsInline
               poster="/hero-banner.jpg"
-              preload="auto"
+              preload={isActive ? "metadata" : "none"}
               onEnded={() => handleVideoEnded(index)}
               className={`absolute inset-0 w-full h-full object-cover object-right sm:object-[75%_center] lg:object-[82%_center] filter brightness-[0.72] contrast-[1.12] saturate-[1.1] transition-opacity duration-1000 ease-in-out ${
                 isActive ? "opacity-100 z-0" : "opacity-0 -z-10 pointer-events-none"
@@ -123,72 +121,59 @@ export default function Hero({ data = siteConfig as SiteData }: { data?: SiteDat
       {/* Main Content Container */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-28 pb-12 sm:pt-36 sm:pb-16 w-full">
         <div className="max-w-3xl space-y-6">
-            {/* Accreditation Monospace Spec Pill */}
-            <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#0b1120]/80 border border-amber-500/30 text-amber-300 text-[11px] font-mono tracking-wider uppercase backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span className="whitespace-nowrap font-bold">{data.company.cidaGrading}</span>
-              <span className="text-white/20">|</span>
-              <span className="whitespace-nowrap text-slate-300">
-                REG: {data.company.cidaRegNo}
-              </span>
-              <span className="text-white/20 hidden sm:inline">|</span>
-              <span className="whitespace-nowrap text-slate-400 hidden sm:inline">
-                {data.company.businessRegistration}
-              </span>
-            </div>
+          {/* Accreditation Monospace Spec Pill */}
+          <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#0b1120]/80 border border-amber-500/30 text-amber-300 text-[11px] font-mono tracking-wider uppercase backdrop-blur-md">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="whitespace-nowrap font-bold">{data.company.cidaGrading}</span>
+            <span className="text-white/20">|</span>
+            <span className="whitespace-nowrap text-slate-300">
+              REG: {data.company.cidaRegNo}
+            </span>
+            <span className="text-white/20 hidden sm:inline">|</span>
+            <span className="whitespace-nowrap text-slate-400 hidden sm:inline">
+              {data.company.businessRegistration}
+            </span>
+          </div>
 
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[64px] font-black text-white tracking-tight leading-[1.06] drop-shadow-lg">
-              {lang === "si" ? (
-                <>
-                  ජාතික යටිතල පහසුකම් <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200">
-                    විශ්වාසනීයව ගොඩනගන්නෝ
-                  </span>
-                </>
-              ) : (
-                <>
-                  Engineering Sri Lanka&apos;s <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200">
-                    Vital Infrastructure
-                  </span>
-                </>
-              )}
-            </h1>
+          {/* Main Headline */}
+          <h1 className="text-4xl sm:text-5xl lg:text-[64px] font-black text-white tracking-tight leading-[1.06] drop-shadow-lg">
+            Engineering Sri Lanka&apos;s <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200">
+              Vital Infrastructure
+            </span>
+          </h1>
 
-            {/* Subheading */}
-            <p className="text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl font-normal leading-relaxed">
-              {lang === "si"
-                ? "මාර්ග ඉදිකිරීම්, තාර දැමීම, කොන්ක්‍රීට් මාර්ග, රාජ්‍ය හා වාණිජ ගොඩනැගිලි ඉදිකිරීම් සහ බර යන්ත්‍රෝපකරණ කුලියට දීම හා විකිණීම සඳහා CIDA Grade C7 බලයලත් ඉංජිනේරු ආයතනය."
-                : "Specializing in roadway metalling, second-coat bitumen tarring, rigid concrete pavements, institutional facilities, and reliable heavy plant machinery rental and sales."}
-            </p>
+          {/* Subheading */}
+          <p className="text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl font-normal leading-relaxed">
+            Specializing in roadway metalling, second-coat bitumen tarring, rigid concrete pavements, institutional facilities, and reliable heavy plant machinery rental and sales.
+          </p>
 
-            {/* Action CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/#projects"
-                className="px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm tracking-wider uppercase rounded-xl shadow-xl shadow-amber-500/20 transition inline-flex items-center gap-2 group"
-              >
-                <span>{lang === "si" ? "ව්‍යාපෘති නරඹන්න" : "Explore Projects"}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
-              </Link>
+          {/* Action CTAs */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              href="/#projects"
+              className="px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm tracking-wider uppercase rounded-xl shadow-xl shadow-amber-500/20 transition inline-flex items-center gap-2 group"
+            >
+              <span>Explore Projects</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+            </Link>
 
-              <Link
-                href="/#machinery"
-                className="px-5 py-3.5 bg-[#0b1120]/90 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl border border-white/15 backdrop-blur-md transition inline-flex items-center gap-2"
-              >
-                <Truck className="w-4 h-4 text-amber-400" />
-                <span>{lang === "si" ? "යන්ත්‍ර සූත්‍ර (Rent / Buy)" : "Machinery Fleet"}</span>
-              </Link>
+            <Link
+              href="/#machinery"
+              className="px-5 py-3.5 bg-[#0b1120]/90 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl border border-white/15 backdrop-blur-md transition inline-flex items-center gap-2"
+            >
+              <Truck className="w-4 h-4 text-amber-400" />
+              <span>Machinery Fleet</span>
+            </Link>
 
-              <Link
-                href="/#estimator"
-                className="px-5 py-3.5 bg-white/5 hover:bg-white/10 text-amber-300 font-bold text-xs sm:text-sm rounded-xl border border-amber-500/30 backdrop-blur-md transition inline-flex items-center gap-2"
-              >
-                <Calculator className="w-4 h-4" />
-                <span>{lang === "si" ? "මිල ඇස්තමේන්තුව" : "Quick Estimator"}</span>
-              </Link>
-            </div>
+            <Link
+              href="/#contact"
+              className="px-5 py-3.5 bg-white/5 hover:bg-white/10 text-amber-300 font-bold text-xs sm:text-sm rounded-xl border border-amber-500/30 backdrop-blur-md transition inline-flex items-center gap-2"
+            >
+              <Phone className="w-4 h-4" />
+              <span>Contact &amp; Tenders</span>
+            </Link>
+          </div>
         </div>
 
         {/* Architectural Hairline Stats Ribbon */}

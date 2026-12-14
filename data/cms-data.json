@@ -12,7 +12,7 @@
     "certifications": [
       "CIDA (ICTAD) Registered Contractor - Grade C7 (Reg No: C23850)",
       "Officially Registered Business Enterprise (BR No: BK/BR/NO/2475)",
-      "Conforming to RDA & National Engineering Standards"
+      "Conforming to CIDA & National Engineering Standards"
     ]
   },
   "contacts": {
@@ -63,7 +63,7 @@
       "id": "roads",
       "title": "Highways & Road Infrastructure",
       "icon": "🛣️",
-      "description": "Specializing in roadway metalling, aggregate subbase grading, second-coat bitumen tarring, rigid concrete pavements, retaining walls, and roadside stormwater drainage conforming to RDA standards.",
+      "description": "Specializing in roadway metalling, aggregate subbase grading, second-coat bitumen tarring, rigid concrete pavements, retaining walls, and roadside stormwater drainage conforming to CIDA & PRDA engineering standards.",
       "capabilities": [
         "Aggregate Road Metalling & Base Reconstruction",
         "Second-Coat Bitumen Tarring & Chip Sealing",
@@ -154,8 +154,7 @@
         "weightOrCap": "7,460 kg Operating Weight",
         "engine": "JCB 448 Diesel Engine (92 HP)",
         "modelYear": "2021",
-        "hoursUsed": "3,200 hrs (Verified)",
-        "operator": "Available with/without Operator"
+        "operator": ""
       },
       "rateOrPrice": "Rent: Daily | Sale: Call for Offer",
       "availability": "Available",
@@ -204,8 +203,7 @@
         "weightOrCap": "11,200 kg (11.2 Ton)",
         "engine": "Deutz Turbo Diesel",
         "modelYear": "2020",
-        "hoursUsed": "2,850 hrs",
-        "operator": "Certified Inspection Passed"
+        "operator": ""
       },
       "rateOrPrice": "Price on Inspection",
       "availability": "Available",
@@ -258,7 +256,7 @@
       "highlights": [
         "Bitumen Emulsion & Chip Sealing",
         "Pavement Regulation & Surface Dressing",
-        "RDA Specification Conformance"
+        "PRDA & CIDA Specification Conformance"
       ]
     },
     {
@@ -445,7 +443,6 @@
   "partners": [
     "District Secretariat, Monaragala",
     "Provincial Road Development Authority (PRDA - Uva)",
-    "Road Development Authority (RDA)",
     "Construction Industry Development Authority (CIDA)",
     "Urban Development Authority (UDA)",
     "Sacred City Development Project"

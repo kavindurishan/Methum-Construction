@@ -215,7 +215,7 @@ export default function LaunchRevealOverlay() {
         </div>
 
         <img
-          src="/logo-white.png"
+          src="/logo-footer.png"
           alt="Methum Constructions"
           className="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_0_30px_rgba(245,158,11,0.45)]"
         />

@@ -3,7 +3,21 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Camera, X, MapPin, ArrowUpRight, Route, Building2, Layers, MessageCircle } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Camera,
+  X,
+  MapPin,
+  ArrowUpRight,
+  Route,
+  Building2,
+  Layers,
+  MessageCircle,
+  FolderKanban,
+  Activity,
+  CheckCircle2,
+} from "lucide-react";
 import { siteConfig } from "@/data/siteData";
 import type { ProjectItem } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
@@ -98,9 +112,51 @@ function ProgressBar({ value }: { value: number }) {
   );
 }
 
+function AnimatedCounter({ target }: { target: number }) {
+  const [display, setDisplay] = useState(target);
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const animatedOnceRef = useRef(false);
+
+  useEffect(() => {
+    setDisplay(target);
+  }, [target]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animatedOnceRef.current) {
+          animatedOnceRef.current = true;
+          const start = performance.now();
+          const duration = 850;
+          const step = (now: number) => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setDisplay(Math.round(eased * target));
+            if (progress < 1) {
+              requestAnimationFrame(step);
+            } else {
+              setDisplay(target);
+            }
+          };
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [target]);
+
+  return <span ref={ref}>{display}</span>;
+}
+
 export default function LandmarkProjects({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [activeYear, setActiveYear] = useState<string>("All");
+  const [activeStatus, setActiveStatus] = useState<"All" | "Ongoing" | "Completed">("All");
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [photoIdx, setPhotoIdx] = useState<number>(0);
@@ -128,10 +184,17 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
   );
   const years = ["All", ...uniqueYears];
 
+  const totalCount = data.projects.length;
+  const ongoingCount = data.projects.filter((p) => p.status === "Ongoing").length;
+  const completedCount = data.projects.filter((p) => p.status === "Completed").length;
+  const completionPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 100;
+  const ongoingPct = totalCount > 0 ? Math.round((ongoingCount / totalCount) * 100) : 0;
+
   const filteredProjects = data.projects.filter((p) => {
     const matchCategory = activeCategory === "All" || p.category === activeCategory;
     const matchYear = activeYear === "All" || p.year === activeYear;
-    return matchCategory && matchYear;
+    const matchStatus = activeStatus === "All" || p.status === activeStatus;
+    return matchCategory && matchYear && matchStatus;
   }).sort((a, b) => {
     // Ongoing first, then by year (newest first); same year keeps the order they were added.
     const rank = (s: string) => (s === "Ongoing" ? 0 : 1);
@@ -208,7 +271,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                 </div>
                 <div>
                   <div className="text-slate-400 font-mono text-[10px] uppercase">Quality Standard</div>
-                  <div className="font-bold text-white mt-0.5">RDA / CIDA Compliant</div>
+                  <div className="font-bold text-white mt-0.5">CIDA / PRDA Compliant</div>
                 </div>
                 <div>
                   <div className="text-slate-400 font-mono text-[10px] uppercase">Institutional Projects</div>
@@ -304,21 +367,173 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
           </div>
         </div>
 
-        {/* Stats strip */}
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            { label: "Total Projects", value: data.projects.length },
-            { label: "Ongoing", value: data.projects.filter((p) => p.status === "Ongoing").length },
-            { label: "Completed", value: data.projects.filter((p) => p.status === "Completed").length },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0a0f1d] px-4 py-4 text-center shadow-sm"
-            >
-              <div className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">{s.value}</div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">{s.label}</div>
+        {/* Modern Architectural Project KPI Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Card 1: Total Projects */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveStatus("All");
+              setCurrentPage(0);
+            }}
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer bg-gradient-to-br from-[#111a30] via-[#0b1120] to-[#070b14] ${
+              activeStatus === "All"
+                ? "border-amber-500/60 shadow-[0_0_30px_-8px_rgba(245,158,11,0.3)]"
+                : "border-white/10 hover:border-amber-500/40 shadow-xl"
+            }`}
+          >
+            <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-90" />
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-amber-500/15 blur-2xl pointer-events-none group-hover:bg-amber-500/25 transition" />
+
+            <div className="relative z-10 flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400/90">
+                  <span>01 // PORTFOLIO</span>
+                </span>
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500">
+                    <AnimatedCounter target={totalCount} />
+                  </span>
+                  <span className="text-[11px] font-mono font-semibold text-amber-400/80">
+                    CONTRACTS
+                  </span>
+                </div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-white mt-1">
+                  Total Projects
+                </div>
+              </div>
+
+              <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                <FolderKanban className="w-5 h-5" />
+              </div>
             </div>
-          ))}
+
+            <div className="relative z-10 mt-4 pt-3 border-t border-white/10 space-y-1.5">
+              <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300" />
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>Roads, Buildings &amp; Civil</span>
+                <span className="text-amber-300 font-bold">
+                  {activeStatus === "All" ? "Showing All" : "View All →"}
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 2: Ongoing Projects */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveStatus((prev) => (prev === "Ongoing" ? "All" : "Ongoing"));
+              setCurrentPage(0);
+            }}
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer bg-gradient-to-br from-[#0e1b33] via-[#0b1120] to-[#070b14] ${
+              activeStatus === "Ongoing"
+                ? "border-sky-400/70 shadow-[0_0_30px_-8px_rgba(56,189,248,0.35)]"
+                : "border-white/10 hover:border-sky-400/45 shadow-xl"
+            }`}
+          >
+            <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-90" />
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-sky-500/15 blur-2xl pointer-events-none group-hover:bg-sky-500/25 transition" />
+
+            <div className="relative z-10 flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-sky-400">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-400" />
+                  </span>
+                  <span>02 // ACTIVE SITES</span>
+                </span>
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-sky-200 via-sky-400 to-blue-500">
+                    <AnimatedCounter target={ongoingCount} />
+                  </span>
+                  <span className="text-[11px] font-mono font-semibold text-sky-400/80">
+                    IN PROGRESS
+                  </span>
+                </div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-white mt-1">
+                  Ongoing
+                </div>
+              </div>
+
+              <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                <Activity className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-4 pt-3 border-t border-white/10 space-y-1.5">
+              <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-300 transition-all duration-700"
+                  style={{ width: `${Math.max(ongoingCount > 0 ? 14 : 0, ongoingPct)}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>Live Ground Execution</span>
+                <span className="text-sky-300 font-bold">
+                  {activeStatus === "Ongoing" ? "Filtered ✓" : `${ongoingPct}% Active`}
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 3: Completed Projects */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveStatus((prev) => (prev === "Completed" ? "All" : "Completed"));
+              setCurrentPage(0);
+            }}
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer bg-gradient-to-br from-[#0c2122] via-[#0b1120] to-[#070b14] ${
+              activeStatus === "Completed"
+                ? "border-emerald-400/70 shadow-[0_0_30px_-8px_rgba(52,211,153,0.35)]"
+                : "border-white/10 hover:border-emerald-400/45 shadow-xl"
+            }`}
+          >
+            <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-90" />
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none group-hover:bg-emerald-500/25 transition" />
+
+            <div className="relative z-10 flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">
+                  <span>03 // DELIVERED</span>
+                </span>
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-emerald-200 via-emerald-400 to-emerald-500">
+                    <AnimatedCounter target={completedCount} />
+                  </span>
+                  <span className="text-[11px] font-mono font-semibold text-emerald-400/80">
+                    HANDED OVER
+                  </span>
+                </div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-white mt-1">
+                  Completed
+                </div>
+              </div>
+
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-4 pt-3 border-t border-white/10 space-y-1.5">
+              <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-700"
+                  style={{ width: `${completionPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>100% On-Time Handover</span>
+                <span className="text-emerald-300 font-bold">
+                  {activeStatus === "Completed" ? "Filtered ✓" : `${completionPct}% Delivered`}
+                </span>
+              </div>
+            </div>
+          </button>
         </div>
 
         {/* Projects Sideways Carousel (6 per slide) */}
@@ -331,6 +546,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
               onClick={() => {
                 setActiveCategory("All");
                 setActiveYear("All");
+                setActiveStatus("All");
                 setCurrentPage(0);
               }}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer"

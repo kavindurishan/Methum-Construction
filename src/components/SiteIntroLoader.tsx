@@ -1,21 +1,54 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { usePathname } from "next/navigation";
 
 export const INTRO_TRIGGER_EVENT = "methum:trigger-intro";
 
 export default function SiteIntroLoader() {
-  const [mounted, setMounted] = useState(false);
-  const [isActive, setIsActive] = useState(true);
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+
+  // Render active from SSR byte 0 so the underlying site NEVER flashes before the intro video plays
+  const [isActive, setIsActive] = useState(!isAdminRoute);
   const [isDismissing, setIsDismissing] = useState(false);
-  const isActiveRef = useRef(true);
-  const timersRef = useRef<{ dismiss?: ReturnType<typeof setTimeout>; remove?: ReturnType<typeof setTimeout> }>({});
+  const isActiveRef = useRef(!isAdminRoute);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const timersRef = useRef<{
+    dismiss?: ReturnType<typeof setTimeout>;
+    remove?: ReturnType<typeof setTimeout>;
+    safety?: ReturnType<typeof setTimeout>;
+  }>({});
 
   const clearTimers = useCallback(() => {
     if (timersRef.current.dismiss) clearTimeout(timersRef.current.dismiss);
     if (timersRef.current.remove) clearTimeout(timersRef.current.remove);
+    if (timersRef.current.safety) clearTimeout(timersRef.current.safety);
     timersRef.current = {};
   }, []);
+
+  const scheduleDismiss = useCallback(
+    (playDurationMs = 1900) => {
+      if (timersRef.current.dismiss) clearTimeout(timersRef.current.dismiss);
+      if (timersRef.current.remove) clearTimeout(timersRef.current.remove);
+
+      timersRef.current.dismiss = setTimeout(() => {
+        setIsDismissing(true);
+        if (typeof document !== "undefined") {
+          document.documentElement.style.overflow = "";
+        }
+      }, playDurationMs);
+
+      timersRef.current.remove = setTimeout(() => {
+        isActiveRef.current = false;
+        setIsActive(false);
+        if (typeof document !== "undefined") {
+          document.documentElement.style.overflow = "";
+        }
+      }, playDurationMs + 550);
+    },
+    []
+  );
 
   const playIntro = useCallback(() => {
     clearTimers();
@@ -23,19 +56,46 @@ export default function SiteIntroLoader() {
     setIsActive(true);
     setIsDismissing(false);
 
-    timersRef.current.dismiss = setTimeout(() => {
-      setIsDismissing(true);
-    }, 1500);
+    if (typeof document !== "undefined") {
+      document.documentElement.style.overflow = "hidden";
+    }
 
-    timersRef.current.remove = setTimeout(() => {
+    const vid = videoRef.current;
+    if (vid) {
+      vid.currentTime = 0;
+      const p = vid.play();
+      if (p !== undefined) {
+        p.catch(() => {
+          // Autoplay blocked or delayed — fallback timer below handles reveal smoothly
+        });
+      }
+    }
+
+    // Start standard intro duration; also enforce a hard safety cap so site never hangs
+    scheduleDismiss(2000);
+    timersRef.current.safety = setTimeout(() => {
+      setIsDismissing(true);
+      if (typeof document !== "undefined") {
+        document.documentElement.style.overflow = "";
+      }
+      setTimeout(() => {
+        isActiveRef.current = false;
+        setIsActive(false);
+      }, 500);
+    }, 3400);
+  }, [clearTimers, scheduleDismiss]);
+
+  useEffect(() => {
+    if (isAdminRoute) {
+      clearTimers();
       isActiveRef.current = false;
       setIsActive(false);
-    }, 2100);
-  }, [clearTimers]);
+      if (typeof document !== "undefined") {
+        document.documentElement.style.overflow = "";
+      }
+      return;
+    }
 
-  // Initial Page Load, Browser Refresh (F5), and Launch Unlock Trigger
-  useEffect(() => {
-    setMounted(true);
     playIntro();
 
     const handleTrigger = () => {
@@ -48,18 +108,24 @@ export default function SiteIntroLoader() {
     return () => {
       window.removeEventListener(INTRO_TRIGGER_EVENT, handleTrigger);
       clearTimers();
+      if (typeof document !== "undefined") {
+        document.documentElement.style.overflow = "";
+      }
     };
-  }, [playIntro, clearTimers]);
+  }, [isAdminRoute, playIntro, clearTimers]);
 
-  if (!mounted || !isActive) return null;
+  if (isAdminRoute || !isActive) return null;
 
   const handleSkip = () => {
     clearTimers();
     setIsDismissing(true);
+    if (typeof document !== "undefined") {
+      document.documentElement.style.overflow = "";
+    }
     timersRef.current.remove = setTimeout(() => {
       isActiveRef.current = false;
       setIsActive(false);
-    }, 300);
+    }, 350);
   };
 
   return (
@@ -71,20 +137,28 @@ export default function SiteIntroLoader() {
           : "opacity-100 blur-none scale-100 pointer-events-auto"
       }`}
     >
-      {/* Background Cinematic Video Asset (Dark Vignette Overlay) */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      {/* Background Cinematic Intro Video */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#070b14]">
         <video
+          ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
+          preload="auto"
           poster="/hero-banner.jpg"
-          className="w-full h-full object-cover filter brightness-[0.3] contrast-125 scale-105 transition duration-700"
+          onPlaying={() => {
+            // Once video frames actively start rendering, ensure full 1.8s playback before opening site
+            if (!isDismissing) {
+              scheduleDismiss(1800);
+            }
+          }}
+          className="w-full h-full object-cover filter brightness-[0.45] contrast-115 scale-105 transition duration-700"
         >
           <source src="/hero-video.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-[#070b14]/65 backdrop-blur-[1px]" />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/75 to-[#070b14]" />
+        <div className="absolute inset-0 bg-[#070b14]/55 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/70 to-[#070b14]" />
       </div>
 
       {/* Background Ambient Amber Glow */}
@@ -113,8 +187,8 @@ export default function SiteIntroLoader() {
           alt="Methum Construction"
           className="h-28 sm:h-36 md:h-40 w-auto object-contain filter drop-shadow-[0_0_35px_rgba(245,158,11,0.45)] transition duration-300"
         />
-        <div className="w-40 h-[2px] bg-white/15 rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 animate-[reelProgress_1.5s_ease-out_forwards]" />
+        <div className="w-44 h-[2px] bg-white/15 rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 animate-[reelProgress_1.9s_ease-out_forwards]" />
         </div>
       </div>
     </div>

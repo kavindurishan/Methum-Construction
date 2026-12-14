@@ -71,7 +71,9 @@ export default function ComingSoonScreen({
     const verifyAndUnlock = async (attempt = 0) => {
       if (cancelled) return;
       try {
-        const res = await fetch("/api/launch-status", { cache: "no-store" });
+        const res = await fetch(`/api/launch-status?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (res.ok) {
           const json = await res.json();
           if (!cancelled && json.locked === false) {
@@ -175,7 +177,7 @@ export default function ComingSoonScreen({
           {/* Brand Logo */}
           <div className="flex flex-col items-center space-y-3">
             <img
-              src="/logo-white.png"
+              src="/logo-footer.png"
               alt={data.company.name}
               className="h-16 sm:h-20 md:h-24 w-auto object-contain drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]"
             />

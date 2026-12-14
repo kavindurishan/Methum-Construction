@@ -3,38 +3,26 @@
 import React from "react";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
-import { useLanguage } from "@/components/LanguageContext";
 import { Award, Clock, Wrench, CheckCircle2, Star } from "lucide-react";
 
 export default function LeadershipAbout({ data = siteConfig as SiteData }: { data?: SiteData }) {
-  const { lang } = useLanguage();
-
   const pillars = [
     {
       index: "01",
-      title: lang === "si" ? "ප්‍රමිතිගත නිමාව" : "Workmanship",
-      desc:
-        lang === "si"
-          ? "RDA සහ CIDA සිවිල් ප්‍රමිතීන්ට අනුකූලව ඉහළ ගුණාත්මකභාවයෙන් යුතු ඉදිකිරීම්."
-          : "Strict adherence to RDA & CIDA civil engineering specifications.",
+      title: "Workmanship",
+      desc: "Strict adherence to CIDA & PRDA civil engineering specifications.",
       Icon: Award,
     },
     {
       index: "02",
-      title: lang === "si" ? "විශ්වාසනීයත්වය" : "Reliability",
-      desc:
-        lang === "si"
-          ? "නියමිත කාලසීමාවට 100% ව්‍යාපෘති නිම කර භාරදීමේ තහවුරු කළ වාර්තාව."
-          : "Proven track record of 100% on-time project handover.",
+      title: "Reliability",
+      desc: "Proven track record of 100% on-time project handover.",
       Icon: Clock,
     },
     {
       index: "03",
-      title: lang === "si" ? "නවීන යන්ත්‍ර සූත්‍ර" : "In-House Fleet",
-      desc:
-        lang === "si"
-          ? "ඕනෑම අවස්ථාවක යෙදවීමට සූදානම් අපගේම බර යන්ත්‍රෝපකරණ ඇණිය."
-          : "Company-owned heavy plant fleet ready for immediate mobilization.",
+      title: "In-House Fleet",
+      desc: "Company-owned heavy plant fleet ready for immediate mobilization.",
       Icon: Wrench,
     },
   ];
@@ -52,13 +40,11 @@ export default function LeadershipAbout({ data = siteConfig as SiteData }: { dat
         <div className="lg:col-span-6 space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-mono font-bold uppercase tracking-widest">
             <span>01 //</span>
-            <span>{lang === "si" ? "අපගේ අත්දැකීම් සහ දැක්ම" : "Our Experience & Vision"}</span>
+            <span>Our Experience &amp; Vision</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-            {lang === "si"
-              ? "දශකයකට වැඩි සිවිල් ඉදිකිරීම් හා යටිතල පහසුකම් පළපුරුද්ද"
-              : "Over a Decade of Solid Civil & Infrastructure Experience"}
+            Over a Decade of Solid Civil &amp; Infrastructure Experience
           </h2>
 
           <p className="text-slate-300 text-sm sm:text-[15px] leading-relaxed">
@@ -101,7 +87,7 @@ export default function LeadershipAbout({ data = siteConfig as SiteData }: { dat
 
             <div className="space-y-5 relative z-10">
               <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400">
-                {lang === "si" ? "නිර්මාතෘගේ පණිවිඩය" : "Message from the Founder"}
+                Message from the Founder
               </div>
 
               <blockquote className="text-slate-200 text-sm md:text-base leading-relaxed italic">

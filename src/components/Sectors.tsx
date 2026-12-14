@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
-import { useLanguage } from "@/components/LanguageContext";
 import {
   ArrowRight,
   Building2,
@@ -16,8 +15,6 @@ import {
 } from "lucide-react";
 
 export default function Sectors({ data = siteConfig as SiteData }: { data?: SiteData }) {
-  const { lang } = useLanguage();
-
   const iconForDivision = (id: string) => {
     if (id === "roads") return Route;
     if (id === "buildings") return Building2;
@@ -32,28 +29,19 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
   const clientDomains = [
     {
       index: "CLIENT // 01",
-      title:
-        lang === "si"
-          ? "රාජ්‍ය හා පරිපාලන ගොඩනැගිලි"
-          : "Government & Administrative Buildings",
+      title: "Government & Administrative Buildings",
       desc: "District Secretariats, Divisional Secretariats, and Pradeshiya Sabha capital infrastructure projects.",
       Icon: Landmark,
     },
     {
       index: "CLIENT // 02",
-      title:
-        lang === "si"
-          ? "මාර්ග සහ යටිතල පහසුකම් සංවර්ධනය"
-          : "Road & Infrastructure Development",
+      title: "Road & Infrastructure Development",
       desc: "PRDA and Private Road Metalling, Bitumen Paving, Concrete Surfaces, and Flood Drainage.",
       Icon: Route,
     },
     {
       index: "CLIENT // 03",
-      title:
-        lang === "si"
-          ? "නීතිය හා මහජන පහසුකම් ගොඩනැගිලි"
-          : "Law Enforcement & Public Facilities",
+      title: "Law Enforcement & Public Facilities",
       desc: "Police Stations, Sacred City Pilgrims Rests, and Official Staff Quarters Refurbishment.",
       Icon: Shield,
     },
@@ -69,7 +57,7 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
         <div className="absolute inset-0 bg-gradient-to-b from-[#070b14] via-transparent to-[#070b14]" />
         <div className="absolute inset-0 bg-radial from-transparent via-[#070b14]/75 to-[#070b14]" />
         <div className="absolute top-4 right-8 text-[10px] font-mono text-amber-500/35 tracking-wider select-none hidden md:block">
-          CAD SPEC: RDA/CIDA-C7 • GRID REF 081.2294° E
+          CAD SPEC: CIDA-C7 • GRID REF 081.2294° E
         </div>
       </div>
 
@@ -78,10 +66,10 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
             <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400">
-              02 // {lang === "si" ? "ඉංජිනේරු හැකියාවන්" : "Engineering Capabilities"}
+              02 // Engineering Capabilities
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-white mt-1.5 tracking-tight">
-              {lang === "si" ? "ප්‍රධාන මෙහෙයුම් අංශ" : "Core Operational Sectors"}
+              Core Operational Sectors
             </h2>
             <p className="text-slate-400 text-sm mt-2 max-w-2xl leading-relaxed">
               From regional road metalling and tarring contracts to institutional building infrastructure and heavy plant machinery hire, Methum Construction delivers end-to-end execution.
@@ -154,7 +142,7 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
                       <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition" />
                     </Link>
                     <span className="text-[10px] font-mono text-slate-500 uppercase">
-                      RDA / CIDA Spec
+                      CIDA / PRDA Spec
                     </span>
                   </div>
                 </div>
@@ -219,10 +207,10 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/#estimator"
+                  href="/#contact"
                   className="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-bold text-center transition block"
                 >
-                  Calculate Hire Estimate →
+                  Inquire for Fleet Mobilization →
                 </Link>
               </div>
             </div>
@@ -237,7 +225,7 @@ export default function Sectors({ data = siteConfig as SiteData }: { data?: Site
                 Clientele &amp; Domain Focus
               </span>
               <h3 className="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
-                {lang === "si" ? "අප සේවය සපයන අංශ" : "Who We Work With / Sectors We Serve"}
+                Who We Work With / Sectors We Serve
               </h3>
             </div>
             <p className="text-xs text-slate-400 max-w-md">

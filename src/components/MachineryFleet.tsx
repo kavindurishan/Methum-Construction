@@ -6,7 +6,6 @@ import { siteConfig } from "@/data/siteData";
 import type { MachineryItem } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { useLanguage } from "@/components/LanguageContext";
 import {
   MapPin,
   Phone,
@@ -20,7 +19,6 @@ import {
 } from "lucide-react";
 
 export default function MachineryFleet({ data = siteConfig as SiteData }: { data?: SiteData }) {
-  const { lang } = useLanguage();
   const [filterType, setFilterType] = useState<"all" | "rent" | "sale">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [selectedMachine, setSelectedMachine] = useState<MachineryItem | null>(null);
@@ -81,12 +79,10 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
             <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400">
-              05 // {lang === "si" ? "යන්ත්‍රෝපකරණ අංශය" : "Plant & Machinery Division"}
+              05 // Plant &amp; Machinery Division
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-white mt-1.5 tracking-tight">
-              {lang === "si"
-                ? "බර යන්ත්‍රෝපකරණ ඇණිය (කුලියට සහ විකිණීමට)"
-                : "Certified Equipment Fleet (Rent & Sale)"}
+              Certified Equipment Fleet (Rent &amp; Sale)
             </h2>
             <p className="text-slate-400 text-sm mt-2 max-w-2xl">
               Browse our commercial inventory ready for immediate mobilization across the Uva province and nationwide. Click any machine for full technical specs &amp; booking options.
@@ -158,6 +154,10 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
           {filteredFleet.map((machine) => {
             const isSale = machine.type === "sale";
             const isBoth = machine.type === "both";
+            const showOperator = machine.type === "rent" && Boolean(machine.specs.operator);
+            const operatorNotIncluded = /not\s+included|without\s+operator/i.test(
+              machine.specs.operator || ""
+            );
 
             return (
               <div
@@ -238,12 +238,25 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                         {machine.specs.engine}
                       </span>
                     </div>
-                    <div className="flex justify-between py-1.5 gap-2">
-                      <span className="text-slate-500">Operator:</span>
-                      <span className="text-emerald-400 font-semibold text-right">
-                        {machine.specs.operator}
-                      </span>
-                    </div>
+                    {showOperator ? (
+                      <div className="flex justify-between py-1.5 gap-2">
+                        <span className="text-slate-500">Operator:</span>
+                        <span
+                          className={`font-semibold text-right ${
+                            operatorNotIncluded ? "text-amber-400" : "text-emerald-400"
+                          }`}
+                        >
+                          {operatorNotIncluded ? "Operator Not Included" : "Operator Included"}
+                        </span>
+                      </div>
+                    ) : machine.specs.modelYear ? (
+                      <div className="flex justify-between py-1.5 gap-2">
+                        <span className="text-slate-500">Model Year:</span>
+                        <span className="text-slate-200 font-semibold text-right">
+                          {machine.specs.modelYear}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
 
@@ -358,7 +371,13 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
               {/* Body Specs & Booking Options */}
               <div className="p-6 space-y-6">
                 {/* Spec Matrix */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div
+                  className={`grid grid-cols-2 ${
+                    selectedMachine.type === "rent" || selectedMachine.specs.modelYear
+                      ? "sm:grid-cols-4"
+                      : "sm:grid-cols-3"
+                  } gap-3`}
+                >
                   <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
                     <div className="text-[10px] font-mono text-slate-500 uppercase">Capacity</div>
                     <div className="text-xs font-bold text-white mt-1">
@@ -371,18 +390,41 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                       {selectedMachine.specs.engine}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
-                    <div className="text-[10px] font-mono text-slate-500 uppercase">Operator</div>
-                    <div className="text-xs font-bold text-emerald-400 mt-1">
-                      {selectedMachine.specs.operator}
+                  {selectedMachine.type === "rent" ? (
+                    <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                      <div className="text-[10px] font-mono text-slate-500 uppercase">Operator</div>
+                      <div
+                        className={`text-xs font-bold mt-1 ${
+                          /not\s+included|without\s+operator/i.test(
+                            selectedMachine.specs.operator || ""
+                          )
+                            ? "text-amber-400"
+                            : "text-emerald-400"
+                        }`}
+                      >
+                        {/not\s+included|without\s+operator/i.test(
+                          selectedMachine.specs.operator || ""
+                        )
+                          ? "Operator Not Included"
+                          : "Operator Included"}
+                      </div>
                     </div>
-                  </div>
+                  ) : selectedMachine.specs.modelYear ? (
+                    <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                      <div className="text-[10px] font-mono text-slate-500 uppercase">
+                        Model Year
+                      </div>
+                      <div className="text-xs font-bold text-white mt-1">
+                        {selectedMachine.specs.modelYear}
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
                     <div className="text-[10px] font-mono text-slate-500 uppercase">
-                      {selectedMachine.specs.hoursUsed ? "Hours / Year" : "Rate Terms"}
+                      Rate Terms
                     </div>
                     <div className="text-xs font-bold text-amber-400 mt-1">
-                      {selectedMachine.specs.hoursUsed || selectedMachine.rateOrPrice}
+                      {selectedMachine.rateOrPrice}
                     </div>
                   </div>
                 </div>
@@ -439,10 +481,16 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-                      <span className="inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        Certified Operator Included
-                      </span>
+                      {selectedMachine.type === "rent" && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                          {/not\s+included|without\s+operator/i.test(
+                            selectedMachine.specs.operator || ""
+                          )
+                            ? "Operator Not Included"
+                            : "Operator Included"}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1.5">
                         <Gauge className="w-3.5 h-3.5 text-amber-400" />
                         Low-Bed Transport Arranged from Badalkumbura

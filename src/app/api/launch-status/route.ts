@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
-import { getCmsData, getCmsVersion } from "@/lib/cmsStore";
+import {
+  getCmsData,
+  getCmsVersion,
+  getStorageMode,
+  isVercelWithoutCloudDb,
+  NO_STORE_HEADERS,
+} from "@/lib/cmsStore";
 import { isComingSoonActive } from "@/lib/launchMode";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 export async function GET() {
   const data = await getCmsData();
@@ -12,7 +20,13 @@ export async function GET() {
   );
   const version = getCmsVersion(data);
   return NextResponse.json(
-    { locked, version },
-    { headers: { "Cache-Control": "no-store" } }
+    {
+      locked,
+      version,
+      storageMode: getStorageMode(),
+      missingCloudDb: isVercelWithoutCloudDb(),
+      serverTime: Date.now(),
+    },
+    { headers: NO_STORE_HEADERS }
   );
 }

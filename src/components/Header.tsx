@@ -5,22 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
-import { useLanguage } from "@/components/LanguageContext";
 import {
   Home,
   Info,
   Briefcase,
   FolderKanban,
   Truck,
-  Calculator,
   Phone,
   ArrowUpRight,
-  Globe,
 } from "lucide-react";
 
 export default function Header({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const pathname = usePathname();
-  const { lang, toggleLang } = useLanguage();
   const [activeTab, setActiveTab] = useState("Home");
   const [isScrolled, setIsScrolled] = useState(false);
   const isClickingRef = useRef(false);
@@ -31,6 +27,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
       document.documentElement.classList.add("dark");
       try {
         localStorage.removeItem("methum-theme");
+        localStorage.removeItem("methum_lang_pref");
       } catch {}
     }
   }, []);
@@ -38,7 +35,6 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
   const navItems = [
     {
       name: "Home",
-      siName: "මුල් පිටුව",
       shortName: "Home",
       href: "/",
       id: "",
@@ -46,7 +42,6 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
     },
     {
       name: "About",
-      siName: "අප ගැන",
       shortName: "About",
       href: "/#about",
       id: "about",
@@ -54,7 +49,6 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
     },
     {
       name: "Services",
-      siName: "සේවා",
       shortName: "Services",
       href: "/#sectors",
       id: "sectors",
@@ -62,7 +56,6 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
     },
     {
       name: "Projects",
-      siName: "ව්‍යාපෘති",
       shortName: "Projects",
       href: "/#projects",
       id: "projects",
@@ -70,23 +63,13 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
     },
     {
       name: "Machinery",
-      siName: "යන්ත්‍ර",
       shortName: "Fleet",
       href: "/#machinery",
       id: "machinery",
       Icon: Truck,
     },
     {
-      name: "Estimator",
-      siName: "ඇස්තමේන්තු",
-      shortName: "Estimate",
-      href: "/#estimator",
-      id: "estimator",
-      Icon: Calculator,
-    },
-    {
       name: "Contact",
-      siName: "සම්බන්ධ",
       shortName: "Contact",
       href: "/#contact",
       id: "contact",
@@ -120,7 +103,6 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
       { id: "sectors", name: "Services" },
       { id: "projects", name: "Projects" },
       { id: "machinery", name: "Machinery" },
-      { id: "estimator", name: "Estimator" },
       { id: "contact", name: "Contact" },
     ];
 
@@ -184,7 +166,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
   return (
     <>
       <header className="fixed top-2.5 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center transition-all duration-300 pointer-events-none">
-        {/* Crisp White Floating Island Capsule (Matches Original Blue Logo) */}
+        {/* Crisp White Floating Island Capsule */}
         <div
           className={`pointer-events-auto w-full transition-all duration-300 rounded-2xl sm:rounded-full border px-4 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-4 relative ${
             isScrolled
@@ -209,7 +191,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
           <div className="hidden lg:block h-7 w-[1px] bg-slate-200 shrink-0" />
 
           {/* Desktop Center Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1.5">
             {navItems.map((item) => {
               const isActive = activeTab === item.name;
 
@@ -218,42 +200,26 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
                   key={item.name}
                   href={item.href}
                   onClick={() => handleNavClick(item.name)}
-                  className={`text-[13px] xl:text-[14px] whitespace-nowrap transition-all duration-200 px-3 py-1.5 rounded-full ${
+                  className={`text-[13px] xl:text-[14px] whitespace-nowrap transition-all duration-200 px-3.5 py-1.5 rounded-full ${
                     isActive
                       ? "font-bold text-slate-950 bg-gradient-to-r from-amber-500 to-amber-400 shadow-md shadow-amber-500/25"
                       : "font-semibold text-slate-600 hover:text-slate-950 hover:bg-slate-100/90"
                   }`}
                 >
-                  {lang === "si" ? item.siName : item.name}
+                  {item.name}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Controls: Language Toggle & Quote CTA */}
+          {/* Right Controls: Direct Quote CTA */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label="Toggle language between English and Sinhala"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-mono font-semibold text-slate-700 transition cursor-pointer"
-            >
-              <Globe className="w-3.5 h-3.5 text-amber-600" />
-              <span className={lang === "en" ? "text-slate-950 font-bold" : "text-slate-400"}>
-                EN
-              </span>
-              <span className="text-slate-300">/</span>
-              <span className={lang === "si" ? "text-slate-950 font-bold" : "text-slate-400"}>
-                සිං
-              </span>
-            </button>
-
             <Link
-              href="/#estimator"
-              onClick={() => handleNavClick("Estimator")}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs tracking-wide transition shadow-md"
+              href="/#contact"
+              onClick={() => handleNavClick("Contact")}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs tracking-wide transition shadow-md"
             >
-              <span>{lang === "si" ? "මිල ඇස්තමේන්තුව" : "Quick Quote"}</span>
+              <span>Request Quote</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-amber-400" />
             </Link>
           </div>
@@ -265,7 +231,7 @@ export default function Header({ data = siteConfig as SiteData }: { data?: SiteD
         aria-label="Mobile navigation"
         className="lg:hidden fixed bottom-3 inset-x-3 z-50 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl px-1.5 py-1.5 shadow-2xl shadow-slate-950/20"
       >
-        <div className="grid grid-cols-6 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {navItems
             .filter((item) => item.name !== "About")
             .map((item) => {

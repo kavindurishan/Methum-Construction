@@ -3,7 +3,6 @@ import "./globals.css";
 import { siteConfig } from "@/data/siteData";
 import SiteIntroLoader from "@/components/SiteIntroLoader";
 import LaunchRevealOverlay from "@/components/LaunchRevealOverlay";
-import { LanguageProvider } from "@/components/LanguageContext";
 import { getSiteUrl } from "@/lib/siteUrl";
 
 const siteUrl = getSiteUrl();
@@ -35,14 +34,14 @@ const jsonLd = {
       telephone: siteConfig.contacts.hotlines[0],
       contactType: "customer service",
       areaServed: "LK",
-      availableLanguage: ["en", "si"],
+      availableLanguage: ["en"],
     },
     {
       "@type": "ContactPoint",
       telephone: siteConfig.contacts.whatsapp,
       contactType: "sales",
       areaServed: "LK",
-      availableLanguage: ["en", "si"],
+      availableLanguage: ["en"],
     },
   ],
 };
@@ -56,7 +55,6 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
   },
-
   keywords: [
     "Methum Construction",
     "Construction Company Sri Lanka",
@@ -112,6 +110,8 @@ export default function RootLayout({
     <html lang="en" className="dark scroll-smooth">
       <head>
         <link rel="icon" href="/logo-intro.png" />
+        <link rel="preload" as="image" href="/logo-intro.png" />
+        <link rel="preload" as="image" href="/hero-banner.jpg" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -119,11 +119,9 @@ export default function RootLayout({
       </head>
       <body className="bg-[#070b14] text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950 relative">
         <div className="bg-concrete-grain fixed inset-0 pointer-events-none z-[1]" aria-hidden="true" />
-        <LanguageProvider>
-          <LaunchRevealOverlay />
-          <SiteIntroLoader />
-          {children}
-        </LanguageProvider>
+        <LaunchRevealOverlay />
+        <SiteIntroLoader />
+        {children}
       </body>
     </html>
   );

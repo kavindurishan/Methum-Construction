@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import ContactForm from "./ContactForm";
 import { siteConfig } from "@/data/siteData";
 import { getCmsData, getCmsVersion } from "@/lib/cmsStore";
+import { cookies } from "next/headers";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { isComingSoonActive } from "@/lib/launchMode";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
@@ -14,6 +15,8 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 export const metadata: Metadata = {
   title: `Contact Us | ${siteConfig.company.name} - Tender Desk & Heavy Fleet`,
@@ -35,10 +38,17 @@ export default async function ContactPage({
   }
 
   const canBypass =
-    searchParams?.preview === "1" || isAdminAuthenticated();
+    searchParams?.preview === "1" ||
+    (isAdminAuthenticated() &&
+      cookies().get("methum_admin_preview")?.value === "1");
 
   if (comingSoonLocked && !canBypass) {
-    return <ComingSoonScreen data={data} />;
+    return (
+      <>
+        <LaunchStatusWatcher locked={true} initialVersion={cmsVersion} />
+        <ComingSoonScreen data={data} />
+      </>
+    );
   }
 
   return (

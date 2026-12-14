@@ -3,7 +3,6 @@
 import React from "react";
 import { siteConfig } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
-import { useLanguage } from "@/components/LanguageContext";
 import {
   FileCheck2,
   HardHat,
@@ -13,15 +12,13 @@ import {
 } from "lucide-react";
 
 export default function QualityHSE({ data = siteConfig as SiteData }: { data?: SiteData }) {
-  const { lang } = useLanguage();
-
   const pillars = [
     {
       code: "QA // 01",
       badge: "ISO 9001:2015",
       title: "Quality Assurance & Material Integrity",
       Icon: ShieldCheck,
-      desc: "Every cubic meter of asphalt, reinforced concrete, and aggregate subbase is laboratory tested. We maintain certified slump tests, cube compressive strength evaluations (25–40 MPa), and bitumen core density checks exceeding RDA standards.",
+      desc: "Every cubic meter of asphalt, reinforced concrete, and aggregate subbase is laboratory tested. We maintain certified slump tests, cube compressive strength evaluations (25–40 MPa), and bitumen core density checks exceeding CIDA & national engineering standards.",
     },
     {
       code: "HSE // 02",
@@ -47,7 +44,7 @@ export default function QualityHSE({ data = siteConfig as SiteData }: { data?: S
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400">
-            06 // {lang === "si" ? "ප්‍රමිති සහ ආරක්ෂාව" : "Governance & Compliance"}
+            06 // Governance &amp; Compliance
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-white mt-1.5 tracking-tight">
             Quality, Health, Safety &amp; Environment (HSE)

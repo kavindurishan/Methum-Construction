@@ -4,17 +4,20 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { INTRO_TRIGGER_EVENT } from "@/components/SiteIntroLoader";
 
+export const CMS_SYNC_STORAGE_KEY = "methum_cms_sync_ts";
+
 /**
- * Watches both launch lock state and CMS content version.
- * - Reloads if the admin toggles "Launching Soon" lock on/off.
+ * Real-time watcher for launch lock state and CMS content version.
+ * - Immediately reloads/transitions when admin toggles "Launching Soon" lock on/off.
  * - Calls router.refresh() automatically when any CMS data (projects,
  *   machinery, contacts, FAQs, etc.) is updated from the Admin panel.
- * - Listens to BroadcastChannel for instant same-browser tab updates.
+ * - Uses BroadcastChannel + localStorage storage events for <50ms instant same-browser updates,
+ *   and fast cache-busted polling (every 2s) for cross-device / custom .com domain visitors.
  */
 export default function LaunchStatusWatcher({
   locked,
   initialVersion = "",
-  intervalMs = 5000,
+  intervalMs = 2000,
 }: {
   locked: boolean;
   initialVersion?: string;
@@ -22,6 +25,13 @@ export default function LaunchStatusWatcher({
 }) {
   const router = useRouter();
   const versionRef = useRef(initialVersion);
+  const lockedRef = useRef(locked);
+  const transitioningRef = useRef(false);
+
+  useEffect(() => {
+    lockedRef.current = locked;
+    transitioningRef.current = false;
+  }, [locked]);
 
   useEffect(() => {
     if (initialVersion) {
@@ -33,20 +43,37 @@ export default function LaunchStatusWatcher({
     let stopped = false;
 
     const check = async () => {
-      if (document.hidden) return;
+      if (stopped || transitioningRef.current) return;
       try {
-        const res = await fetch("/api/launch-status", { cache: "no-store" });
+        const res = await fetch(`/api/launch-status?t=${Date.now()}`, {
+          cache: "no-store",
+          headers: {
+            Pragma: "no-cache",
+            "Cache-Control": "no-cache",
+          },
+        });
         if (!res.ok) return;
         const json = await res.json();
-        if (stopped) return;
+        if (stopped || transitioningRef.current) return;
 
-        if (typeof json.locked === "boolean" && json.locked !== locked) {
-          if (locked && !json.locked) {
-            if (!window.__methumLaunchRevealActive) {
-              window.dispatchEvent(new CustomEvent(INTRO_TRIGGER_EVENT));
+        if (
+          typeof json.locked === "boolean" &&
+          json.locked !== lockedRef.current
+        ) {
+          transitioningRef.current = true;
+          if (lockedRef.current && !json.locked) {
+            // Unlocking from Coming Soon -> Live Website
+            if (window.__methumLaunchRevealActive) {
+              router.refresh();
+              setTimeout(() => {
+                transitioningRef.current = false;
+              }, 2500);
+            } else {
+              // Full reload guarantees fresh SSR HTML and plays the Intro Video cleanly before opening the site
+              window.location.reload();
             }
-            router.refresh();
           } else {
+            // Locking from Live Website -> Coming Soon Screen
             window.location.reload();
           }
           return;
@@ -60,11 +87,20 @@ export default function LaunchStatusWatcher({
         ) {
           versionRef.current = json.version;
           router.refresh();
+        } else if (
+          typeof json.version === "string" &&
+          json.version &&
+          !versionRef.current
+        ) {
+          versionRef.current = json.version;
         }
       } catch {
-        /* ignore network errors */
+        /* ignore transient network errors */
       }
     };
+
+    // Immediate check on mount to catch any edge/browser discrepancy right away
+    check();
 
     let channel: BroadcastChannel | null = null;
     if (typeof BroadcastChannel !== "undefined") {
@@ -73,7 +109,6 @@ export default function LaunchStatusWatcher({
         channel.onmessage = (event) => {
           if (event?.data?.type === "cms-updated") {
             check();
-            router.refresh();
           }
         };
       } catch {
@@ -81,18 +116,33 @@ export default function LaunchStatusWatcher({
       }
     }
 
-    const timer = setInterval(check, intervalMs);
-    document.addEventListener("visibilitychange", check);
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === CMS_SYNC_STORAGE_KEY) {
+        check();
+      }
+    };
+
+    const handleVisibility = () => {
+      if (!document.hidden) check();
+    };
+
+    const timer = setInterval(() => {
+      if (!document.hidden) check();
+    }, intervalMs);
+
+    document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("focus", check);
+    window.addEventListener("storage", handleStorage);
 
     return () => {
       stopped = true;
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("focus", check);
+      window.removeEventListener("storage", handleStorage);
       channel?.close();
     };
-  }, [locked, intervalMs, router]);
+  }, [intervalMs, router]);
 
   return null;
 }

@@ -218,13 +218,13 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                   className="inline-flex flex-col items-start group select-none relative cursor-pointer"
                 >
                   {/* Ambient Golden Glow Aura */}
-                  <div className="absolute -inset-2 bg-amber-500/15 blur-xl opacity-50 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none -z-10" />
+                  <div className="absolute -inset-3 bg-amber-500/20 blur-2xl opacity-65 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none -z-10" />
 
-                  {/* Frameless Original Brand Logo */}
+                  {/* High-Contrast Frameless Brand Logo (Crisp White + Sky Blue + Amber on Dark Footer) */}
                   <img
-                    src="/logo.png"
+                    src="/logo-footer.png"
                     alt="Methum Construction"
-                    className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] filter drop-shadow-sm"
+                    className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] filter drop-shadow-[0_2px_16px_rgba(245,158,11,0.22)]"
                   />
 
                   {/* Futuristic Laser Hairline with Sweep Animation */}

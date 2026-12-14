@@ -64,7 +64,7 @@ export const siteConfig = {
     certifications: [
       "CIDA (ICTAD) Registered Contractor - Grade C7 (Reg No: C23850)",
       "Officially Registered Business Enterprise (BR No: BK/BR/NO/2475)",
-      "Conforming to RDA & National Engineering Standards",
+      "Conforming to CIDA & National Engineering Standards",
     ],
   },
   contacts: {
@@ -102,7 +102,7 @@ export const siteConfig = {
       title: "Highways & Road Infrastructure",
       icon: "🛣️",
       description:
-        "Specializing in roadway metalling, aggregate subbase grading, second-coat bitumen tarring, rigid concrete pavements, retaining walls, and roadside stormwater drainage conforming to RDA standards.",
+        "Specializing in roadway metalling, aggregate subbase grading, second-coat bitumen tarring, rigid concrete pavements, retaining walls, and roadside stormwater drainage conforming to CIDA & PRDA engineering standards.",
       capabilities: [
         "Aggregate Road Metalling & Base Reconstruction",
         "Second-Coat Bitumen Tarring & Chip Sealing",
@@ -146,7 +146,7 @@ export const siteConfig = {
       specs: {
         weightOrCap: "21,500 kg (21.5 Ton)",
         engine: "Cat C6.4 ACERT (140 HP)",
-        operator: "Experienced Operator Included",
+        operator: "Operator Included",
       },
       rateOrPrice: "Hourly / Daily / Monthly Rate",
       availability: "Available",
@@ -162,7 +162,7 @@ export const siteConfig = {
       specs: {
         weightOrCap: "20,000 kg (20 Ton)",
         engine: "Komatsu SAA6D107E-1 (148 HP)",
-        operator: "Experienced Operator Included",
+        operator: "Operator Included",
       },
       rateOrPrice: "Contract Basis",
       availability: "Available",
@@ -178,7 +178,7 @@ export const siteConfig = {
       specs: {
         weightOrCap: "10,500 kg (10.5 Ton)",
         engine: "Isuzu 4BG1T Turbo",
-        operator: "Experienced Operator Included",
+        operator: "Operator Included",
       },
       rateOrPrice: "Daily / Monthly Contract",
       availability: "Available",
@@ -195,8 +195,7 @@ export const siteConfig = {
         weightOrCap: "7,460 kg Operating Weight",
         engine: "JCB 448 Diesel Engine (92 HP)",
         modelYear: "2021",
-        hoursUsed: "3,200 hrs (Verified)",
-        operator: "Available with/without Operator",
+        operator: "",
       },
       rateOrPrice: "Rent: Daily | Sale: Call for Offer",
       availability: "Available",
@@ -212,7 +211,7 @@ export const siteConfig = {
       specs: {
         weightOrCap: "18 Cubic Meters (CBM) Box",
         engine: "Isuzu 6WF1 Turbocharged Diesel",
-        operator: "Experienced Heavy Driver Included",
+        operator: "Operator Included",
       },
       rateOrPrice: "Per Trip / Daily / Monthly",
       availability: "Available",
@@ -228,7 +227,7 @@ export const siteConfig = {
       specs: {
         weightOrCap: "17,500 kg Operating Weight",
         engine: "Cat C7 ACERT (190 HP)",
-        operator: "Certified Precision Grader Operator",
+        operator: "Operator Included",
       },
       rateOrPrice: "Project Basis Contract",
       availability: "Reserved",
@@ -245,8 +244,7 @@ export const siteConfig = {
         weightOrCap: "11,200 kg (11.2 Ton)",
         engine: "Deutz Turbo Diesel",
         modelYear: "2020",
-        hoursUsed: "2,850 hrs",
-        operator: "Certified Inspection Passed",
+        operator: "",
       },
       rateOrPrice: "Price on Inspection",
       availability: "Available",
@@ -262,7 +260,7 @@ export const siteConfig = {
       specs: {
         weightOrCap: "37 Meter Reach / 140 m³/h output",
         engine: "Heavy Duty Chassis",
-        operator: "Pump Operator Crew Included",
+        operator: "Operator Included",
       },
       rateOrPrice: "Pour Volume / Daily Basis",
       availability: "Available",
@@ -302,7 +300,7 @@ export const siteConfig = {
       highlights: [
         "Bitumen Emulsion & Chip Sealing",
         "Pavement Regulation & Surface Dressing",
-        "RDA Specification Conformance",
+        "PRDA & CIDA Specification Conformance",
       ],
     },
     {
@@ -505,7 +503,6 @@ export const siteConfig = {
   partners: [
     "District Secretariat, Monaragala",
     "Provincial Road Development Authority (PRDA - Uva)",
-    "Road Development Authority (RDA)",
     "Construction Industry Development Authority (CIDA)",
     "Urban Development Authority (UDA)",
     "Sacred City Development Project",

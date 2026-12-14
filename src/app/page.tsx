@@ -7,11 +7,12 @@ import LandmarkProjects from "@/components/LandmarkProjects";
 import MachineryFleet from "@/components/MachineryFleet";
 import QualityHSE from "@/components/QualityHSE";
 import LeadershipAbout from "@/components/LeadershipAbout";
-import QuickEstimator from "@/components/QuickEstimator";
+import FaqSection from "@/components/FaqSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
 import ComingSoonScreen from "@/components/ComingSoonScreen";
+import LaunchPreviewBar from "@/components/LaunchPreviewBar";
 import LaunchStatusWatcher from "@/components/LaunchStatusWatcher";
 import HomeScrollReset from "@/components/HomeScrollReset";
 import { getCmsData, getCmsVersion } from "@/lib/cmsStore";
@@ -20,6 +21,8 @@ import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { isComingSoonActive } from "@/lib/launchMode";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 export default async function Home({
   searchParams,
@@ -35,10 +38,12 @@ export default async function Home({
     return <ComingSoonScreen data={data} isPreview />;
   }
 
-  // While locked, the full site is shown only to a logged-in admin who clicked "View Site"
+  // While locked, full site is shown only via explicit secret preview link (?preview=1)
+  // or when a logged-in admin explicitly clicked "View Site" (/api/admin/preview)
   const canBypass =
-    isAdminAuthenticated() &&
-    cookies().get("methum_admin_preview")?.value === "1";
+    searchParams?.preview === "1" ||
+    (isAdminAuthenticated() &&
+      cookies().get("methum_admin_preview")?.value === "1");
 
   if (comingSoonLocked && !canBypass) {
     return (
@@ -53,6 +58,7 @@ export default async function Home({
     <div className="flex flex-col min-h-screen">
       <HomeScrollReset />
       <LaunchStatusWatcher locked={comingSoonLocked} initialVersion={cmsVersion} />
+      {comingSoonLocked && <LaunchPreviewBar />}
       <Header data={data} />
       <main className="flex-grow">
         <Hero data={data} />
@@ -75,7 +81,7 @@ export default async function Home({
           <QualityHSE data={data} />
         </ScrollReveal>
         <ScrollReveal>
-          <QuickEstimator data={data} />
+          <FaqSection data={data} />
         </ScrollReveal>
         <ScrollReveal>
           <ContactSection data={data} />

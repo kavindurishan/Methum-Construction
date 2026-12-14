@@ -26,6 +26,7 @@ import {
 import type { SiteData, StorageMode } from "@/lib/cmsStore";
 import type { MachineryItem, ProjectItem } from "@/data/siteData";
 import { isComingSoonActive } from "@/lib/launchMode";
+import { CMS_SYNC_STORAGE_KEY } from "@/components/LaunchStatusWatcher";
 
 type TabId = "projects" | "machinery" | "company" | "extras" | "launch";
 
@@ -66,16 +67,23 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export default function AdminClient() {
-  // Opening the admin panel resets the "view full site" preview cookie,
-  // so the site shows exactly what the public sees until "View Site" is clicked.
+  // Opening or returning to the admin panel resets the "view full site" preview cookie,
+  // so the public domain tab always shows what real visitors see until "View Site" is clicked.
   useEffect(() => {
-    fetch("/api/admin/preview?off=1", { redirect: "manual" }).catch(() => {});
+    const clearPreview = () => {
+      fetch("/api/admin/preview?off=1", { cache: "no-store" }).catch(() => {});
+    };
+    clearPreview();
+    window.addEventListener("focus", clearPreview);
+    return () => window.removeEventListener("focus", clearPreview);
   }, []);
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [kvConfigured, setKvConfigured] = useState(false);
   const [storageMode, setStorageMode] = useState<StorageMode>("local");
+  const [missingCloudDb, setMissingCloudDb] = useState(false);
+  const [envForceComingSoon, setEnvForceComingSoon] = useState(false);
 
   // PIN Login state
   const [pin, setPin] = useState("");
@@ -107,32 +115,35 @@ export default function AdminClient() {
   };
 
   const loadData = async () => {
-    const res = await fetch("/api/admin/data", { cache: "no-store" });
+    const res = await fetch(`/api/admin/data?t=${Date.now()}`, {
+      cache: "no-store",
+    });
+    if (res.status === 401) {
+      await lockAdmin("Session expired. Please enter your Admin PIN again.");
+      return;
+    }
     if (res.ok) {
       const json = await res.json();
       setData(json.data);
       setKvConfigured(Boolean(json.kvConfigured));
       if (json.storageMode) setStorageMode(json.storageMode);
+      setMissingCloudDb(Boolean(json.missingCloudDb));
+      setEnvForceComingSoon(Boolean(json.envForceComingSoon));
+      if (json.version) adminVersionRef.current = json.version;
       setHasUnsaved(false);
-      try {
-        const verRes = await fetch("/api/launch-status", { cache: "no-store" });
-        if (verRes.ok) {
-          const verJson = await verRes.json();
-          if (verJson?.version) adminVersionRef.current = verJson.version;
-        }
-      } catch {
-        // Ignore version check failure
-      }
     }
   };
 
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/admin/auth", { cache: "no-store" });
+        const res = await fetch(`/api/admin/auth?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         const json = await res.json();
         setKvConfigured(Boolean(json.kvConfigured));
         if (json.storageMode) setStorageMode(json.storageMode);
+        setMissingCloudDb(Boolean(json.missingCloudDb));
 
         let hasActiveTabSession = false;
         try {
@@ -214,51 +225,66 @@ export default function AdminClient() {
     });
   };
 
-  const handleSaveAll = async (overrideData?: SiteData) => {
+  const handleSaveAll = async (overrideData?: SiteData): Promise<boolean> => {
     const payload = overrideData || data;
-    if (!payload) return;
+    if (!payload) return false;
     setSaving(true);
     try {
       const res = await fetch("/api/admin/data", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        cache: "no-store",
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        await lockAdmin(
+          json.error || "Session expired. Please enter your Admin PIN again."
+        );
+        return false;
+      }
       if (!res.ok) {
         showToast("error", json.error || "Failed to save changes.");
-        return;
+        return false;
+      }
+      if (json.data) {
+        setData(json.data);
+      } else if (overrideData) {
+        setData(overrideData);
+      }
+      if (json.version) {
+        adminVersionRef.current = json.version;
       }
       setHasUnsaved(false);
-      // Notify any open public tabs in the same browser immediately
+
+      // Notify any open public tabs in the same browser instantaneously (<50ms)
       if (typeof BroadcastChannel !== "undefined") {
         try {
           const ch = new BroadcastChannel("methum_cms_sync");
-          ch.postMessage({ type: "cms-updated" });
+          ch.postMessage({ type: "cms-updated", ts: Date.now() });
           ch.close();
         } catch {
           // Ignore BroadcastChannel errors
         }
       }
       try {
-        const verRes = await fetch("/api/launch-status", { cache: "no-store" });
-        if (verRes.ok) {
-          const verJson = await verRes.json();
-          if (verJson?.version) adminVersionRef.current = verJson.version;
-        }
+        localStorage.setItem(CMS_SYNC_STORAGE_KEY, String(Date.now()));
       } catch {
-        // Ignore version check failure
+        // Ignore localStorage errors
       }
+
       showToast(
         "success",
         json.storage === "mongodb"
-          ? "Saved to MongoDB & published live!"
+          ? "Saved to Cloud DB & updated live on site!"
           : json.storage === "kv"
-          ? "Saved & published live!"
+          ? "Saved to Cloud KV & updated live on site!"
           : "Saved locally & updated live!"
       );
+      return true;
     } catch {
       showToast("error", "Network error while saving.");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -312,7 +338,9 @@ export default function AdminClient() {
     const syncAdmin = async () => {
       if (document.hidden) return;
       try {
-        const res = await fetch("/api/launch-status", { cache: "no-store" });
+        const res = await fetch(`/api/launch-status?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const json = await res.json();
         if (
@@ -471,7 +499,7 @@ export default function AdminClient() {
                 type="button"
                 onClick={() => setActiveTab("launch")}
                 className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition cursor-pointer ${
-                  isComingSoonActive(data.launch)
+                  isComingSoonActive(data.launch, envForceComingSoon)
                     ? "bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25"
                     : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
                 }`}
@@ -479,13 +507,13 @@ export default function AdminClient() {
               >
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    isComingSoonActive(data.launch)
+                    isComingSoonActive(data.launch, envForceComingSoon)
                       ? "bg-amber-400 animate-pulse"
                       : "bg-emerald-400"
                   }`}
                 />
                 <span className="hidden md:inline">
-                  {isComingSoonActive(data.launch)
+                  {isComingSoonActive(data.launch, envForceComingSoon)
                     ? "Coming Soon (Locked)"
                     : "Site Live"}
                 </span>
@@ -529,6 +557,32 @@ export default function AdminClient() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        {missingCloudDb && (
+          <div className="rounded-2xl border border-rose-500/40 bg-rose-950/40 p-4 flex items-start gap-3 text-xs text-rose-200">
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <div className="font-extrabold text-rose-300 text-sm">
+                Cloud Database Not Connected on Production Domain
+              </div>
+              <p className="text-rose-200/90 leading-relaxed">
+                To connect your Admin Panel and live <strong>.com</strong> website in real time on Vercel, add{" "}
+                <code className="px-1.5 py-0.5 rounded bg-black/40 text-amber-300 font-mono">MONGODB_URI</code>{" "}
+                (and optional <code className="px-1.5 py-0.5 rounded bg-black/40 text-amber-300 font-mono">MONGODB_DB</code>) in{" "}
+                <strong>Vercel Dashboard → Project Settings → Environment Variables</strong>, then click <strong>Redeploy</strong>.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {envForceComingSoon && (
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-3.5 flex items-center gap-3 text-xs text-amber-200">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              Note: Environment variable <code className="font-mono text-amber-300">COMING_SOON=true</code> is currently forcing the &quot;Launching Soon&quot; lock. Set <code className="font-mono text-amber-300">COMING_SOON=false</code> (or remove it) in your hosting environment variables to control launch mode freely from here.
+            </span>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
           {[
@@ -701,8 +755,7 @@ export default function AdminClient() {
                           weightOrCap: "",
                           engine: "",
                           modelYear: "",
-                          hoursUsed: "",
-                          operator: "Experienced Operator Included",
+                          operator: "Operator Included",
                         },
                         rateOrPrice: "",
                         availability: "Available",
@@ -760,9 +813,21 @@ export default function AdminClient() {
                         <button
                           onClick={() => {
                             setIsNewMachinery(false);
+                            const { hoursUsed: _removedHours, ...restSpecs } = item.specs;
+                            const normalizedOperator =
+                              item.type === "rent"
+                                ? /not\s+included|without\s+operator/i.test(
+                                    restSpecs.operator || ""
+                                  )
+                                  ? "Operator Not Included"
+                                  : "Operator Included"
+                                : "";
                             setEditingMachinery({
                               ...item,
-                              specs: { ...item.specs },
+                              specs: {
+                                ...restSpecs,
+                                operator: normalizedOperator,
+                              },
                             });
                           }}
                           className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
@@ -1163,7 +1228,7 @@ export default function AdminClient() {
                 {/* Master 1-Click Live / Lock Card */}
                 <div
                   className={`rounded-2xl border p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 ${
-                    isComingSoonActive(data.launch)
+                    isComingSoonActive(data.launch, envForceComingSoon)
                       ? "bg-amber-500/10 border-amber-500/40"
                       : "bg-emerald-500/10 border-emerald-500/40"
                   }`}
@@ -1172,64 +1237,68 @@ export default function AdminClient() {
                     <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
                       <span
                         className={`w-2.5 h-2.5 rounded-full ${
-                          isComingSoonActive(data.launch)
+                          isComingSoonActive(data.launch, envForceComingSoon)
                             ? "bg-amber-400 animate-ping"
                             : "bg-emerald-400"
                         }`}
                       />
                       <span
                         className={
-                          isComingSoonActive(data.launch)
+                          isComingSoonActive(data.launch, envForceComingSoon)
                             ? "text-amber-300"
                             : "text-emerald-300"
                         }
                       >
-                        {isComingSoonActive(data.launch)
+                        {isComingSoonActive(data.launch, envForceComingSoon)
                           ? "Public Status: Locked ('Launching Soon' Screen Active)"
                           : "Public Status: Website is LIVE to Everyone"}
                       </span>
                     </div>
                     <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
-                      {isComingSoonActive(data.launch)
+                      {isComingSoonActive(data.launch, envForceComingSoon)
                         ? "Visitors opening your domain currently see the official Launching Soon countdown & contact screen. You and your client can still preview the full website anytime using the secret preview link below."
                         : "Your full Methum Construction website is currently live and accessible to all visitors."}
                     </p>
                   </div>
 
                   <div className="shrink-0">
-                    {isComingSoonActive(data.launch) ? (
+                    {isComingSoonActive(data.launch, envForceComingSoon) ? (
                       <button
                         type="button"
                         disabled={saving}
-                        onClick={() => {
+                        onClick={async () => {
                           const nextData: SiteData = {
                             ...data,
                             launch: { ...data.launch, enabled: false },
                           };
-                          setData(nextData);
-                          handleSaveAll(nextData);
+                          await handleSaveAll(nextData);
                         }}
-                        className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 transition cursor-pointer"
+                        className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-black text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 transition cursor-pointer"
                       >
                         <Rocket className="w-4 h-4" />
-                        <span>Launch Website Live Now</span>
+                        <span>
+                          {saving ? "Publishing Live..." : "Launch Website Live Now"}
+                        </span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         disabled={saving}
-                        onClick={() => {
+                        onClick={async () => {
                           const nextData: SiteData = {
                             ...data,
                             launch: { ...data.launch, enabled: true },
                           };
-                          setData(nextData);
-                          handleSaveAll(nextData);
+                          await handleSaveAll(nextData);
                         }}
-                        className="w-full md:w-auto px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer"
+                        className="w-full md:w-auto px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer"
                       >
                         <Lock className="w-4 h-4" />
-                        <span>Enable &quot;Launching Soon&quot; Lock</span>
+                        <span>
+                          {saving
+                            ? "Enabling Lock..."
+                            : 'Enable "Launching Soon" Lock'}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -1370,6 +1439,15 @@ export default function AdminClient() {
                         <Copy className="w-3.5 h-3.5" />
                         <span>Copy Client Full-Site Preview Link</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveAll()}
+                        disabled={saving}
+                        className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>{saving ? "Saving..." : "Save Launch Settings"}</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1386,7 +1464,7 @@ export default function AdminClient() {
           onClose={() => setEditingProject(null)}
         >
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (!data) return;
               const nextProjects = isNewProject
@@ -1395,10 +1473,10 @@ export default function AdminClient() {
                     p.id === editingProject.id ? editingProject : p
                   );
               const nextData = { ...data, projects: nextProjects };
-              setData(nextData);
-              setHasUnsaved(true);
-              setEditingProject(null);
-              handleSaveAll(nextData);
+              const saved = await handleSaveAll(nextData);
+              if (saved) {
+                setEditingProject(null);
+              }
             }}
             className="space-y-3 text-xs"
           >
@@ -1603,19 +1681,33 @@ export default function AdminClient() {
           onClose={() => setEditingMachinery(null)}
         >
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (!data) return;
+              const { hoursUsed: _removedHours, ...restSpecs } =
+                editingMachinery.specs;
+              const cleanedItem: MachineryItem = {
+                ...editingMachinery,
+                specs: {
+                  ...restSpecs,
+                  operator:
+                    editingMachinery.type === "rent"
+                      ? restSpecs.operator === "Operator Not Included"
+                        ? "Operator Not Included"
+                        : "Operator Included"
+                      : "",
+                },
+              };
               const nextMachinery = isNewMachinery
-                ? [editingMachinery, ...data.machinery]
+                ? [cleanedItem, ...data.machinery]
                 : data.machinery.map((m) =>
-                    m.id === editingMachinery.id ? editingMachinery : m
+                    m.id === cleanedItem.id ? cleanedItem : m
                   );
               const nextData = { ...data, machinery: nextMachinery };
-              setData(nextData);
-              setHasUnsaved(true);
-              setEditingMachinery(null);
-              handleSaveAll(nextData);
+              const saved = await handleSaveAll(nextData);
+              if (saved) {
+                setEditingMachinery(null);
+              }
             }}
             className="space-y-3 text-xs"
           >
@@ -1656,12 +1748,23 @@ export default function AdminClient() {
                 </label>
                 <select
                   value={editingMachinery.type}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextType = e.target.value as MachineryItem["type"];
                     setEditingMachinery({
                       ...editingMachinery,
-                      type: e.target.value as MachineryItem["type"],
-                    })
-                  }
+                      type: nextType,
+                      specs: {
+                        ...editingMachinery.specs,
+                        operator:
+                          nextType === "rent"
+                            ? editingMachinery.specs.operator ===
+                              "Operator Not Included"
+                              ? "Operator Not Included"
+                              : "Operator Included"
+                            : "",
+                      },
+                    });
+                  }}
                   className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
                 >
                   <option value="rent">For Rent</option>
@@ -1708,7 +1811,7 @@ export default function AdminClient() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field
                 label="Weight / Capacity"
                 required
@@ -1741,29 +1844,37 @@ export default function AdminClient() {
                   })
                 }
               />
-              <Field
-                label="Hours Used (Optional)"
-                value={editingMachinery.specs.hoursUsed || ""}
-                onChange={(v) =>
-                  setEditingMachinery({
-                    ...editingMachinery,
-                    specs: { ...editingMachinery.specs, hoursUsed: v },
-                  })
-                }
-              />
             </div>
 
-            <Field
-              label="Operator Info"
-              required
-              value={editingMachinery.specs.operator}
-              onChange={(v) =>
-                setEditingMachinery({
-                  ...editingMachinery,
-                  specs: { ...editingMachinery.specs, operator: v },
-                })
-              }
-            />
+            {editingMachinery.type === "rent" && (
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Operator Info
+                </label>
+                <select
+                  value={
+                    editingMachinery.specs.operator === "Operator Not Included"
+                      ? "Operator Not Included"
+                      : "Operator Included"
+                  }
+                  onChange={(e) =>
+                    setEditingMachinery({
+                      ...editingMachinery,
+                      specs: {
+                        ...editingMachinery.specs,
+                        operator: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full bg-[#070b14] border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-white outline-none"
+                >
+                  <option value="Operator Included">Operator Included</option>
+                  <option value="Operator Not Included">
+                    Operator Not Included
+                  </option>
+                </select>
+              </div>
+            )}
 
             {/* Image URL or Upload */}
             <div className="space-y-2">
