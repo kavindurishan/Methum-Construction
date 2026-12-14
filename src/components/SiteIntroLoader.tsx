@@ -86,17 +86,30 @@ export default function SiteIntroLoader() {
   }, [clearTimers, scheduleDismiss]);
 
   useEffect(() => {
-    if (isAdminRoute) {
+    let skipOnce = false;
+    try {
+      if (
+        window.__methumSkipIntroOnce ||
+        window.__methumLaunchRevealActive ||
+        sessionStorage.getItem("methum_skip_intro_once") === "1"
+      ) {
+        skipOnce = true;
+        window.__methumSkipIntroOnce = false;
+        sessionStorage.removeItem("methum_skip_intro_once");
+      }
+    } catch {}
+
+    if (isAdminRoute || skipOnce) {
       clearTimers();
       isActiveRef.current = false;
       setIsActive(false);
       if (typeof document !== "undefined") {
         document.documentElement.style.overflow = "";
       }
-      return;
+      if (isAdminRoute) return;
+    } else {
+      playIntro();
     }
-
-    playIntro();
 
     const handleTrigger = () => {
       if (!isActiveRef.current) {

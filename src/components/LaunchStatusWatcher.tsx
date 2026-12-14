@@ -62,14 +62,22 @@ export default function LaunchStatusWatcher({
         ) {
           transitioningRef.current = true;
           if (lockedRef.current && !json.locked) {
-            // Unlocking from Coming Soon -> Live Website: play ceremonial Methum Gold ribbon cut
-            if (!window.__methumLaunchRevealActive) {
-              window.dispatchEvent(new CustomEvent(LAUNCH_REVEAL_EVENT));
-            }
+            // Unlocking from Coming Soon -> Live Website: play ceremonial Methum Gold ribbon cut ONCE
+            window.dispatchEvent(
+              new CustomEvent(LAUNCH_REVEAL_EVENT, {
+                detail: { manualPreview: false },
+              })
+            );
             router.refresh();
+            // Fallback: if router.refresh() hasn't swapped the page after the 4.5s reveal completes, reload cleanly
             setTimeout(() => {
-              transitioningRef.current = false;
-            }, 3000);
+              if (lockedRef.current) {
+                try {
+                  sessionStorage.setItem("methum_skip_intro_once", "1");
+                } catch {}
+                window.location.reload();
+              }
+            }, 5200);
           } else {
             // Locking from Live Website -> Coming Soon Screen
             window.location.reload();

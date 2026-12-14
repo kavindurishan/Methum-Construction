@@ -1425,7 +1425,9 @@ export default function AdminClient() {
                         type="button"
                         onClick={() => {
                           window.dispatchEvent(
-                            new CustomEvent(LAUNCH_REVEAL_EVENT)
+                            new CustomEvent(LAUNCH_REVEAL_EVENT, {
+                              detail: { manualPreview: true },
+                            })
                           );
                         }}
                         className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold inline-flex items-center gap-1.5 border border-amber-500/30 transition cursor-pointer"

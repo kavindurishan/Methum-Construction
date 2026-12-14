@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Scissors, Sparkles } from "lucide-react";
-import { INTRO_TRIGGER_EVENT } from "@/components/SiteIntroLoader";
 
 export const LAUNCH_REVEAL_EVENT = "methum:launch-reveal";
 
@@ -11,70 +10,91 @@ type Phase = "idle" | "ribbon" | "cut" | "celebrate" | "closing";
 declare global {
   interface Window {
     __methumLaunchRevealActive?: boolean;
+    __methumSkipIntroOnce?: boolean;
   }
+}
+
+// Module-level locks & timers so React StrictMode double-effects or concurrent
+// ComingSoonScreen + LaunchStatusWatcher events can NEVER cut the ribbon twice.
+let isCurrentlyPlaying = false;
+let hasPlayedAutoReveal = false;
+let activeTimers: ReturnType<typeof setTimeout>[] = [];
+
+function clearModuleTimers() {
+  activeTimers.forEach((t) => clearTimeout(t));
+  activeTimers = [];
 }
 
 export default function LaunchRevealOverlay() {
   const [phase, setPhase] = useState<Phase>("idle");
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  const clearAllTimers = useCallback(() => {
-    timersRef.current.forEach((t) => clearTimeout(t));
-    timersRef.current = [];
-  }, []);
 
   const finishReveal = useCallback(() => {
-    clearAllTimers();
+    clearModuleTimers();
     setPhase("closing");
-    window.dispatchEvent(new CustomEvent(INTRO_TRIGGER_EVENT));
 
     const endTimer = setTimeout(() => {
-      window.__methumLaunchRevealActive = false;
+      isCurrentlyPlaying = false;
+      if (typeof window !== "undefined") {
+        window.__methumLaunchRevealActive = false;
+      }
       setPhase("idle");
-    }, 350);
-    timersRef.current.push(endTimer);
-  }, [clearAllTimers]);
-
-  const startReveal = useCallback(() => {
-    if (window.__methumLaunchRevealActive) return;
-    window.__methumLaunchRevealActive = true;
-    clearAllTimers();
-    setPhase("ribbon");
-
-    // 0.85s: Scissors snip the Methum Gold ribbon -> golden flash + split
-    timersRef.current.push(
-      setTimeout(() => {
-        setPhase("cut");
-      }, 850)
-    );
-
-    // 1.55s: Transition to celebratory highlight video clip
-    timersRef.current.push(
-      setTimeout(() => {
-        setPhase("celebrate");
-      }, 1550)
-    );
-
-    // 4.15s: Hand off smoothly to SiteIntroLoader -> Website
-    timersRef.current.push(
-      setTimeout(() => {
-        finishReveal();
-      }, 4150)
-    );
-  }, [clearAllTimers, finishReveal]);
+    }, 380);
+    activeTimers.push(endTimer);
+  }, []);
 
   useEffect(() => {
-    window.addEventListener(LAUNCH_REVEAL_EVENT, startReveal);
-    return () => {
-      window.removeEventListener(LAUNCH_REVEAL_EVENT, startReveal);
-      clearAllTimers();
-      window.__methumLaunchRevealActive = false;
+    const handleLaunchEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ manualPreview?: boolean }>)?.detail;
+      const isManualPreview = Boolean(detail?.manualPreview);
+
+      // Prevent overlapping or duplicate cuts
+      if (isCurrentlyPlaying) return;
+      if (!isManualPreview && hasPlayedAutoReveal) return;
+
+      isCurrentlyPlaying = true;
+      if (!isManualPreview) {
+        hasPlayedAutoReveal = true;
+      }
+      if (typeof window !== "undefined") {
+        window.__methumLaunchRevealActive = true;
+        window.__methumSkipIntroOnce = true;
+      }
+
+      clearModuleTimers();
+      setPhase("ribbon");
+
+      // 0.85s: Scissors snip the Methum Gold ribbon -> golden flash + split (once)
+      activeTimers.push(
+        setTimeout(() => {
+          setPhase("cut");
+        }, 850)
+      );
+
+      // 1.55s: Transition to celebratory highlight video clip
+      activeTimers.push(
+        setTimeout(() => {
+          setPhase("celebrate");
+        }, 1550)
+      );
+
+      // 4.15s: Smoothly fade out directly into the unlocked website
+      activeTimers.push(
+        setTimeout(() => {
+          finishReveal();
+        }, 4150)
+      );
     };
-  }, [startReveal, clearAllTimers]);
+
+    window.addEventListener(LAUNCH_REVEAL_EVENT, handleLaunchEvent);
+    return () => {
+      window.removeEventListener(LAUNCH_REVEAL_EVENT, handleLaunchEvent);
+    };
+  }, [finishReveal]);
 
   if (phase === "idle") return null;
 
-  const isRibbonSplit = phase === "cut" || phase === "celebrate" || phase === "closing";
+  const isRibbonSplit =
+    phase === "cut" || phase === "celebrate" || phase === "closing";
   const isCelebrating = phase === "celebrate" || phase === "closing";
 
   const brushedMetallicStyle: React.CSSProperties = {
@@ -145,9 +165,7 @@ export default function LaunchRevealOverlay() {
                 : "translate-x-0 rotate-0 opacity-100"
             }`}
           >
-            {/* Shimmer Sweep */}
             <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-logo-sheen pointer-events-none" />
-            {/* Obsidian Navy Brand Pinstripe */}
             <div className="w-full h-5 sm:h-6 bg-[#070b14]/85 border-y border-amber-200/70 flex items-center justify-around px-4 sm:px-8 pr-12 text-[10px] sm:text-xs font-mono font-bold text-amber-300 tracking-[0.25em] overflow-hidden">
               <span className="hidden md:inline">METHUM</span>
               <span className="hidden md:inline text-amber-400/70">•</span>
@@ -166,9 +184,7 @@ export default function LaunchRevealOverlay() {
                 : "translate-x-0 rotate-0 opacity-100"
             }`}
           >
-            {/* Shimmer Sweep */}
             <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-logo-sheen pointer-events-none" />
-            {/* Obsidian Navy Brand Pinstripe */}
             <div className="w-full h-5 sm:h-6 bg-[#070b14]/85 border-y border-amber-200/70 flex items-center justify-around px-4 sm:px-8 pl-12 text-[10px] sm:text-xs font-mono font-bold text-amber-300 tracking-[0.25em] overflow-hidden">
               <span>METHUM</span>
               <span className="text-amber-400/70">•</span>
