@@ -27,6 +27,7 @@ import type { SiteData, StorageMode } from "@/lib/cmsStore";
 import type { MachineryItem, ProjectItem } from "@/data/siteData";
 import { isComingSoonActive } from "@/lib/launchMode";
 import { CMS_SYNC_STORAGE_KEY } from "@/components/LaunchStatusWatcher";
+import { LAUNCH_REVEAL_EVENT } from "@/components/LaunchRevealOverlay";
 
 type TabId = "projects" | "machinery" | "company" | "extras" | "launch";
 
@@ -1419,6 +1420,19 @@ export default function AdminClient() {
                         <Eye className="w-3.5 h-3.5 text-amber-400" />
                         <span>Preview Coming Soon Screen</span>
                       </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.dispatchEvent(
+                            new CustomEvent(LAUNCH_REVEAL_EVENT)
+                          );
+                        }}
+                        className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold inline-flex items-center gap-1.5 border border-amber-500/30 transition cursor-pointer"
+                      >
+                        <Rocket className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Preview Ribbon Cut</span>
+                      </button>
 
                       <button
                         type="button"

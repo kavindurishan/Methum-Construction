@@ -41,7 +41,7 @@ export default function LaunchRevealOverlay() {
     clearAllTimers();
     setPhase("ribbon");
 
-    // 0.85s: Scissors snip the red ribbon -> golden flash + split
+    // 0.85s: Scissors snip the Methum Gold ribbon -> golden flash + split
     timersRef.current.push(
       setTimeout(() => {
         setPhase("cut");
@@ -77,6 +77,12 @@ export default function LaunchRevealOverlay() {
   const isRibbonSplit = phase === "cut" || phase === "celebrate" || phase === "closing";
   const isCelebrating = phase === "celebrate" || phase === "closing";
 
+  const brushedMetallicStyle: React.CSSProperties = {
+    backgroundImage:
+      "linear-gradient(to bottom, #fcd34d, #f59e0b, #b45309), repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.18) 24px, rgba(0,0,0,0.12) 48px, rgba(255,255,255,0.06) 72px)",
+    backgroundBlendMode: "overlay",
+  };
+
   return (
     <div
       className={`fixed inset-0 z-[110] bg-[#070b14] text-white flex flex-col items-center justify-center overflow-hidden select-none transition-opacity duration-300 ${
@@ -108,10 +114,10 @@ export default function LaunchRevealOverlay() {
         <div className="absolute inset-y-0 left-0 w-48 bg-gradient-to-r from-transparent via-amber-400/30 to-transparent animate-launch-beam pointer-events-none z-10" />
       )}
 
-      {/* Ambient Crimson & Amber Glow */}
+      {/* Ambient 24K Gold Glow */}
       <div
         className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full blur-[140px] pointer-events-none transition-all duration-700 z-0 ${
-          isCelebrating ? "bg-amber-500/25 scale-110" : "bg-red-600/20 scale-100"
+          isCelebrating ? "bg-amber-400/30 scale-110" : "bg-amber-500/25 scale-100"
         }`}
       />
 
@@ -123,78 +129,103 @@ export default function LaunchRevealOverlay() {
         Skip →
       </button>
 
-      {/* Ceremonial Red Ribbon Cut Layer */}
+      {/* Ceremonial Methum Gold & Obsidian Ribbon Cut Layer */}
       <div
         className={`absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 pointer-events-none transition-opacity duration-500 ${
           isCelebrating ? "opacity-0" : "opacity-100"
         }`}
       >
-        <div className="relative w-full h-24 flex items-center justify-center">
-          {/* Left Half of Satin Red Ribbon */}
+        <div className="relative w-full h-28 flex items-center justify-center">
+          {/* Left Half of Methum 24K Gold Satin Ribbon */}
           <div
-            className={`absolute left-0 right-1/2 h-14 sm:h-16 bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-y-2 border-amber-300/80 shadow-[0_10px_35px_rgba(220,38,38,0.55)] flex items-center justify-end pr-6 transition-all duration-700 ease-in-out origin-left ${
+            style={brushedMetallicStyle}
+            className={`absolute left-0 right-1/2 h-14 sm:h-16 border-y-2 border-yellow-100 shadow-[0_10px_35px_rgba(245,158,11,0.5)] overflow-hidden flex items-center transition-all duration-700 ease-in-out origin-left ${
               isRibbonSplit
-                ? "-translate-x-full translate-y-6 -rotate-6 opacity-0"
+                ? "-translate-x-full translate-y-7 -rotate-6 opacity-0"
                 : "translate-x-0 rotate-0 opacity-100"
             }`}
           >
-            <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-red-300/40 to-transparent" />
+            {/* Shimmer Sweep */}
+            <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-logo-sheen pointer-events-none" />
+            {/* Obsidian Navy Brand Pinstripe */}
+            <div className="w-full h-5 sm:h-6 bg-[#070b14]/85 border-y border-amber-200/70 flex items-center justify-around px-4 sm:px-8 pr-12 text-[10px] sm:text-xs font-mono font-bold text-amber-300 tracking-[0.25em] overflow-hidden">
+              <span className="hidden md:inline">METHUM</span>
+              <span className="hidden md:inline text-amber-400/70">•</span>
+              <span>METHUM</span>
+              <span className="text-amber-400/70">•</span>
+              <span>LIVE</span>
+            </div>
           </div>
 
-          {/* Right Half of Satin Red Ribbon */}
+          {/* Right Half of Methum 24K Gold Satin Ribbon */}
           <div
-            className={`absolute left-1/2 right-0 h-14 sm:h-16 bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-y-2 border-amber-300/80 shadow-[0_10px_35px_rgba(220,38,38,0.55)] flex items-center justify-start pl-6 transition-all duration-700 ease-in-out origin-right ${
+            style={brushedMetallicStyle}
+            className={`absolute left-1/2 right-0 h-14 sm:h-16 border-y-2 border-yellow-100 shadow-[0_10px_35px_rgba(245,158,11,0.5)] overflow-hidden flex items-center transition-all duration-700 ease-in-out origin-right ${
               isRibbonSplit
-                ? "translate-x-full translate-y-6 rotate-6 opacity-0"
+                ? "translate-x-full translate-y-7 rotate-6 opacity-0"
                 : "translate-x-0 rotate-0 opacity-100"
             }`}
           >
-            <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-red-300/40 to-transparent" />
+            {/* Shimmer Sweep */}
+            <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-logo-sheen pointer-events-none" />
+            {/* Obsidian Navy Brand Pinstripe */}
+            <div className="w-full h-5 sm:h-6 bg-[#070b14]/85 border-y border-amber-200/70 flex items-center justify-around px-4 sm:px-8 pl-12 text-[10px] sm:text-xs font-mono font-bold text-amber-300 tracking-[0.25em] overflow-hidden">
+              <span>METHUM</span>
+              <span className="text-amber-400/70">•</span>
+              <span>LIVE</span>
+              <span className="hidden md:inline text-amber-400/70">•</span>
+              <span className="hidden md:inline">METHUM</span>
+            </div>
           </div>
 
-          {/* Center Ceremonial Bow / Rosette */}
+          {/* Center 24K Gold & Obsidian Brand Emblem Seal */}
           <div
             className={`relative z-10 flex items-center justify-center transition-all duration-500 ${
               isRibbonSplit ? "scale-150 opacity-0" : "scale-100 opacity-100"
             }`}
           >
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-red-900 border-2 border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.5)] flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-slate-950 font-black text-xs tracking-tighter shadow-inner">
-                LIVE
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-700 p-1 shadow-[0_0_35px_rgba(245,158,11,0.85)] flex items-center justify-center">
+              <div className="w-full h-full rounded-full bg-[#070b14] border-2 border-amber-300 flex flex-col items-center justify-center">
+                <span className="text-xs sm:text-sm font-black tracking-wider text-amber-400 leading-none">
+                  MC
+                </span>
+                <span className="text-[10px] sm:text-xs font-mono font-semibold text-amber-200 mt-0.5">
+                  2026
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Golden Scissors & Cut Flash */}
+          {/* Golden Ceremonial Scissors */}
           <div
-            className={`absolute z-20 flex items-center justify-center transition-all duration-500 ${
+            className={`absolute z-20 -top-4 flex items-center justify-center transition-all duration-500 ${
               phase === "ribbon"
-                ? "translate-y-0 scale-110 opacity-100"
+                ? "translate-y-0 scale-105 opacity-100"
                 : phase === "cut"
-                ? "-translate-y-2 scale-90 opacity-100"
+                ? "translate-y-4 scale-90 opacity-100"
                 : "opacity-0 scale-75"
             }`}
           >
-            <div className="p-3 rounded-full bg-slate-950/90 border-2 border-amber-400 shadow-[0_0_35px_rgba(245,158,11,0.85)]">
+            <div className="p-2.5 rounded-full bg-slate-950/95 border-2 border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.9)]">
               <Scissors
-                className={`w-7 h-7 text-amber-400 transition-transform duration-200 ${
+                className={`w-6 h-6 text-amber-300 transition-transform duration-200 ${
                   phase === "cut" ? "-rotate-12 scale-90" : "-rotate-45"
                 }`}
               />
             </div>
           </div>
 
-          {/* Light Burst on Snip */}
+          {/* Golden Light Burst on Snip */}
           {phase === "cut" && (
-            <div className="absolute z-30 w-44 h-44 rounded-full bg-amber-300/60 blur-xl animate-ping pointer-events-none" />
+            <div className="absolute z-30 w-48 h-48 rounded-full bg-yellow-200/70 blur-xl animate-ping pointer-events-none" />
           )}
         </div>
       </div>
 
       {/* Top Caption During Ribbon Cut */}
       {!isCelebrating && (
-        <div className="relative z-20 mb-40 text-center px-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold uppercase tracking-widest backdrop-blur-md">
+        <div className="relative z-20 mb-44 text-center px-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-200 text-xs font-bold uppercase tracking-widest backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>Official Launch Ceremony</span>
           </div>
@@ -234,7 +265,7 @@ export default function LaunchRevealOverlay() {
         <div className="w-52 h-1 bg-white/15 rounded-full overflow-hidden">
           {phase === "celebrate" && (
             <div
-              className="h-full bg-gradient-to-r from-red-500 via-amber-400 to-yellow-300"
+              className="h-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-200"
               style={{ animation: "reelProgress 2.6s linear forwards" }}
             />
           )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { INTRO_TRIGGER_EVENT } from "@/components/SiteIntroLoader";
+import { LAUNCH_REVEAL_EVENT } from "@/components/LaunchRevealOverlay";
 
 export const CMS_SYNC_STORAGE_KEY = "methum_cms_sync_ts";
 
@@ -62,16 +62,14 @@ export default function LaunchStatusWatcher({
         ) {
           transitioningRef.current = true;
           if (lockedRef.current && !json.locked) {
-            // Unlocking from Coming Soon -> Live Website
-            if (window.__methumLaunchRevealActive) {
-              router.refresh();
-              setTimeout(() => {
-                transitioningRef.current = false;
-              }, 2500);
-            } else {
-              // Full reload guarantees fresh SSR HTML and plays the Intro Video cleanly before opening the site
-              window.location.reload();
+            // Unlocking from Coming Soon -> Live Website: play ceremonial Methum Gold ribbon cut
+            if (!window.__methumLaunchRevealActive) {
+              window.dispatchEvent(new CustomEvent(LAUNCH_REVEAL_EVENT));
             }
+            router.refresh();
+            setTimeout(() => {
+              transitioningRef.current = false;
+            }, 3000);
           } else {
             // Locking from Live Website -> Coming Soon Screen
             window.location.reload();

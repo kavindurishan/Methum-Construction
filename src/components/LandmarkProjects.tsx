@@ -14,9 +14,6 @@ import {
   Building2,
   Layers,
   MessageCircle,
-  FolderKanban,
-  Activity,
-  CheckCircle2,
 } from "lucide-react";
 import { siteConfig } from "@/data/siteData";
 import type { ProjectItem } from "@/data/siteData";
@@ -187,8 +184,6 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
   const totalCount = data.projects.length;
   const ongoingCount = data.projects.filter((p) => p.status === "Ongoing").length;
   const completedCount = data.projects.filter((p) => p.status === "Completed").length;
-  const completionPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 100;
-  const ongoingPct = totalCount > 0 ? Math.round((ongoingCount / totalCount) * 100) : 0;
 
   const filteredProjects = data.projects.filter((p) => {
     const matchCategory = activeCategory === "All" || p.category === activeCategory;
@@ -367,171 +362,76 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
           </div>
         </div>
 
-        {/* Modern Architectural Project KPI Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Card 1: Total Projects */}
+        {/* Compact Minimal Modern Project Count Cards */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-2xl mx-auto w-full">
+          {/* Total Projects */}
           <button
             type="button"
             onClick={() => {
               setActiveStatus("All");
               setCurrentPage(0);
             }}
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer bg-gradient-to-br from-[#111a30] via-[#0b1120] to-[#070b14] ${
+            className={`group relative overflow-hidden rounded-xl border px-2.5 py-2.5 sm:px-4 sm:py-3 text-center transition-all duration-300 cursor-pointer bg-gradient-to-b from-[#111a2e] to-[#080d19] ${
               activeStatus === "All"
-                ? "border-amber-500/60 shadow-[0_0_30px_-8px_rgba(245,158,11,0.3)]"
-                : "border-white/10 hover:border-amber-500/40 shadow-xl"
+                ? "border-amber-500/45 shadow-[0_0_18px_-6px_rgba(245,158,11,0.28)]"
+                : "border-white/10 hover:border-amber-500/35"
             }`}
           >
-            <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-90" />
-            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-amber-500/15 blur-2xl pointer-events-none group-hover:bg-amber-500/25 transition" />
-
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400/90">
-                  <span>01 // PORTFOLIO</span>
-                </span>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500">
-                    <AnimatedCounter target={totalCount} />
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-amber-400/80">
-                    CONTRACTS
-                  </span>
-                </div>
-                <div className="text-xs font-extrabold uppercase tracking-wider text-white mt-1">
-                  Total Projects
-                </div>
-              </div>
-
-              <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                <FolderKanban className="w-5 h-5" />
-              </div>
+            <div className="absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent" />
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-20 h-14 rounded-full bg-amber-500/15 blur-xl pointer-events-none" />
+            <div className="relative z-10 text-xl sm:text-2xl font-black font-mono leading-tight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500">
+              <AnimatedCounter target={totalCount} />
             </div>
-
-            <div className="relative z-10 mt-4 pt-3 border-t border-white/10 space-y-1.5">
-              <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
-                <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300" />
-              </div>
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <span>Roads, Buildings &amp; Civil</span>
-                <span className="text-amber-300 font-bold">
-                  {activeStatus === "All" ? "Showing All" : "View All →"}
-                </span>
-              </div>
+            <div className="relative z-10 mt-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-300">
+              Total Projects
             </div>
           </button>
 
-          {/* Card 2: Ongoing Projects */}
+          {/* Ongoing */}
           <button
             type="button"
             onClick={() => {
               setActiveStatus((prev) => (prev === "Ongoing" ? "All" : "Ongoing"));
               setCurrentPage(0);
             }}
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer bg-gradient-to-br from-[#0e1b33] via-[#0b1120] to-[#070b14] ${
+            className={`group relative overflow-hidden rounded-xl border px-2.5 py-2.5 sm:px-4 sm:py-3 text-center transition-all duration-300 cursor-pointer bg-gradient-to-b from-[#0e1b31] to-[#080d19] ${
               activeStatus === "Ongoing"
-                ? "border-sky-400/70 shadow-[0_0_30px_-8px_rgba(56,189,248,0.35)]"
-                : "border-white/10 hover:border-sky-400/45 shadow-xl"
+                ? "border-sky-400/55 shadow-[0_0_18px_-6px_rgba(56,189,248,0.3)]"
+                : "border-white/10 hover:border-sky-400/35"
             }`}
           >
-            <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-90" />
-            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-sky-500/15 blur-2xl pointer-events-none group-hover:bg-sky-500/25 transition" />
-
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-sky-400">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-400" />
-                  </span>
-                  <span>02 // ACTIVE SITES</span>
-                </span>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-sky-200 via-sky-400 to-blue-500">
-                    <AnimatedCounter target={ongoingCount} />
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-sky-400/80">
-                    IN PROGRESS
-                  </span>
-                </div>
-                <div className="text-xs font-extrabold uppercase tracking-wider text-white mt-1">
-                  Ongoing
-                </div>
-              </div>
-
-              <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                <Activity className="w-5 h-5" />
-              </div>
+            <div className="absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-r from-transparent via-sky-400/80 to-transparent" />
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-20 h-14 rounded-full bg-sky-500/15 blur-xl pointer-events-none" />
+            <div className="relative z-10 text-xl sm:text-2xl font-black font-mono leading-tight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-sky-200 via-sky-400 to-blue-500">
+              <AnimatedCounter target={ongoingCount} />
             </div>
-
-            <div className="relative z-10 mt-4 pt-3 border-t border-white/10 space-y-1.5">
-              <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-300 transition-all duration-700"
-                  style={{ width: `${Math.max(ongoingCount > 0 ? 14 : 0, ongoingPct)}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <span>Live Ground Execution</span>
-                <span className="text-sky-300 font-bold">
-                  {activeStatus === "Ongoing" ? "Filtered ✓" : `${ongoingPct}% Active`}
-                </span>
-              </div>
+            <div className="relative z-10 mt-0.5 inline-flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
+              <span>Ongoing</span>
             </div>
           </button>
 
-          {/* Card 3: Completed Projects */}
+          {/* Completed */}
           <button
             type="button"
             onClick={() => {
               setActiveStatus((prev) => (prev === "Completed" ? "All" : "Completed"));
               setCurrentPage(0);
             }}
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300 cursor-pointer bg-gradient-to-br from-[#0c2122] via-[#0b1120] to-[#070b14] ${
+            className={`group relative overflow-hidden rounded-xl border px-2.5 py-2.5 sm:px-4 sm:py-3 text-center transition-all duration-300 cursor-pointer bg-gradient-to-b from-[#0c2022] to-[#080d19] ${
               activeStatus === "Completed"
-                ? "border-emerald-400/70 shadow-[0_0_30px_-8px_rgba(52,211,153,0.35)]"
-                : "border-white/10 hover:border-emerald-400/45 shadow-xl"
+                ? "border-emerald-400/55 shadow-[0_0_18px_-6px_rgba(52,211,153,0.3)]"
+                : "border-white/10 hover:border-emerald-400/35"
             }`}
           >
-            <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-90" />
-            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none group-hover:bg-emerald-500/25 transition" />
-
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">
-                  <span>03 // DELIVERED</span>
-                </span>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-emerald-200 via-emerald-400 to-emerald-500">
-                    <AnimatedCounter target={completedCount} />
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-emerald-400/80">
-                    HANDED OVER
-                  </span>
-                </div>
-                <div className="text-xs font-extrabold uppercase tracking-wider text-white mt-1">
-                  Completed
-                </div>
-              </div>
-
-              <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
+            <div className="absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent" />
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-20 h-14 rounded-full bg-emerald-500/15 blur-xl pointer-events-none" />
+            <div className="relative z-10 text-xl sm:text-2xl font-black font-mono leading-tight tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-emerald-200 via-emerald-400 to-emerald-500">
+              <AnimatedCounter target={completedCount} />
             </div>
-
-            <div className="relative z-10 mt-4 pt-3 border-t border-white/10 space-y-1.5">
-              <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-700"
-                  style={{ width: `${completionPct}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <span>100% On-Time Handover</span>
-                <span className="text-emerald-300 font-bold">
-                  {activeStatus === "Completed" ? "Filtered ✓" : `${completionPct}% Delivered`}
-                </span>
-              </div>
+            <div className="relative z-10 mt-0.5 inline-flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>Completed</span>
             </div>
           </button>
         </div>
