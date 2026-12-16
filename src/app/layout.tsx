@@ -8,40 +8,144 @@ import { getSiteUrl } from "@/lib/siteUrl";
 const siteUrl = getSiteUrl();
 const defaultTitle = `${siteConfig.company.name} | Civil Engineering, Infrastructure & Heavy Equipment`;
 const defaultDescription = `${siteConfig.company.tagline}. CIDA Grade C7 registered civil engineering contractor delivering highways, commercial buildings, and heavy machinery fleet rental & sales across Sri Lanka.`;
+const googleMapsUrl =
+  "https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka";
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": ["GeneralContractor", "LocalBusiness"],
-  "@id": `${siteUrl}/#organization`,
-  name: siteConfig.company.name,
-  url: siteUrl,
-  logo: `${siteUrl}/logo-intro.png`,
-  image: `${siteUrl}/og-image.jpg`,
-  description: defaultDescription,
-  email: siteConfig.contacts.email,
-  telephone: siteConfig.contacts.hotlines[0],
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "222/1, Temple Road",
-    addressLocality: "Badalkumbura",
-    addressCountry: "LK",
-  },
-  areaServed: { "@type": "Country", name: "Sri Lanka" },
-  openingHours: "Mo-Su 00:00-23:59",
-  contactPoint: [
+  "@graph": [
     {
-      "@type": "ContactPoint",
-      telephone: siteConfig.contacts.hotlines[0],
-      contactType: "customer service",
-      areaServed: "LK",
-      availableLanguage: ["en"],
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: siteConfig.company.name,
+      alternateName: ["Methum Constructions", "Methum Construction Sri Lanka"],
+      description: defaultDescription,
+      inLanguage: "en",
+      publisher: { "@id": `${siteUrl}/#organization` },
     },
     {
-      "@type": "ContactPoint",
-      telephone: siteConfig.contacts.whatsapp,
-      contactType: "sales",
-      areaServed: "LK",
-      availableLanguage: ["en"],
+      "@type": ["GeneralContractor", "LocalBusiness"],
+      "@id": `${siteUrl}/#organization`,
+      name: siteConfig.company.name,
+      alternateName: "Methum Constructions",
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/google-favicon.png`,
+        width: 192,
+        height: 192,
+      },
+      image: [
+        `${siteUrl}/og-image.jpg`,
+        `${siteUrl}/hero-banner.jpg`,
+        `${siteUrl}/showcase.jpg`,
+      ],
+      description: defaultDescription,
+      email: siteConfig.contacts.email,
+      telephone: "+94552250610",
+      hasMap: googleMapsUrl,
+      sameAs: ["https://web.facebook.com/profile.php?id=61589389744996"],
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "222/1, Temple Road",
+        addressLocality: "Badalkumbura",
+        addressRegion: "Uva Province",
+        addressCountry: "LK",
+      },
+      areaServed: { "@type": "Country", name: "Sri Lanka" },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+          ],
+          opens: "07:30",
+          closes: "18:30",
+        },
+      ],
+      knowsAbout: [
+        "Civil Engineering",
+        "Road & Highway Construction",
+        "Asphalt & Concrete Paving",
+        "Commercial & Institutional Buildings",
+        "Heavy Machinery Fleet Rental & Sales",
+      ],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          telephone: "+94552250610",
+          contactType: "customer service",
+          areaServed: "LK",
+          availableLanguage: ["en", "si"],
+        },
+        {
+          "@type": "ContactPoint",
+          telephone: "+94777265015",
+          contactType: "technical support",
+          areaServed: "LK",
+          availableLanguage: ["en", "si"],
+        },
+        {
+          "@type": "ContactPoint",
+          telephone: siteConfig.contacts.whatsapp,
+          contactType: "sales",
+          areaServed: "LK",
+          availableLanguage: ["en", "si"],
+        },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${siteUrl}/#sitenav`,
+      name: "Primary Navigation",
+      itemListElement: [
+        {
+          "@type": "SiteNavigationElement",
+          position: 1,
+          name: "Civil Engineering Services",
+          description:
+            "CIDA Grade C7 road construction, asphalt paving, and commercial building solutions.",
+          url: `${siteUrl}/services`,
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 2,
+          name: "Heavy Machinery Fleet",
+          description:
+            "Excavators, road rollers, motor graders, and backhoes for rent and sale.",
+          url: `${siteUrl}/machinery`,
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 3,
+          name: "Landmark Projects",
+          description:
+            "Completed and ongoing highways, retaining walls, and public infrastructure across Sri Lanka.",
+          url: `${siteUrl}/projects`,
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 4,
+          name: "About Methum Construction",
+          description:
+            "Leadership, CIDA Grade C7 registration, and ISO-aligned quality & HSE standards.",
+          url: `${siteUrl}/about`,
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 5,
+          name: "Contact & Tender Desk",
+          description:
+            "24/7 dispatch hotlines, Badalkumbura head office, and tender inquiries.",
+          url: `${siteUrl}/contact`,
+        },
+      ],
     },
   ],
 };
@@ -95,9 +199,12 @@ export const metadata: Metadata = {
     images: ["/og-image.jpg"],
   },
   icons: {
-    icon: "/logo-intro.png",
-    shortcut: "/logo-intro.png",
-    apple: "/logo-intro.png",
+    icon: [
+      { url: "/google-favicon.png", sizes: "192x192", type: "image/png" },
+      { url: "/logo-intro.png", type: "image/png" },
+    ],
+    shortcut: "/google-favicon.png",
+    apple: "/google-favicon.png",
   },
 };
 
@@ -109,7 +216,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth">
       <head>
-        <link rel="icon" href="/logo-intro.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/google-favicon.png" />
         <link rel="preload" as="image" href="/logo-intro.png" />
         <link rel="preload" as="image" href="/hero-banner.jpg" />
         <script

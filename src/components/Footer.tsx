@@ -338,23 +338,23 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 </li>
                 <li>
                   <Link
-                    href="/#about"
+                    href="/about"
                     className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
-                    Corporate Profile
+                    About & Corporate Profile
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/#sectors"
+                    href="/services"
                     className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
-                    Civil Divisions
+                    Civil Engineering Services
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/#machinery"
+                    href="/machinery"
                     className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
                     Machinery Fleet (Rent & Sale)
@@ -362,10 +362,10 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
                 </li>
                 <li>
                   <Link
-                    href="/#quality"
+                    href="/projects"
                     className="text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors inline-block py-0.5"
                   >
-                    Quality & HSE Standards
+                    Landmark Projects
                   </Link>
                 </li>
                 <li>
