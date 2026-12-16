@@ -8,8 +8,7 @@ import { getSiteUrl } from "@/lib/siteUrl";
 const siteUrl = getSiteUrl();
 const defaultTitle = `${siteConfig.company.name} | Civil Engineering, Infrastructure & Heavy Equipment`;
 const defaultDescription = `${siteConfig.company.tagline}. CIDA Grade C7 registered civil engineering contractor delivering highways, commercial buildings, and heavy machinery fleet rental & sales across Sri Lanka.`;
-const googleMapsUrl =
-  "https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka";
+const googleMapsUrl = "https://share.google/Nwpark9FKdm2dR684";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -43,14 +42,18 @@ const jsonLd = {
       ],
       description: defaultDescription,
       email: siteConfig.contacts.email,
-      telephone: "+94552250610",
+      telephone: "+94777265015",
       hasMap: googleMapsUrl,
-      sameAs: ["https://web.facebook.com/profile.php?id=61589389744996"],
+      sameAs: [
+        "https://web.facebook.com/profile.php?id=61589389744996",
+        googleMapsUrl,
+      ],
       address: {
         "@type": "PostalAddress",
         streetAddress: "222/1, Temple Road",
         addressLocality: "Badalkumbura",
         addressRegion: "Uva Province",
+        postalCode: "91070",
         addressCountry: "LK",
       },
       areaServed: { "@type": "Country", name: "Sri Lanka" },
