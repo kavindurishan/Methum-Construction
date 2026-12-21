@@ -792,7 +792,7 @@ export default function AdminClient() {
                         specs: {
                           operator: "Operator Included",
                         },
-                        rateOrPrice: "",
+                        rateOrPrice: "Contact for Pricing",
                         availability: "Available",
                         badge: "Fleet Ready",
                         icon: "🚜",
@@ -1733,6 +1733,7 @@ export default function AdminClient() {
                 editingMachinery.specs;
               const cleanedItem: MachineryItem = {
                 ...editingMachinery,
+                rateOrPrice: "Contact for Pricing",
                 specs: {
                   ...restSpecs,
                   operator:
@@ -1842,14 +1843,17 @@ export default function AdminClient() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field
-                label="Rate or Price"
-                required
-                value={editingMachinery.rateOrPrice}
-                onChange={(v) =>
-                  setEditingMachinery({ ...editingMachinery, rateOrPrice: v })
-                }
-              />
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">
+                  Rate or Price
+                </label>
+                <input
+                  type="text"
+                  readOnly
+                  value="Contact for Pricing"
+                  className="w-full bg-[#070b14]/60 border border-slate-700/80 rounded-xl px-3 py-2 text-slate-300 outline-none cursor-not-allowed"
+                />
+              </div>
               <Field
                 label="Badge (e.g. Fleet Ready, FOR SALE)"
                 value={editingMachinery.badge}
