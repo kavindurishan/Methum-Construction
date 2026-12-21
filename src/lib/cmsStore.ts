@@ -327,6 +327,9 @@ export async function saveCmsData(
 
   // If running on Vercel Serverless without MongoDB or KV connected, filesystem is read-only
   if (process.env.VERCEL) {
+    if (process.env.GITHUB_TOKEN?.trim() || process.env.GH_TOKEN?.trim()) {
+      return { storage: "local", data };
+    }
     throw new Error(
       "Cloud Database not connected on Vercel: Add MONGODB_URI (and MONGODB_DB) in Vercel Dashboard → Settings → Environment Variables, then Redeploy."
     );

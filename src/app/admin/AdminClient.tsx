@@ -226,14 +226,23 @@ export default function AdminClient() {
     });
   };
 
-  const handleSaveAll = async (overrideData?: SiteData): Promise<boolean> => {
+  const handleSaveAll = async (
+    overrideData?: SiteData,
+    commitMessage?: string
+  ): Promise<boolean> => {
     const payload = overrideData || data;
     if (!payload) return false;
     setSaving(true);
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (commitMessage) {
+        headers["x-cms-commit-message"] = commitMessage;
+      }
       const res = await fetch("/api/admin/data", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload),
         cache: "no-store",
       });
@@ -274,14 +283,20 @@ export default function AdminClient() {
         // Ignore localStorage errors
       }
 
-      showToast(
-        "success",
+      const baseMsg =
         json.storage === "mongodb"
-          ? "Saved to Cloud DB & updated live on site!"
+          ? "Saved to Cloud DB"
           : json.storage === "kv"
-          ? "Saved to Cloud KV & updated live on site!"
-          : "Saved locally & updated live!"
-      );
+          ? "Saved to Cloud KV"
+          : "Saved locally";
+      const gitSuffix = json.gitSync?.synced
+        ? json.gitSync.skipped
+          ? " & live!"
+          : " & auto-pushed to GitHub!"
+        : json.gitSync?.error
+        ? ` (GitHub push skipped: ${json.gitSync.error})`
+        : " & updated live!";
+      showToast("success", `${baseMsg}${gitSuffix}`);
       return true;
     } catch {
       showToast("error", "Network error while saving.");
@@ -714,12 +729,16 @@ export default function AdminClient() {
                           <span>Edit</span>
                         </button>
                         <button
-                          onClick={() => {
-                            if (!confirm(`Delete "${proj.title}"?`)) return;
-                            updateData((prev) => ({
-                              ...prev,
-                              projects: prev.projects.filter((p) => p.id !== proj.id),
-                            }));
+                          onClick={async () => {
+                            if (!data || !confirm(`Delete "${proj.title}"?`)) return;
+                            const nextData: SiteData = {
+                              ...data,
+                              projects: data.projects.filter((p) => p.id !== proj.id),
+                            };
+                            await handleSaveAll(
+                              nextData,
+                              `cms: remove project "${proj.title}"`
+                            );
                           }}
                           className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold cursor-pointer"
                         >
@@ -836,12 +855,16 @@ export default function AdminClient() {
                           <span>Edit</span>
                         </button>
                         <button
-                          onClick={() => {
-                            if (!confirm(`Delete "${item.name}"?`)) return;
-                            updateData((prev) => ({
-                              ...prev,
-                              machinery: prev.machinery.filter((m) => m.id !== item.id),
-                            }));
+                          onClick={async () => {
+                            if (!data || !confirm(`Delete "${item.name}"?`)) return;
+                            const nextData: SiteData = {
+                              ...data,
+                              machinery: data.machinery.filter((m) => m.id !== item.id),
+                            };
+                            await handleSaveAll(
+                              nextData,
+                              `cms: remove equipment "${item.name}"`
+                            );
                           }}
                           className="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold cursor-pointer"
                         >
@@ -1488,7 +1511,10 @@ export default function AdminClient() {
                     p.id === editingProject.id ? editingProject : p
                   );
               const nextData = { ...data, projects: nextProjects };
-              const saved = await handleSaveAll(nextData);
+              const saved = await handleSaveAll(
+                nextData,
+                `cms: ${isNewProject ? "add" : "update"} project "${editingProject.title}"`
+              );
               if (saved) {
                 setEditingProject(null);
               }
@@ -1705,7 +1731,10 @@ export default function AdminClient() {
                     m.id === cleanedItem.id ? cleanedItem : m
                   );
               const nextData = { ...data, machinery: nextMachinery };
-              const saved = await handleSaveAll(nextData);
+              const saved = await handleSaveAll(
+                nextData,
+                `cms: ${isNewMachinery ? "add" : "update"} equipment "${cleanedItem.name}"`
+              );
               if (saved) {
                 setEditingMachinery(null);
               }

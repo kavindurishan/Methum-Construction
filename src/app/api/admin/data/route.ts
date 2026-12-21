@@ -12,6 +12,7 @@ import {
   SiteData,
 } from "@/lib/cmsStore";
 import { isComingSoonActive } from "@/lib/launchMode";
+import { syncCmsDataToGitHub } from "@/lib/gitSync";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -67,6 +68,8 @@ export async function PUT(req: NextRequest) {
     }
 
     const result = await saveCmsData(body);
+    const commitMessage = req.headers.get("x-cms-commit-message");
+    const gitSync = await syncCmsDataToGitHub(result.data, commitMessage);
     const version = getCmsVersion(result.data);
     const locked = isComingSoonActive(
       result.data.launch,
@@ -81,6 +84,7 @@ export async function PUT(req: NextRequest) {
       {
         ok: true,
         storage: result.storage,
+        gitSync,
         data: result.data,
         version,
         locked,
