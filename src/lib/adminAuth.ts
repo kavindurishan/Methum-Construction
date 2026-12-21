@@ -5,7 +5,7 @@ export const SESSION_COOKIE_NAME = "methum_admin_session";
 export const SESSION_IDLE_MS = 10 * 60 * 1000; // 10 minutes
 
 function getAdminPin(): string {
-  return process.env.ADMIN_PIN || "233799";
+  return process.env.ADMIN_PIN || "RMsvR@27";
 }
 
 function getSigningSecret(): string {

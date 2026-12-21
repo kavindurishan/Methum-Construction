@@ -485,7 +485,7 @@ export default function AdminClient() {
                 Admin Panel Login
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Enter your Admin PIN to manage projects, machinery & site info.
+                Enter your Admin Password to manage projects, machinery & site info.
               </p>
             </div>
           </div>
@@ -493,19 +493,18 @@ export default function AdminClient() {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Security PIN
+                Admin Password
               </label>
               <div className="relative">
                 <input
                   type="password"
-                  inputMode="numeric"
-                  autoComplete="off"
+                  autoComplete="current-password"
                   autoFocus
                   required
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  placeholder="••••••"
-                  className="w-full bg-[#070b14] border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-3 text-white text-center text-lg tracking-[0.3em] outline-none transition"
+                  placeholder="••••••••"
+                  className="w-full bg-[#070b14] border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-3 text-white text-center text-base tracking-widest outline-none transition"
                 />
               </div>
             </div>
