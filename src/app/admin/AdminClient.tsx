@@ -238,7 +238,14 @@ export default function AdminClient() {
         "Content-Type": "application/json",
       };
       if (commitMessage) {
-        headers["x-cms-commit-message"] = commitMessage;
+        const safeHeader = commitMessage
+          .replace(/[^\x20-\x7E]/g, "-")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 120);
+        if (safeHeader) {
+          headers["x-cms-commit-message"] = safeHeader;
+        }
       }
       const res = await fetch("/api/admin/data", {
         method: "PUT",
@@ -254,7 +261,17 @@ export default function AdminClient() {
         return false;
       }
       if (!res.ok) {
-        showToast("error", json.error || "Failed to save changes.");
+        if (res.status === 413) {
+          showToast(
+            "error",
+            "Upload too large (413). Try fewer or smaller photos."
+          );
+          return false;
+        }
+        showToast(
+          "error",
+          json.error || `Failed to save changes (HTTP ${res.status}).`
+        );
         return false;
       }
       if (json.data) {
@@ -298,8 +315,9 @@ export default function AdminClient() {
         : " & updated live!";
       showToast("success", `${baseMsg}${gitSuffix}`);
       return true;
-    } catch {
-      showToast("error", "Network error while saving.");
+    } catch (err: any) {
+      const detail = err?.message ? ` (${err.message})` : "";
+      showToast("error", `Network error while saving${detail}`);
       return false;
     } finally {
       setSaving(false);

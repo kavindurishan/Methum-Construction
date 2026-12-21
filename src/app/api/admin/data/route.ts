@@ -17,6 +17,7 @@ import { syncCmsDataToGitHub } from "@/lib/gitSync";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
+export const maxDuration = 60;
 
 export async function GET() {
   if (!isAdminAuthenticated()) {

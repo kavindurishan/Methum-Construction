@@ -108,6 +108,7 @@ async function syncViaGitHubApi(
   const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
     headers,
     cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (getRes.ok) {
@@ -143,6 +144,7 @@ async function syncViaGitHubApi(
       ...(existingSha ? { sha: existingSha } : {}),
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!putRes.ok) {
