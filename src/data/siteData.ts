@@ -4,8 +4,8 @@ export interface MachineryItem {
   category: "Excavator" | "Roller" | "Backhoe" | "Truck" | "Specialized";
   type: "rent" | "sale" | "both";
   specs: {
-    weightOrCap: string;
-    engine: string;
+    weightOrCap?: string;
+    engine?: string;
     modelYear?: string;
     hoursUsed?: string;
     operator: string;
@@ -30,8 +30,6 @@ export interface ProjectItem {
   image?: string;
   /** Site photos (2-3 recommended), e.g. "/projects/pilisarana-1.jpg". Shown in a popup. */
   images?: string[];
-  /** 0-100, shown as a progress bar for Ongoing projects */
-  progress?: number;
 }
 
 export interface LaunchSettings {

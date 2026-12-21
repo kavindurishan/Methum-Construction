@@ -753,9 +753,6 @@ export default function AdminClient() {
                         category: "Excavator",
                         type: "rent",
                         specs: {
-                          weightOrCap: "",
-                          engine: "",
-                          modelYear: "",
                           operator: "Operator Included",
                         },
                         rateOrPrice: "",
@@ -806,7 +803,9 @@ export default function AdminClient() {
                         <div className="text-[11px] text-slate-400 space-y-0.5">
                           <div>Category: {item.category}</div>
                           <div>Rate/Price: {item.rateOrPrice}</div>
-                          <div>Weight/Cap: {item.specs.weightOrCap}</div>
+                          {item.specs.weightOrCap && (
+                            <div>Weight/Cap: {item.specs.weightOrCap}</div>
+                          )}
                         </div>
                       </div>
 
@@ -1567,22 +1566,6 @@ export default function AdminClient() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {editingProject.status === "Ongoing" && (
-                <Field
-                  label="Progress % (0-100)"
-                  value={editingProject.progress !== undefined ? String(editingProject.progress) : ""}
-                  onChange={(v) => {
-                    const n = parseInt(v.replace(/[^0-9]/g, ""), 10);
-                    setEditingProject({
-                      ...editingProject,
-                      progress: Number.isNaN(n) ? undefined : Math.min(100, n),
-                    });
-                  }}
-                />
-              )}
-            </div>
-
             <div>
               <label className="block text-slate-400 font-semibold mb-1">
                 Project Scope / Description
@@ -1823,41 +1806,6 @@ export default function AdminClient() {
                 value={editingMachinery.badge}
                 onChange={(v) =>
                   setEditingMachinery({ ...editingMachinery, badge: v })
-                }
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Field
-                label="Weight / Capacity"
-                required
-                value={editingMachinery.specs.weightOrCap}
-                onChange={(v) =>
-                  setEditingMachinery({
-                    ...editingMachinery,
-                    specs: { ...editingMachinery.specs, weightOrCap: v },
-                  })
-                }
-              />
-              <Field
-                label="Engine"
-                required
-                value={editingMachinery.specs.engine}
-                onChange={(v) =>
-                  setEditingMachinery({
-                    ...editingMachinery,
-                    specs: { ...editingMachinery.specs, engine: v },
-                  })
-                }
-              />
-              <Field
-                label="Model Year (Optional)"
-                value={editingMachinery.specs.modelYear || ""}
-                onChange={(v) =>
-                  setEditingMachinery({
-                    ...editingMachinery,
-                    specs: { ...editingMachinery.specs, modelYear: v },
-                  })
                 }
               />
             </div>

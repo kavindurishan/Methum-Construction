@@ -92,23 +92,6 @@ function Reveal({ children, index = 0 }: { children: React.ReactNode; index?: nu
   );
 }
 
-function ProgressBar({ value }: { value: number }) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide">
-        <span className="text-blue-500 dark:text-blue-400">Work in progress</span>
-        <span className="text-slate-700 dark:text-slate-200">{value}%</span>
-      </div>
-      <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-1000"
-          style={{ width: `${value}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
 function AnimatedCounter({ target }: { target: number }) {
   const [display, setDisplay] = useState(target);
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -540,9 +523,6 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                                 <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                                 <span className="truncate">{project.location}</span>
                               </p>
-                              {project.status === "Ongoing" && typeof project.progress === "number" && (
-                                <div className="pt-2"><ProgressBar value={project.progress} /></div>
-                              )}
                             </div>
 
                             <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
@@ -674,10 +654,6 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                 <div><strong className="text-slate-800 dark:text-slate-300">Client:</strong> {selected.client}</div>
                 <div><strong className="text-slate-800 dark:text-slate-300">Location:</strong> {selected.location}</div>
               </div>
-
-              {selected.status === "Ongoing" && typeof selected.progress === "number" && (
-                <ProgressBar value={selected.progress} />
-              )}
 
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{selected.scope}</p>
 

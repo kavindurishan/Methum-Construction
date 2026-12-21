@@ -225,39 +225,48 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                   </div>
 
                   {/* Compact Hairline Specs */}
-                  <div className="mt-3 divide-y divide-white/10 text-[11px] text-slate-400 bg-[#070b14]/80 px-3 py-1.5 rounded-xl border border-white/10">
-                    <div className="flex justify-between py-1.5 gap-2">
-                      <span className="text-slate-500">Capacity:</span>
-                      <span className="text-slate-200 font-semibold text-right">
-                        {machine.specs.weightOrCap}
-                      </span>
+                  {(machine.specs.weightOrCap ||
+                    machine.specs.engine ||
+                    showOperator ||
+                    machine.specs.modelYear) && (
+                    <div className="mt-3 divide-y divide-white/10 text-[11px] text-slate-400 bg-[#070b14]/80 px-3 py-1.5 rounded-xl border border-white/10">
+                      {machine.specs.weightOrCap && (
+                        <div className="flex justify-between py-1.5 gap-2">
+                          <span className="text-slate-500">Capacity:</span>
+                          <span className="text-slate-200 font-semibold text-right">
+                            {machine.specs.weightOrCap}
+                          </span>
+                        </div>
+                      )}
+                      {machine.specs.engine && (
+                        <div className="flex justify-between py-1.5 gap-2">
+                          <span className="text-slate-500">Power:</span>
+                          <span className="text-slate-200 font-semibold text-right">
+                            {machine.specs.engine}
+                          </span>
+                        </div>
+                      )}
+                      {showOperator ? (
+                        <div className="flex justify-between py-1.5 gap-2">
+                          <span className="text-slate-500">Operator:</span>
+                          <span
+                            className={`font-semibold text-right ${
+                              operatorNotIncluded ? "text-amber-400" : "text-emerald-400"
+                            }`}
+                          >
+                            {operatorNotIncluded ? "Operator Not Included" : "Operator Included"}
+                          </span>
+                        </div>
+                      ) : machine.specs.modelYear ? (
+                        <div className="flex justify-between py-1.5 gap-2">
+                          <span className="text-slate-500">Model Year:</span>
+                          <span className="text-slate-200 font-semibold text-right">
+                            {machine.specs.modelYear}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
-                    <div className="flex justify-between py-1.5 gap-2">
-                      <span className="text-slate-500">Power:</span>
-                      <span className="text-slate-200 font-semibold text-right">
-                        {machine.specs.engine}
-                      </span>
-                    </div>
-                    {showOperator ? (
-                      <div className="flex justify-between py-1.5 gap-2">
-                        <span className="text-slate-500">Operator:</span>
-                        <span
-                          className={`font-semibold text-right ${
-                            operatorNotIncluded ? "text-amber-400" : "text-emerald-400"
-                          }`}
-                        >
-                          {operatorNotIncluded ? "Operator Not Included" : "Operator Included"}
-                        </span>
-                      </div>
-                    ) : machine.specs.modelYear ? (
-                      <div className="flex justify-between py-1.5 gap-2">
-                        <span className="text-slate-500">Model Year:</span>
-                        <span className="text-slate-200 font-semibold text-right">
-                          {machine.specs.modelYear}
-                        </span>
-                      </div>
-                    ) : null}
-                  </div>
+                  )}
                 </div>
 
                 {/* Bottom Actions */}
@@ -371,25 +380,23 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
               {/* Body Specs & Booking Options */}
               <div className="p-6 space-y-6">
                 {/* Spec Matrix */}
-                <div
-                  className={`grid grid-cols-2 ${
-                    selectedMachine.type === "rent" || selectedMachine.specs.modelYear
-                      ? "sm:grid-cols-4"
-                      : "sm:grid-cols-3"
-                  } gap-3`}
-                >
-                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
-                    <div className="text-[10px] font-mono text-slate-500 uppercase">Capacity</div>
-                    <div className="text-xs font-bold text-white mt-1">
-                      {selectedMachine.specs.weightOrCap}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                  {selectedMachine.specs.weightOrCap && (
+                    <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                      <div className="text-[10px] font-mono text-slate-500 uppercase">Capacity</div>
+                      <div className="text-xs font-bold text-white mt-1">
+                        {selectedMachine.specs.weightOrCap}
+                      </div>
                     </div>
-                  </div>
-                  <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
-                    <div className="text-[10px] font-mono text-slate-500 uppercase">Engine</div>
-                    <div className="text-xs font-bold text-white mt-1">
-                      {selectedMachine.specs.engine}
+                  )}
+                  {selectedMachine.specs.engine && (
+                    <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
+                      <div className="text-[10px] font-mono text-slate-500 uppercase">Engine</div>
+                      <div className="text-xs font-bold text-white mt-1">
+                        {selectedMachine.specs.engine}
+                      </div>
                     </div>
-                  </div>
+                  )}
                   {selectedMachine.type === "rent" ? (
                     <div className="rounded-xl bg-[#070b14] border border-white/10 p-3">
                       <div className="text-[10px] font-mono text-slate-500 uppercase">Operator</div>
