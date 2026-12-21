@@ -163,8 +163,22 @@ function stripStandaloneRda(text: string): string {
 }
 
 function sanitizeSiteData(data: SiteData): SiteData {
+  const isLegacyWhatsapp = (val?: string) =>
+    Boolean(val && val.replace(/\D/g, "").endsWith("778277802"));
+
   return {
     ...data,
+    contacts: data.contacts
+      ? {
+          ...data.contacts,
+          whatsapp: isLegacyWhatsapp(data.contacts.whatsapp)
+            ? "+94777265015"
+            : data.contacts.whatsapp,
+          whatsappDisplay: isLegacyWhatsapp(data.contacts.whatsappDisplay)
+            ? "0777 26 50 15"
+            : data.contacts.whatsappDisplay,
+        }
+      : siteConfig.contacts,
     company: {
       ...data.company,
       certifications: Array.isArray(data.company?.certifications)
