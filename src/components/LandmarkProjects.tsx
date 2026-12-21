@@ -158,7 +158,14 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
 
-  const categories = ["All", "Roads & Highways", "Commercial Buildings", "Infrastructure"];
+  const categories = [
+    "All",
+    "Roads & Highways",
+    "Commercial Buildings",
+    "Infrastructure",
+    "Sports & Recreational Infrastructure",
+    "Building Renovation & Maintenance",
+  ];
   const uniqueYears = Array.from(new Set(data.projects.map((p) => p.year).filter(Boolean))).sort(
     (a, b) => b.localeCompare(a)
   );

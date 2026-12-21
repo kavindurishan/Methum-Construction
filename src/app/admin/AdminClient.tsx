@@ -1537,6 +1537,8 @@ export default function AdminClient() {
                   <option value="Roads & Highways">Roads & Highways</option>
                   <option value="Commercial Buildings">Commercial Buildings</option>
                   <option value="Infrastructure">Infrastructure</option>
+                  <option value="Sports & Recreational Infrastructure">Sports & Recreational Infrastructure</option>
+                  <option value="Building Renovation & Maintenance">Building Renovation & Maintenance</option>
                 </select>
               </div>
               <Field

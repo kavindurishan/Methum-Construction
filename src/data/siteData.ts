@@ -20,7 +20,12 @@ export interface MachineryItem {
 export interface ProjectItem {
   id: string;
   title: string;
-  category: "Roads & Highways" | "Commercial Buildings" | "Infrastructure";
+  category:
+    | "Roads & Highways"
+    | "Commercial Buildings"
+    | "Infrastructure"
+    | "Sports & Recreational Infrastructure"
+    | "Building Renovation & Maintenance";
   client: string;
   location: string;
   year: string;
