@@ -161,7 +161,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
   const categories = [
     "All",
     "Roads & Highways",
-    "Commercial Buildings",
+    "Building Construction",
     "Infrastructure",
     "Sports & Recreational Infrastructure",
     "Building Renovation & Maintenance",
@@ -481,7 +481,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                     >
                       {pageProjects.map((project, pIdx) => {
                         const photos = getPhotos(project);
-                        const PlaceholderIcon = project.category === "Roads & Highways" ? Route : project.category === "Commercial Buildings" ? Building2 : Layers;
+                        const PlaceholderIcon = project.category === "Roads & Highways" ? Route : project.category === "Building Construction" ? Building2 : Layers;
                         return (
                         <Reveal key={project.id} index={pIdx}>
                         <article

@@ -191,6 +191,10 @@ function sanitizeSiteData(data: SiteData): SiteData {
     projects: Array.isArray(data.projects)
       ? data.projects.map((proj) => ({
           ...proj,
+          category:
+            (proj.category as string) === "Commercial Buildings"
+              ? "Building Construction"
+              : proj.category,
           client: stripStandaloneRda(proj.client),
           scope: stripStandaloneRda(proj.scope),
           highlights: Array.isArray(proj.highlights)

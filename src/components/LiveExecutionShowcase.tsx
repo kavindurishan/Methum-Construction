@@ -71,7 +71,7 @@ export default function LiveExecutionShowcase() {
   const col3: JobsitePhoto[] = [
     {
       title: "District Secretariat Staircase & Cladding",
-      category: "Commercial Buildings",
+      category: "Building Construction",
       location: "Monaragala Administrative Complex",
       image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=700&q=80",
     },

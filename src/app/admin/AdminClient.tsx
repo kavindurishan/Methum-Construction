@@ -1561,7 +1561,7 @@ export default function AdminClient() {
                   className="w-full bg-[#070b14] border border-slate-700 rounded-xl px-3 py-2 text-white outline-none"
                 >
                   <option value="Roads & Highways">Roads & Highways</option>
-                  <option value="Commercial Buildings">Commercial Buildings</option>
+                  <option value="Building Construction">Building Construction</option>
                   <option value="Infrastructure">Infrastructure</option>
                   <option value="Sports & Recreational Infrastructure">Sports & Recreational Infrastructure</option>
                   <option value="Building Renovation & Maintenance">Building Renovation & Maintenance</option>

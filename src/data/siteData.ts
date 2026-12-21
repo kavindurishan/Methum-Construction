@@ -22,7 +22,7 @@ export interface ProjectItem {
   title: string;
   category:
     | "Roads & Highways"
-    | "Commercial Buildings"
+    | "Building Construction"
     | "Infrastructure"
     | "Sports & Recreational Infrastructure"
     | "Building Renovation & Maintenance";
@@ -343,7 +343,7 @@ export const siteConfig = {
     {
       id: "district-secretariat-staircase-cladding",
       title: "External Staircase Construction & Architectural Cladding Works",
-      category: "Commercial Buildings",
+      category: "Building Construction",
       client: "District Secretariat, Monaragala",
       location: "District Secretariat Complex, Monaragala",
       year: "2026",
@@ -359,7 +359,7 @@ export const siteConfig = {
     {
       id: "quarters-5a-repair",
       title: "Comprehensive Civil Renovation & Upgrading of Quarters 5A",
-      category: "Commercial Buildings",
+      category: "Building Construction",
       client: "District Secretariat, Monaragala",
       location: "District Secretariat Quarters, Monaragala",
       year: "2026",
@@ -391,7 +391,7 @@ export const siteConfig = {
     {
       id: "seva-piyasa-hulandawa-improvement",
       title: "Structural Improvement & Civil Upgrading of Seva Piyasa Building",
-      category: "Commercial Buildings",
+      category: "Building Construction",
       client: "Divisional Secretariat / Rural Development",
       location: "Hulandawa Left, Monaragala",
       year: "2026",
@@ -407,7 +407,7 @@ export const siteConfig = {
     {
       id: "katharagama-pilgrims-rest-renovation",
       title: "Architectural Renovation of Hindu Pilgrims Rest Complex",
-      category: "Commercial Buildings",
+      category: "Building Construction",
       client: "Sacred City Development Project",
       location: "Katharagama Sacred City",
       year: "2026",
