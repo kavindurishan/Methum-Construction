@@ -208,7 +208,7 @@ export default function ContactForm() {
 
           <div className="space-y-4 text-xs">
             <a
-              href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+              href="https://share.google/Nwpark9FKdm2dR684"
               target="_blank"
               rel="noreferrer"
               className="block bg-slate-50 dark:bg-[#070b14] p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition group"
@@ -226,7 +226,7 @@ export default function ContactForm() {
             </a>
 
             <a
-              href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+              href="https://share.google/Nwpark9FKdm2dR684"
               target="_blank"
               rel="noreferrer"
               className="block bg-slate-50 dark:bg-[#070b14] p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition group"

@@ -50,7 +50,7 @@ export default function ContactSection({ data = siteConfig as SiteData }: { data
             </div>
             <h4 className="font-bold text-white text-sm">Head Office &amp; Plant Yard</h4>
             <a
-              href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+              href="https://share.google/Nwpark9FKdm2dR684"
               target="_blank"
               rel="noreferrer"
               className="text-xs text-slate-400 hover:text-amber-400 hover:underline leading-relaxed block transition"

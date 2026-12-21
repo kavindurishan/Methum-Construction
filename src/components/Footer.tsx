@@ -495,7 +495,7 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
 
                 {/* Plant Yard / Head Office */}
                 <a
-                  href="https://maps.google.com/?q=222/1,+Temple+Road,+Badalkumbura,+Sri+Lanka"
+                  href="https://share.google/Nwpark9FKdm2dR684"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center space-x-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/80 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-all group shadow-sm dark:shadow-none"
