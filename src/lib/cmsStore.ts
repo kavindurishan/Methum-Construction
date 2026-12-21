@@ -41,7 +41,7 @@ declare global {
   var _methumMongoCachedUri: string | undefined;
 }
 
-function resolveMongoUri(): string | null {
+export function resolveMongoUri(): string | null {
   const uri =
     process.env.MONGODB_URI ||
     process.env.MONGO_URI ||
@@ -51,7 +51,7 @@ function resolveMongoUri(): string | null {
   return uri && uri.trim() ? uri.trim() : null;
 }
 
-function resolveMongoDbName(uri: string): string {
+export function resolveMongoDbName(uri: string): string {
   if (process.env.MONGODB_DB?.trim()) {
     return process.env.MONGODB_DB.trim();
   }
@@ -67,7 +67,10 @@ function resolveMongoDbName(uri: string): string {
   return "methum_constructions";
 }
 
-function getMongoClient(uri: string, forceReset = false): Promise<MongoClient> {
+export function getMongoClient(
+  uri: string,
+  forceReset = false
+): Promise<MongoClient> {
   if (
     forceReset ||
     !global._methumMongoClientPromise ||

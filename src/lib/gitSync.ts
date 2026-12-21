@@ -56,13 +56,21 @@ async function syncViaLocalGit(
   await fs.mkdir(path.dirname(LOCAL_CMS_FILE), { recursive: true });
   await fs.writeFile(LOCAL_CMS_FILE, serializedJson, "utf8");
 
-  // Stage ONLY data/cms-data.json so unrelated workspace edits are never committed
-  await runGit(["add", "--", CMS_RELATIVE_PATH]);
+  // Stage ONLY data/cms-data.json (and public/uploads if present) so unrelated workspace edits are never committed
+  const pathsToSync = [CMS_RELATIVE_PATH];
+  try {
+    await fs.access(path.join(process.cwd(), "public", "uploads"));
+    pathsToSync.push("public/uploads");
+  } catch {
+    // No local uploads folder
+  }
 
-  // Check if data/cms-data.json actually has staged changes
+  await runGit(["add", "--", ...pathsToSync]);
+
+  // Check if synced paths actually have staged changes
   let hasChanges = false;
   try {
-    await runGit(["diff", "--cached", "--quiet", "--", CMS_RELATIVE_PATH]);
+    await runGit(["diff", "--cached", "--quiet", "--", ...pathsToSync]);
     hasChanges = false;
   } catch {
     hasChanges = true;
@@ -72,7 +80,7 @@ async function syncViaLocalGit(
     return { synced: true, method: "local-git", skipped: true };
   }
 
-  await runGit(["commit", "-m", commitMessage, "--", CMS_RELATIVE_PATH]);
+  await runGit(["commit", "-m", commitMessage, "--", ...pathsToSync]);
   const { stdout: shaOut } = await runGit(["rev-parse", "--short", "HEAD"]);
   await runGit(["push"]);
 

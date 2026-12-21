@@ -67,6 +67,65 @@ async function compressImageToDataUrl(file: File): Promise<string> {
   });
 }
 
+async function uploadImageDataUrl(dataUrl: string): Promise<string> {
+  if (!dataUrl.startsWith("data:image/")) return dataUrl;
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dataUrl }),
+    cache: "no-store",
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json?.url) {
+    throw new Error(json?.error || `Image upload failed (HTTP ${res.status})`);
+  }
+  return json.url as string;
+}
+
+async function offloadEmbeddedImages(payload: SiteData): Promise<SiteData> {
+  const cache = new Map<string, string>();
+  const offload = async (src?: string): Promise<string | undefined> => {
+    if (!src || !src.startsWith("data:image/")) return src;
+    const hit = cache.get(src);
+    if (hit) return hit;
+    const url = await uploadImageDataUrl(src);
+    cache.set(src, url);
+    return url;
+  };
+
+  const projects = await Promise.all(
+    payload.projects.map(async (proj) => {
+      const nextImage = await offload(proj.image);
+      const nextImages = Array.isArray(proj.images)
+        ? ((await Promise.all(proj.images.map((img) => offload(img)))).filter(
+            Boolean
+          ) as string[])
+        : proj.images;
+      return {
+        ...proj,
+        ...(nextImage !== undefined ? { image: nextImage } : {}),
+        ...(nextImages !== undefined ? { images: nextImages } : {}),
+      };
+    })
+  );
+
+  const machinery = await Promise.all(
+    payload.machinery.map(async (item) => {
+      const nextImage = await offload(item.image);
+      return {
+        ...item,
+        ...(nextImage !== undefined ? { image: nextImage } : {}),
+      };
+    })
+  );
+
+  return {
+    ...payload,
+    projects,
+    machinery,
+  };
+}
+
 export default function AdminClient() {
   // Opening or returning to the admin panel resets the "view full site" preview cookie,
   // so the public domain tab always shows what real visitors see until "View Site" is clicked.
@@ -230,10 +289,12 @@ export default function AdminClient() {
     overrideData?: SiteData,
     commitMessage?: string
   ): Promise<boolean> => {
-    const payload = overrideData || data;
-    if (!payload) return false;
+    const rawPayload = overrideData || data;
+    if (!rawPayload) return false;
     setSaving(true);
     try {
+      // Offload any embedded base64 images to /api/admin/upload so PUT /api/admin/data stays tiny
+      const payload = await offloadEmbeddedImages(rawPayload);
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
@@ -1688,12 +1749,17 @@ export default function AdminClient() {
                     e.target.value = "";
                     if (!files.length) return;
                     try {
-                      const added = await Promise.all(files.map((f) => compressImageToDataUrl(f)));
+                      const added: string[] = [];
+                      for (const f of files) {
+                        const dataUrl = await compressImageToDataUrl(f);
+                        const url = await uploadImageDataUrl(dataUrl);
+                        added.push(url);
+                      }
                       setEditingProject((prev) =>
                         prev ? { ...prev, images: [...(prev.images || []), ...added].slice(0, 6) } : prev
                       );
-                    } catch {
-                      showToast("error", "Could not process image file.");
+                    } catch (err: any) {
+                      showToast("error", err?.message || "Could not upload image file.");
                     }
                   }}
                 />
@@ -1914,12 +1980,13 @@ export default function AdminClient() {
                     if (!file) return;
                     try {
                       const compressed = await compressImageToDataUrl(file);
+                      const uploadedUrl = await uploadImageDataUrl(compressed);
                       setEditingMachinery({
                         ...editingMachinery,
-                        image: compressed,
+                        image: uploadedUrl,
                       });
-                    } catch {
-                      showToast("error", "Could not process image file.");
+                    } catch (err: any) {
+                      showToast("error", err?.message || "Could not upload image file.");
                     }
                   }}
                 />
