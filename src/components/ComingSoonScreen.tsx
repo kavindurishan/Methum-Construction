@@ -7,6 +7,7 @@ import type { SiteData } from "@/lib/cmsStore";
 import { parseSriLankaLaunchDate } from "@/lib/launchMode";
 import { LAUNCH_REVEAL_EVENT } from "@/components/LaunchRevealOverlay";
 import { ShieldCheck, Phone, Mail, MapPin, Calendar } from "lucide-react";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 interface CountdownParts {
   days: number;
@@ -287,6 +288,7 @@ export default function ComingSoonScreen({
                 rel="noopener noreferrer"
                 className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition"
               >
+                <WhatsAppIcon className="w-4 h-4" />
                 <span>WhatsApp Dispatch ({data.contacts.whatsappDisplay || data.contacts.hotlines[1]})</span>
               </a>
 

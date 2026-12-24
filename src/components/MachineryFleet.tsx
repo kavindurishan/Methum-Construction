@@ -297,32 +297,53 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
         </div>
 
         {/* Fleet Yard Banner */}
-        <div className="rounded-2xl bg-[#0b1120]/90 border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+        <div className="rounded-2xl bg-[#0b1120]/90 border border-white/10 hover:border-amber-500/30 transition p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+          <a
+            href="https://share.google/Nwpark9FKdm2dR684"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-4 group"
+          >
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 group-hover:bg-amber-500/20 group-hover:border-amber-500/50 flex items-center justify-center shrink-0 transition">
               <MapPin className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-white font-bold text-sm">
-                Machinery Yard &amp; Operations Depot
+              <div className="text-white group-hover:text-amber-400 font-bold text-sm transition flex flex-wrap items-center gap-2">
+                <span>Machinery Yard &amp; Operations Depot</span>
+                <span className="text-[11px] font-semibold text-amber-400 group-hover:underline">
+                  View on Map →
+                </span>
               </div>
               <p className="text-slate-400 mt-0.5">
                 Address:{" "}
-                <strong className="text-slate-200">{data.contacts.machineryYard.address}</strong>
+                <strong className="text-slate-200 group-hover:text-amber-300 transition">
+                  {data.contacts.machineryYard.address}
+                </strong>
               </p>
               <p className="text-slate-500 text-[11px] mt-0.5">
                 Available for live equipment inspection, trial runs, and low-bed transport mobilization.
               </p>
             </div>
-          </div>
-
-          <a
-            href={`tel:${data.contacts.hotlines[1].replace(/\s+/g, "")}`}
-            className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition whitespace-nowrap inline-flex items-center gap-2"
-          >
-            <Phone className="w-4 h-4" />
-            <span>Call Dispatch: {data.contacts.hotlines[1]}</span>
           </a>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="https://share.google/Nwpark9FKdm2dR684"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-500/40 text-amber-400 font-bold transition whitespace-nowrap inline-flex items-center gap-2"
+            >
+              <MapPin className="w-4 h-4" />
+              <span>View on Map</span>
+            </a>
+            <a
+              href={`tel:${data.contacts.hotlines[1].replace(/\s+/g, "")}`}
+              className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition whitespace-nowrap inline-flex items-center gap-2"
+            >
+              <Phone className="w-4 h-4" />
+              <span>Call Dispatch: {data.contacts.hotlines[1]}</span>
+            </a>
+          </div>
         </div>
       </div>
 

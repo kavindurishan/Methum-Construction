@@ -13,8 +13,8 @@ import {
   Route,
   Building2,
   Layers,
-  MessageCircle,
 } from "lucide-react";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { siteConfig } from "@/data/siteData";
 import type { ProjectItem } from "@/data/siteData";
 import type { SiteData } from "@/lib/cmsStore";
@@ -696,7 +696,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs uppercase tracking-wider transition"
                 >
-                  <MessageCircle className="w-4 h-4" /> WhatsApp Quote
+                  <WhatsAppIcon className="w-4 h-4" /> WhatsApp Quote
                 </a>
                 <Link
                   href="/#contact"
