@@ -579,22 +579,35 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header image / gallery */}
-            <div className="relative h-56 sm:h-72 w-full bg-slate-950">
+            <div className="relative h-72 sm:h-[440px] w-full bg-slate-950 overflow-hidden flex items-center justify-center">
               {photos.length > 0 ? (
-                <FadeImg src={photos[photoIdx]} alt={selected.title} className="w-full h-full object-cover" />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photos[photoIdx]}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-30 pointer-events-none select-none"
+                  />
+                  <FadeImg
+                    src={photos[photoIdx]}
+                    alt={selected.title}
+                    className="relative z-10 w-full h-full object-contain"
+                  />
+                </>
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
                   <Layers className="w-16 h-16 text-amber-500/60" />
                 </div>
               )}
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white backdrop-blur-md border border-white/20">
+              <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white backdrop-blur-md border border-white/20">
                 {selected.category}
               </span>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close"
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -604,7 +617,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                     type="button"
                     aria-label="Previous photo"
                     onClick={() => setPhotoIdx((i) => (i > 0 ? i - 1 : photos.length - 1))}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -612,11 +625,11 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                     type="button"
                     aria-label="Next photo"
                     onClick={() => setPhotoIdx((i) => (i < photos.length - 1 ? i + 1 : 0))}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center cursor-pointer transition"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
-                  <span className="absolute bottom-3 right-3 px-2 py-1 rounded-full text-[10px] font-bold bg-black/60 text-white">
+                  <span className="absolute bottom-3 right-3 z-20 px-2 py-1 rounded-full text-[10px] font-bold bg-black/60 text-white">
                     {photoIdx + 1} / {photos.length}
                   </span>
                 </>
