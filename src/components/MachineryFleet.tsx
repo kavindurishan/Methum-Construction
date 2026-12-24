@@ -16,11 +16,16 @@ import {
   Clock,
   Wrench,
   Gauge,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+
+const MACHINERY_PER_PAGE = 4;
 
 export default function MachineryFleet({ data = siteConfig as SiteData }: { data?: SiteData }) {
   const [filterType, setFilterType] = useState<"all" | "rent" | "sale">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState<number>(0);
   const [selectedMachine, setSelectedMachine] = useState<MachineryItem | null>(null);
   const [hireRateMode, setHireRateMode] = useState<"wet" | "dry">("wet");
   const [hireDuration, setHireDuration] = useState<"Daily" | "Weekly" | "Monthly">("Monthly");
@@ -38,6 +43,34 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
 
     return matchesType && matchesCategory;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredFleet.length / MACHINERY_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages - 1);
+
+  const pages = Array.from({ length: totalPages }, (_, pageIdx) =>
+    filteredFleet.slice(
+      pageIdx * MACHINERY_PER_PAGE,
+      (pageIdx + 1) * MACHINERY_PER_PAGE
+    )
+  );
+
+  const handleFilterTypeChange = (type: "all" | "rent" | "sale") => {
+    setFilterType(type);
+    setCurrentPage(0);
+  };
+
+  const handleCategoryChange = (cat: string) => {
+    setCategoryFilter(cat);
+    setCurrentPage(0);
+  };
+
+  const handlePrev = () => {
+    setCurrentPage((prev) => Math.max(0, prev - 1));
+  };
+
+  const handleNext = () => {
+    setCurrentPage((prev) => Math.min(totalPages - 1, prev + 1));
+  };
 
   useEffect(() => {
     if (!selectedMachine) return;
@@ -93,7 +126,7 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
           <div className="flex items-center gap-1 p-1.5 bg-[#0b1120] rounded-xl border border-white/10 text-xs font-semibold self-start md:self-end">
             <button
               type="button"
-              onClick={() => setFilterType("all")}
+              onClick={() => handleFilterTypeChange("all")}
               className={`px-4 py-2 rounded-lg transition font-bold cursor-pointer ${
                 filterType === "all"
                   ? "bg-amber-500 text-slate-950"
@@ -104,7 +137,7 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
             </button>
             <button
               type="button"
-              onClick={() => setFilterType("rent")}
+              onClick={() => handleFilterTypeChange("rent")}
               className={`px-4 py-2 rounded-lg transition font-bold cursor-pointer ${
                 filterType === "rent"
                   ? "bg-amber-500 text-slate-950"
@@ -115,7 +148,7 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
             </button>
             <button
               type="button"
-              onClick={() => setFilterType("sale")}
+              onClick={() => handleFilterTypeChange("sale")}
               className={`px-4 py-2 rounded-lg transition font-bold cursor-pointer ${
                 filterType === "sale"
                   ? "bg-blue-600 text-white"
@@ -137,7 +170,7 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
             <button
               key={cat}
               type="button"
-              onClick={() => setCategoryFilter(cat)}
+              onClick={() => handleCategoryChange(cat)}
               className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                 categoryFilter === cat
                   ? "bg-amber-500/15 border-amber-500/60 text-amber-400"
@@ -149,9 +182,59 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
           ))}
         </div>
 
-        {/* Machinery Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {filteredFleet.map((machine) => {
+        {/* Machinery Sideways Carousel (4 per slide) */}
+        {filteredFleet.length === 0 ? (
+          <div className="bg-[#0b1120]/90 border border-white/10 rounded-2xl p-10 text-center space-y-3">
+            <p className="text-slate-300 text-sm font-semibold">
+              No machinery matches the selected filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType("all");
+                setCategoryFilter("All");
+                setCurrentPage(0);
+              }}
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer"
+            >
+              Show All Fleet
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <div className="relative group/carousel">
+              {totalPages > 1 && safePage > 0 && (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Slide left"
+                  className="flex absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a0f1d]/95 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/40 shadow-2xl shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+              {totalPages > 1 && safePage < totalPages - 1 && (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Slide right"
+                  className="flex absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a0f1d]/95 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/40 shadow-2xl shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+
+              <div className="overflow-hidden rounded-2xl">
+                <div
+                  className="flex items-start transition-transform duration-500 ease-out"
+                  style={{ transform: `translateX(-${safePage * 100}%)` }}
+                >
+                  {pages.map((pageFleet, pageIdx) => (
+                    <div
+                      key={pageIdx}
+                      className="w-full shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+                    >
+                      {pageFleet.map((machine) => {
             const isSale = machine.type === "sale";
             const isBoth = machine.type === "both";
             const showOperator = machine.type === "rent" && Boolean(machine.specs.operator);
@@ -293,8 +376,32 @@ export default function MachineryFleet({ data = siteConfig as SiteData }: { data
                 </div>
               </div>
             );
-          })}
-        </div>
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-1">
+                {pages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setCurrentPage(idx)}
+                    aria-label={`Go to machinery page ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      idx === safePage
+                        ? "w-7 bg-amber-500"
+                        : "w-2 bg-slate-700 hover:bg-amber-400/70"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Fleet Yard Banner */}
         <div className="rounded-2xl bg-[#0b1120]/90 border border-white/10 hover:border-amber-500/30 transition p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">

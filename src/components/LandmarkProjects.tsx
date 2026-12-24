@@ -208,11 +208,11 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
   };
 
   const handlePrev = () => {
-    setCurrentPage((prev) => (prev > 0 ? prev - 1 : totalPages - 1));
+    setCurrentPage((prev) => Math.max(0, prev - 1));
   };
 
   const handleNext = () => {
-    setCurrentPage((prev) => (prev < totalPages - 1 ? prev + 1 : 0));
+    setCurrentPage((prev) => Math.min(totalPages - 1, prev + 1));
   };
 
   return (
@@ -448,25 +448,25 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
           <div className="space-y-5">
             {/* Sideways Sliding Viewport + Floating Side Arrows */}
             <div className="relative group/carousel">
-              {totalPages > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    aria-label="Slide left"
-                    className="flex absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-[#0a0f1d]/95 hover:bg-amber-500 dark:hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 dark:hover:text-slate-950 border border-amber-500/40 shadow-xl dark:shadow-2xl dark:shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    aria-label="Slide right"
-                    className="flex absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-[#0a0f1d]/95 hover:bg-amber-500 dark:hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 dark:hover:text-slate-950 border border-amber-500/40 shadow-xl dark:shadow-2xl dark:shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
+              {totalPages > 1 && safePage > 0 && (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Slide left"
+                  className="flex absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-[#0a0f1d]/95 hover:bg-amber-500 dark:hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 dark:hover:text-slate-950 border border-amber-500/40 shadow-xl dark:shadow-2xl dark:shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+              {totalPages > 1 && safePage < totalPages - 1 && (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Slide right"
+                  className="flex absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-[#0a0f1d]/95 hover:bg-amber-500 dark:hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 dark:hover:text-slate-950 border border-amber-500/40 shadow-xl dark:shadow-2xl dark:shadow-black/60 backdrop-blur items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
               )}
 
               <div className="overflow-hidden rounded-2xl">
@@ -560,6 +560,24 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                 </div>
               </div>
             </div>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-1">
+                {pages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setCurrentPage(idx)}
+                    aria-label={`Go to projects page ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      idx === safePage
+                        ? "w-7 bg-amber-500"
+                        : "w-2 bg-slate-300 dark:bg-slate-700 hover:bg-amber-400/70"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
