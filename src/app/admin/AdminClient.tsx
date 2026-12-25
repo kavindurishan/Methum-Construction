@@ -28,6 +28,14 @@ import type { MachineryItem, ProjectItem } from "@/data/siteData";
 import { isComingSoonActive } from "@/lib/launchMode";
 import { CMS_SYNC_STORAGE_KEY } from "@/components/LaunchStatusWatcher";
 import { LAUNCH_REVEAL_EVENT } from "@/components/LaunchRevealOverlay";
+import {
+  formatPhone10,
+  isValidPhone10,
+  PHONE_10_MAX_LENGTH,
+  PHONE_10_PATTERN,
+  PHONE_10_TITLE,
+  toWhatsAppE164,
+} from "@/lib/phoneFormat";
 
 type TabId = "projects" | "machinery" | "company" | "extras" | "launch";
 
@@ -291,6 +299,25 @@ export default function AdminClient() {
   ): Promise<boolean> => {
     const rawPayload = overrideData || data;
     if (!rawPayload) return false;
+
+    const phoneChecks: Array<[string, string | undefined]> = [
+      ["Hotline 1 (Office)", rawPayload.contacts.hotlines?.[0]],
+      ["Hotline 2 (Mobile / Yard)", rawPayload.contacts.hotlines?.[1]],
+      [
+        "WhatsApp Number",
+        rawPayload.contacts.whatsappDisplay || rawPayload.contacts.whatsapp,
+      ],
+    ];
+    for (const [label, val] of phoneChecks) {
+      if (val && val.trim() && !isValidPhone10(val)) {
+        showToast(
+          "error",
+          `${label} must be a valid 10-digit phone number (e.g. 077 123 4567).`
+        );
+        return false;
+      }
+    }
+
     setSaving(true);
     try {
       // Offload any embedded base64 images to /api/admin/upload so PUT /api/admin/data stays tiny
@@ -1068,35 +1095,60 @@ export default function AdminClient() {
                     />
                     <Field
                       label="Hotline 1 (Office)"
-                      value={data.contacts.hotlines[0] || ""}
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={PHONE_10_MAX_LENGTH}
+                      pattern={PHONE_10_PATTERN}
+                      title={PHONE_10_TITLE}
+                      placeholder="e.g. 055 225 0610"
+                      value={formatPhone10(data.contacts.hotlines[0] || "")}
                       onChange={(v) =>
                         updateData((p) => {
                           const h = [...p.contacts.hotlines];
-                          h[0] = v;
+                          h[0] = formatPhone10(v);
                           return { ...p, contacts: { ...p.contacts, hotlines: h } };
                         })
                       }
                     />
                     <Field
                       label="Hotline 2 (Mobile / Yard)"
-                      value={data.contacts.hotlines[1] || ""}
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={PHONE_10_MAX_LENGTH}
+                      pattern={PHONE_10_PATTERN}
+                      title={PHONE_10_TITLE}
+                      placeholder="e.g. 077 726 5015"
+                      value={formatPhone10(data.contacts.hotlines[1] || "")}
                       onChange={(v) =>
                         updateData((p) => {
                           const h = [...p.contacts.hotlines];
-                          h[1] = v;
+                          h[1] = formatPhone10(v);
                           return { ...p, contacts: { ...p.contacts, hotlines: h } };
                         })
                       }
                     />
                     <Field
-                      label="WhatsApp Number (+94...)"
-                      value={data.contacts.whatsapp}
-                      onChange={(v) =>
+                      label="WhatsApp Number (10 digits)"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={PHONE_10_MAX_LENGTH}
+                      pattern={PHONE_10_PATTERN}
+                      title={PHONE_10_TITLE}
+                      placeholder="e.g. 077 726 5015"
+                      value={formatPhone10(
+                        data.contacts.whatsappDisplay || data.contacts.whatsapp || ""
+                      )}
+                      onChange={(v) => {
+                        const formatted = formatPhone10(v);
                         updateData((p) => ({
                           ...p,
-                          contacts: { ...p.contacts, whatsapp: v },
-                        }))
-                      }
+                          contacts: {
+                            ...p.contacts,
+                            whatsappDisplay: formatted,
+                            whatsapp: toWhatsAppE164(formatted),
+                          },
+                        }));
+                      }}
                     />
                     <Field
                       label="Email Address"
@@ -2019,17 +2071,34 @@ function Field({
   value,
   onChange,
   required = false,
+  type = "text",
+  inputMode,
+  maxLength,
+  pattern,
+  title,
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   required?: boolean;
+  type?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  maxLength?: number;
+  pattern?: string;
+  title?: string;
+  placeholder?: string;
 }) {
   return (
     <div>
       <label className="block text-slate-400 font-semibold mb-1">{label}</label>
       <input
-        type="text"
+        type={type}
+        inputMode={inputMode}
+        maxLength={maxLength}
+        pattern={pattern}
+        title={title}
+        placeholder={placeholder}
         required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}

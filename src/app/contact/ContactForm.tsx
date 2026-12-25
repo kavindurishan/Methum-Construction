@@ -3,6 +3,13 @@
 import React, { useState } from "react";
 import { siteConfig } from "@/data/siteData";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import {
+  formatPhone10,
+  isValidPhone10,
+  PHONE_10_MAX_LENGTH,
+  PHONE_10_PATTERN,
+  PHONE_10_TITLE,
+} from "@/lib/phoneFormat";
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -15,14 +22,33 @@ export default function ContactForm() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
+
+  const handlePhoneChange = (rawValue: string) => {
+    const formatted = formatPhone10(rawValue);
+    setFormData((prev) => ({ ...prev, phone: formatted }));
+    if (phoneError && isValidPhone10(formatted)) {
+      setPhoneError("");
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidPhone10(formData.phone)) {
+      setPhoneError(PHONE_10_TITLE);
+      return;
+    }
+    setPhoneError("");
     setSubmitted(true);
   };
 
   const handleWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.phone && !isValidPhone10(formData.phone)) {
+      setPhoneError(PHONE_10_TITLE);
+      return;
+    }
+    setPhoneError("");
     const text = `*New Contact Request - Methum Construction*
 ---------------------------------------
 *Name:* ${formData.name || "Client"}
@@ -107,12 +133,32 @@ export default function ContactForm() {
                 </label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={PHONE_10_MAX_LENGTH}
+                  pattern={PHONE_10_PATTERN}
+                  title={PHONE_10_TITLE}
                   placeholder="e.g. 077 123 4567"
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
+                  onChange={(e) => handlePhoneChange(e.target.value)}
+                  onBlur={() => {
+                    if (formData.phone && !isValidPhone10(formData.phone)) {
+                      setPhoneError(PHONE_10_TITLE);
+                    }
+                  }}
+                  aria-invalid={Boolean(phoneError)}
+                  className={`w-full bg-slate-50 dark:bg-[#070b14] border rounded-xl p-3 text-slate-900 dark:text-slate-200 focus:outline-none transition ${
+                    phoneError
+                      ? "border-red-500 focus:border-red-500"
+                      : "border-slate-300 dark:border-slate-700 focus:border-amber-500 dark:focus:border-amber-400"
+                  }`}
                   required
                 />
+                {phoneError && (
+                  <p className="mt-1 text-[11px] font-medium text-red-500 dark:text-red-400">
+                    {phoneError}
+                  </p>
+                )}
               </div>
             </div>
 
