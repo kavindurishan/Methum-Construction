@@ -13,6 +13,8 @@ import {
   Route,
   Building2,
   Layers,
+  Wrench,
+  Compass,
 } from "lucide-react";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { siteConfig } from "@/data/siteData";
@@ -23,6 +25,114 @@ const PROJECTS_PER_PAGE = 6;
 
 const getPhotos = (p: ProjectItem): string[] =>
   p.images?.length ? p.images : p.image ? [p.image] : [];
+
+const getCategoryIcon = (category: string) => {
+  switch (category) {
+    case "Roads & Highways":
+      return Route;
+    case "Building Construction":
+      return Building2;
+    case "Sports & Recreational Infrastructure":
+      return Compass;
+    case "Building Renovation & Maintenance":
+      return Wrench;
+    default:
+      return Layers;
+  }
+};
+
+/** Branded CAD / engineering blueprint cover for projects without site photos yet. */
+function ProjectBlueprintCover({
+  project,
+  variant = "card",
+}: {
+  project: ProjectItem;
+  variant?: "card" | "modal";
+}) {
+  const Icon = getCategoryIcon(project.category);
+  const isOngoing = project.status === "Ongoing";
+  const isModal = variant === "modal";
+
+  return (
+    <div className="relative w-full h-full overflow-hidden bg-gradient-to-br from-[#070d1c] via-[#0c1730] to-[#0a1224] select-none">
+      {/* Fine CAD blueprint grid */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-60"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+      {/* Major structural grid lines */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-70"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(245,158,11,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(245,158,11,0.07) 1px, transparent 1px)",
+          backgroundSize: "96px 96px",
+        }}
+      />
+      {/* Ambient radial glow */}
+      <div
+        aria-hidden="true"
+        className={`absolute -bottom-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none ${
+          isOngoing ? "bg-sky-500/15" : "bg-emerald-500/15"
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"
+      />
+
+      {/* Subtle architectural corner brackets */}
+      <span className="absolute bottom-3 left-3 w-3 h-3 border-b border-l border-amber-500/35 pointer-events-none" />
+      <span className="absolute bottom-3 right-3 w-3 h-3 border-b border-r border-amber-500/35 pointer-events-none" />
+
+      {/* Center engineering emblem & dossier metadata */}
+      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center px-6 pt-8 pb-5 text-center">
+        <div
+          className={`rounded-2xl bg-slate-900/75 border border-amber-500/30 shadow-[0_0_24px_-6px_rgba(245,158,11,0.25)] flex items-center justify-center transition-transform duration-500 group-hover:scale-105 ${
+            isModal ? "w-16 h-16 mb-4" : "w-12 h-12 mb-3"
+          }`}
+        >
+          <Icon className={`${isModal ? "w-8 h-8" : "w-6 h-6"} text-amber-400`} />
+        </div>
+
+        <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-amber-400/80 font-bold">
+          Methum Engineering // Dossier
+        </div>
+
+        {isModal && (
+          <div className="mt-1.5 text-sm font-bold text-white/90 max-w-md line-clamp-2">
+            {project.title}
+          </div>
+        )}
+
+        <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono text-slate-300">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              isOngoing ? "bg-sky-400 animate-pulse" : "bg-emerald-400"
+            }`}
+          />
+          <span>
+            {isOngoing ? "Site Documentation In Progress" : "Verified Contract Record"}
+          </span>
+        </div>
+      </div>
+
+      {/* Bottom fade into card body */}
+      {!isModal && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#0a0f1d] to-transparent pointer-events-none"
+        />
+      )}
+    </div>
+  );
+}
 
 /** Lazy-loaded image that fades in from a blur once loaded. */
 function FadeImg({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
@@ -181,7 +291,10 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
     const matchStatus = activeStatus === "All" || p.status === activeStatus;
     return matchCategory && matchYear && matchStatus;
   }).sort((a, b) => {
-    // Ongoing first, then by year (newest first); same year keeps the order they were added.
+    // Projects with real photos first, then Ongoing before Completed, then newest year first.
+    const hasPhotoA = getPhotos(a).length > 0 ? 0 : 1;
+    const hasPhotoB = getPhotos(b).length > 0 ? 0 : 1;
+    if (hasPhotoA !== hasPhotoB) return hasPhotoA - hasPhotoB;
     const rank = (s: string) => (s === "Ongoing" ? 0 : 1);
     if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
     return (b.year || "").localeCompare(a.year || "");
@@ -481,7 +594,6 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                     >
                       {pageProjects.map((project, pIdx) => {
                         const photos = getPhotos(project);
-                        const PlaceholderIcon = project.category === "Roads & Highways" ? Route : project.category === "Building Construction" ? Building2 : Layers;
                         return (
                         <Reveal key={project.id} index={pIdx}>
                         <article
@@ -491,30 +603,35 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                           {/* Top media */}
                           <div className="relative h-56 w-full overflow-hidden bg-slate-950">
                             {photos.length > 0 ? (
-                              <FadeImg
-                                src={photos[0]}
-                                alt={project.title}
-                                className="w-full h-full object-cover group-hover:scale-105"
-                              />
+                              <>
+                                <FadeImg
+                                  src={photos[0]}
+                                  alt={project.title}
+                                  className="w-full h-full object-cover contrast-[1.04] saturate-[0.94] group-hover:saturate-100 group-hover:scale-105"
+                                />
+                                {/* Top & bottom cinematic vignette so raw site photos blend cleanly with dark cards & badges */}
+                                <div
+                                  aria-hidden="true"
+                                  className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-transparent to-[#0a0f1d]/90 pointer-events-none"
+                                />
+                              </>
                             ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
-                                <PlaceholderIcon className="w-16 h-16 text-amber-500/60 group-hover:scale-110 transition-transform duration-500" />
-                              </div>
+                              <ProjectBlueprintCover project={project} variant="card" />
                             )}
-                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white backdrop-blur-md border border-white/20">
+                            <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-slate-950/70 text-white backdrop-blur-md border border-white/15">
                               {project.category}
                             </span>
                             <span
-                              className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border ${
+                              className={`absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border ${
                                 project.status === "Completed"
-                                  ? "bg-emerald-500/30 text-emerald-100 border-emerald-300/40"
-                                  : "bg-blue-500/30 text-blue-100 border-blue-300/40"
+                                  ? "bg-emerald-950/70 text-emerald-200 border-emerald-400/35"
+                                  : "bg-sky-950/70 text-sky-200 border-sky-400/35"
                               }`}
                             >
                               {project.status} ({project.year})
                             </span>
                             {photos.length > 1 && (
-                              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-black/55 text-white backdrop-blur-md">
+                              <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-slate-950/75 text-white backdrop-blur-md border border-white/15">
                                 <Camera className="w-3 h-3" /> {photos.length}
                               </span>
                             )}
@@ -614,9 +731,7 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
                   />
                 </>
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#0f1a33] to-amber-900/40 flex items-center justify-center">
-                  <Layers className="w-16 h-16 text-amber-500/60" />
-                </div>
+                <ProjectBlueprintCover project={selected} variant="modal" />
               )}
               <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white backdrop-blur-md border border-white/20">
                 {selected.category}
