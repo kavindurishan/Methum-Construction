@@ -291,13 +291,22 @@ export default function LandmarkProjects({ data = siteConfig as SiteData }: { da
     const matchStatus = activeStatus === "All" || p.status === activeStatus;
     return matchCategory && matchYear && matchStatus;
   }).sort((a, b) => {
-    // Projects with real photos first, then Ongoing before Completed, then newest year first.
-    const hasPhotoA = getPhotos(a).length > 0 ? 0 : 1;
-    const hasPhotoB = getPhotos(b).length > 0 ? 0 : 1;
-    if (hasPhotoA !== hasPhotoB) return hasPhotoA - hasPhotoB;
+    // 1. Ongoing projects always come first regardless of whether they have photos.
     const rank = (s: string) => (s === "Ongoing" ? 0 : 1);
     if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
-    return (b.year || "").localeCompare(a.year || "");
+
+    // 2. Newest year first (e.g. 2026 before 2025).
+    const yearDiff = (b.year || "").localeCompare(a.year || "");
+    if (yearDiff !== 0) return yearDiff;
+
+    // 3. For completed projects in the same year, order by completion time (most recently completed first).
+    if (a.status === "Completed" && b.status === "Completed") {
+      const timeA = a.completedAt ? Date.parse(a.completedAt) || 0 : 0;
+      const timeB = b.completedAt ? Date.parse(b.completedAt) || 0 : 0;
+      if (timeA !== timeB) return timeB - timeA;
+    }
+
+    return 0;
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));

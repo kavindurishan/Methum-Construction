@@ -30,6 +30,8 @@ export interface ProjectItem {
   location: string;
   year: string;
   status: "Completed" | "Ongoing";
+  /** ISO timestamp recorded when a project is marked Completed, used to order completed projects. */
+  completedAt?: string;
   scope: string;
   highlights: string[];
   image?: string;

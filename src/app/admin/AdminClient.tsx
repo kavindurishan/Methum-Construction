@@ -1635,15 +1635,29 @@ export default function AdminClient() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (!data) return;
+              const prevProject = isNewProject
+                ? undefined
+                : data.projects.find((p) => p.id === editingProject.id);
+              const normalizedProject: ProjectItem = { ...editingProject };
+              if (normalizedProject.status === "Completed") {
+                if (isNewProject || prevProject?.status !== "Completed") {
+                  normalizedProject.completedAt =
+                    normalizedProject.completedAt || new Date().toISOString();
+                } else if (prevProject?.completedAt) {
+                  normalizedProject.completedAt = prevProject.completedAt;
+                }
+              } else {
+                delete normalizedProject.completedAt;
+              }
               const nextProjects = isNewProject
-                ? [editingProject, ...data.projects]
+                ? [normalizedProject, ...data.projects]
                 : data.projects.map((p) =>
-                    p.id === editingProject.id ? editingProject : p
+                    p.id === normalizedProject.id ? normalizedProject : p
                   );
               const nextData = { ...data, projects: nextProjects };
               const saved = await handleSaveAll(
                 nextData,
-                `cms: ${isNewProject ? "add" : "update"} project "${editingProject.title}"`
+                `cms: ${isNewProject ? "add" : "update"} project "${normalizedProject.title}"`
               );
               if (saved) {
                 setEditingProject(null);
