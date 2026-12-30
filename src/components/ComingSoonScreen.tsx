@@ -321,8 +321,8 @@ export default function ComingSoonScreen({
           >
             <img
               src="/krm-logo.png"
-              alt="KRM Group"
-              className="h-4 sm:h-4 w-auto object-contain shrink-0"
+              alt="KRM Technologies"
+              className="h-6 sm:h-6 w-auto object-contain shrink-0"
             />
             <span className="text-center">
               Engineered by{" "}

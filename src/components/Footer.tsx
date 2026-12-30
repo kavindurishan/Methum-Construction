@@ -543,8 +543,8 @@ export default function Footer({ data = siteConfig as SiteData }: { data?: SiteD
             >
               <img
                 src="/krm-logo.png"
-                alt="KRM Group"
-                className="h-4 sm:h-4 w-auto object-contain shrink-0"
+                alt="KRM Technologies"
+                className="h-6 sm:h-6 w-auto object-contain shrink-0"
               />
               <span className="text-center">
                 Engineered by <strong className="font-semibold text-sky-400">KRM Technologies</strong>{" "}
