@@ -31,9 +31,9 @@ const jsonLd = {
       url: siteUrl,
       logo: {
         "@type": "ImageObject",
-        url: `${siteUrl}/google-favicon.png`,
-        width: 192,
-        height: 192,
+        url: `${siteUrl}/favicon.png`,
+        width: 512,
+        height: 512,
       },
       image: [
         `${siteUrl}/og-image.jpg`,
@@ -202,12 +202,9 @@ export const metadata: Metadata = {
     images: ["/og-image.jpg"],
   },
   icons: {
-    icon: [
-      { url: "/google-favicon.png", sizes: "192x192", type: "image/png" },
-      { url: "/logo-intro.png", type: "image/png" },
-    ],
-    shortcut: "/google-favicon.png",
-    apple: "/google-favicon.png",
+    icon: [{ url: "/favicon.png", sizes: "512x512", type: "image/png" }],
+    shortcut: [{ url: "/favicon.png", type: "image/png" }],
+    apple: [{ url: "/favicon.png", sizes: "512x512", type: "image/png" }],
   },
 };
 
@@ -219,7 +216,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth">
       <head>
-        <link rel="icon" type="image/png" sizes="192x192" href="/google-favicon.png" />
         <link rel="preload" as="image" href="/logo-intro.png" />
         <link rel="preload" as="image" href="/hero-banner.jpg" />
         <script
